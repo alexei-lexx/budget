@@ -98,6 +98,8 @@ The system SHALL display the agent trace in a modal panel when the trigger butto
 
 When a tool call fails, the system SHALL send the agent a message that tells why the call failed, so that the agent can correct the call. For an unexpected error, the system SHALL send a generic message that names the tool, and SHALL NOT send the details of the error.
 
+<!-- TODO: Review the location. This requirement describes the behavior of all agents, not the trace. -->
+
 #### Scenario: Agent receives the validation errors for invalid tool input
 
 - **WHEN** the agent calls a tool with input that does not match the input that the tool expects
