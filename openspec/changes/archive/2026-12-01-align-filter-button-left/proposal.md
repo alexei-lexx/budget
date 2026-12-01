@@ -20,7 +20,7 @@ None
 
 ### Modified Capabilities
 
-- `transactions`: a new requirement sets the position of the Filter button in the header on screens with labelled buttons and on mobile screens
+- `transactions`: the Filter Panel Access requirement gets a scenario for the left-edge position of the Filter button on screens where the header buttons show labels
 
 ## Impact
 
