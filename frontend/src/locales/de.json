@@ -261,6 +261,7 @@
       "text": "TEXT",
       "toolCall": "TOOL-AUFRUF",
       "toolResult": "TOOL-ERGEBNIS",
+      "toolError": "TOOL-FEHLER",
       "unknown": "UNBEKANNT"
     }
   },

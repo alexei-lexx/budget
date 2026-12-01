@@ -22,7 +22,7 @@ export type Account = {
   name: Scalars['String']['output'];
 };
 
-export type AgentTraceMessage = AgentTraceText | AgentTraceToolCall | AgentTraceToolResult;
+export type AgentTraceMessage = AgentTraceText | AgentTraceToolCall | AgentTraceToolError | AgentTraceToolResult;
 
 export type AgentTraceText = {
   __typename?: 'AgentTraceText';
@@ -32,6 +32,12 @@ export type AgentTraceText = {
 export type AgentTraceToolCall = {
   __typename?: 'AgentTraceToolCall';
   input: Scalars['String']['output'];
+  toolName: Scalars['String']['output'];
+};
+
+export type AgentTraceToolError = {
+  __typename?: 'AgentTraceToolError';
+  message: Scalars['String']['output'];
   toolName: Scalars['String']['output'];
 };
 
@@ -647,6 +653,7 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
   AgentTraceMessage:
     | ( AgentTraceText )
     | ( AgentTraceToolCall )
+    | ( AgentTraceToolError )
     | ( AgentTraceToolResult )
   ;
   AssistantOutput:
@@ -666,6 +673,7 @@ export type ResolversTypes = {
   AgentTraceMessage: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['AgentTraceMessage']>;
   AgentTraceText: ResolverTypeWrapper<AgentTraceText>;
   AgentTraceToolCall: ResolverTypeWrapper<AgentTraceToolCall>;
+  AgentTraceToolError: ResolverTypeWrapper<AgentTraceToolError>;
   AgentTraceToolResult: ResolverTypeWrapper<AgentTraceToolResult>;
   AssistantFailure: ResolverTypeWrapper<Omit<AssistantFailure, 'agentTrace'> & { agentTrace: Array<ResolversTypes['AgentTraceMessage']> }>;
   AssistantInput: AssistantInput;
@@ -729,6 +737,7 @@ export type ResolversParentTypes = {
   AgentTraceMessage: ResolversUnionTypes<ResolversParentTypes>['AgentTraceMessage'];
   AgentTraceText: AgentTraceText;
   AgentTraceToolCall: AgentTraceToolCall;
+  AgentTraceToolError: AgentTraceToolError;
   AgentTraceToolResult: AgentTraceToolResult;
   AssistantFailure: Omit<AssistantFailure, 'agentTrace'> & { agentTrace: Array<ResolversParentTypes['AgentTraceMessage']> };
   AssistantInput: AssistantInput;
@@ -790,7 +799,7 @@ export type AccountResolvers<ContextType = GraphQLContext, ParentType extends Re
 };
 
 export type AgentTraceMessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AgentTraceMessage'] = ResolversParentTypes['AgentTraceMessage']> = {
-  __resolveType: TypeResolveFn<'AgentTraceText' | 'AgentTraceToolCall' | 'AgentTraceToolResult', ParentType, ContextType>;
+  __resolveType: TypeResolveFn<'AgentTraceText' | 'AgentTraceToolCall' | 'AgentTraceToolError' | 'AgentTraceToolResult', ParentType, ContextType>;
 };
 
 export type AgentTraceTextResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AgentTraceText'] = ResolversParentTypes['AgentTraceText']> = {
@@ -800,6 +809,12 @@ export type AgentTraceTextResolvers<ContextType = GraphQLContext, ParentType ext
 
 export type AgentTraceToolCallResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AgentTraceToolCall'] = ResolversParentTypes['AgentTraceToolCall']> = {
   input?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  toolName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type AgentTraceToolErrorResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AgentTraceToolError'] = ResolversParentTypes['AgentTraceToolError']> = {
+  message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   toolName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -1030,6 +1045,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   AgentTraceMessage?: AgentTraceMessageResolvers<ContextType>;
   AgentTraceText?: AgentTraceTextResolvers<ContextType>;
   AgentTraceToolCall?: AgentTraceToolCallResolvers<ContextType>;
+  AgentTraceToolError?: AgentTraceToolErrorResolvers<ContextType>;
   AgentTraceToolResult?: AgentTraceToolResultResolvers<ContextType>;
   AssistantFailure?: AssistantFailureResolvers<ContextType>;
   AssistantOutput?: AssistantOutputResolvers<ContextType>;

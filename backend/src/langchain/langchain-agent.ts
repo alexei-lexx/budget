@@ -7,6 +7,7 @@ import {
   AgentTraceMessage,
   ToolExecution,
 } from "../ports/agent-types";
+import { TOOL_ERROR_EVENT_NAME } from "./tool-error-middleware";
 import {
   extractAgentTraceTexts,
   extractAgentTraceToolResult,
@@ -67,6 +68,25 @@ export class LangChainAgent<
             output: output.content ? String(output.content) : "Unknown result",
           });
           pendingToolInputs.delete(runId);
+        },
+        handleCustomEvent(eventName, data: unknown) {
+          if (
+            eventName !== TOOL_ERROR_EVENT_NAME ||
+            typeof data !== "object" ||
+            data === null ||
+            !("toolName" in data) ||
+            typeof data.toolName !== "string" ||
+            !("message" in data) ||
+            typeof data.message !== "string"
+          ) {
+            return;
+          }
+
+          agentTrace.push({
+            type: "TOOL_ERROR",
+            toolName: data.toolName,
+            message: data.message,
+          });
         },
       }),
     );

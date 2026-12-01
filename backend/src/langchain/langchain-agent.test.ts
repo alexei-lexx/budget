@@ -1,8 +1,23 @@
 import { CallbackManager } from "@langchain/core/callbacks/manager";
 import type { Serialized } from "@langchain/core/load/serializable";
-import { AIMessage, BaseMessage, ReactAgent, ToolMessage } from "langchain";
+import {
+  AIMessage,
+  BaseMessage,
+  ReactAgent,
+  ToolMessage,
+  createAgent,
+  fakeModel,
+  tool,
+} from "langchain";
+import { Success } from "ts-result";
 import { type Mock, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { LangChainAgent } from "./langchain-agent";
+import {
+  TOOL_ERROR_EVENT_NAME,
+  createToolUserFacingErrorMiddleware,
+} from "./tool-error-middleware";
 
 type AgentInvokeFn = (
   input: unknown,
@@ -175,6 +190,58 @@ describe("LangChainAgent", () => {
       ]);
     });
 
+    it("builds agentTrace TOOL_ERROR entry from tool error event", async () => {
+      // Arrange
+      mockAgent.invoke.mockImplementation(async (_state, options) => {
+        const { callbacks } = options as { callbacks: CallbackManager };
+
+        for (const handler of callbacks.handlers) {
+          await handler.handleCustomEvent?.(
+            TOOL_ERROR_EVENT_NAME,
+            { toolName: "sum", message: "Tool 'sum' failed unexpectedly." },
+            "run-id",
+          );
+        }
+
+        return { messages: [new AIMessage({ content: "Answer" })] };
+      });
+
+      // Act
+      const result = await agent.invoke(state, config);
+
+      // Assert
+      expect(result.agentTrace).toEqual([
+        {
+          type: "TOOL_ERROR",
+          toolName: "sum",
+          message: "Tool 'sum' failed unexpectedly.",
+        },
+      ]);
+    });
+
+    it("ignores other custom events", async () => {
+      // Arrange
+      mockAgent.invoke.mockImplementation(async (_state, options) => {
+        const { callbacks } = options as { callbacks: CallbackManager };
+
+        for (const handler of callbacks.handlers) {
+          await handler.handleCustomEvent?.(
+            "other_event",
+            { toolName: "sum", message: "Other message" },
+            "run-id",
+          );
+        }
+
+        return { messages: [new AIMessage({ content: "Answer" })] };
+      });
+
+      // Act
+      const result = await agent.invoke(state, config);
+
+      // Assert
+      expect(result.agentTrace).toEqual([]);
+    });
+
     it("builds toolExecutions entry from tool callbacks", async () => {
       // Arrange
       mockAgent.invoke.mockImplementation(async (_state, options) => {
@@ -286,6 +353,139 @@ describe("LangChainAgent", () => {
 
       // Act & Assert
       await expect(agent.invoke(state, config)).rejects.toThrow("Agent error");
+    });
+
+    describe("when tool call fails", () => {
+      const createAgentWithErrorMiddleware = (
+        model: ReturnType<typeof fakeModel>,
+        tools: Parameters<typeof createAgent>[0]["tools"],
+      ) =>
+        createAgent({
+          model,
+          tools,
+          middleware: [createToolUserFacingErrorMiddleware(createMockLogger())],
+        });
+
+      const failingTool = tool(
+        () => {
+          throw new Error("Unexpected error");
+        },
+        {
+          name: "failing_tool",
+          description: "Always fails",
+          schema: z.object({}),
+        },
+      );
+
+      it("builds agentTrace TOOL_ERROR entry with validation message for invalid tool input", async () => {
+        // Arrange
+        const countTool = tool(({ numbers }) => Success(numbers.length), {
+          name: "count",
+          description: "Counts numbers",
+          schema: z.object({ numbers: z.array(z.number()) }),
+        });
+        // Model calls tool with string instead of number array, then answers
+        const model = fakeModel()
+          .respondWithTools([{ name: "count", args: { numbers: "abc" } }])
+          .respond(new AIMessage("Done"));
+        const realAgent = new LangChainAgent(
+          createAgentWithErrorMiddleware(model, [countTool]),
+        );
+
+        // Act
+        const result = await realAgent.invoke(state, config);
+
+        // Assert
+        // Fake model adds TEXT messages that do not matter here
+        const toolMessages = result.agentTrace.filter(
+          (message) => message.type !== "TEXT",
+        );
+        expect(toolMessages).toEqual([
+          {
+            type: "TOOL_CALL",
+            toolName: "count",
+            input: '{\n  "numbers": "abc"\n}',
+          },
+          {
+            type: "TOOL_ERROR",
+            toolName: "count",
+            message: expect.stringContaining(
+              "Received tool input did not match expected schema",
+            ),
+          },
+        ]);
+      });
+
+      it("builds agentTrace TOOL_ERROR entry with generic message for unexpected error", async () => {
+        // Arrange
+        // Model calls failing tool, then answers
+        const model = fakeModel()
+          .respondWithTools([{ name: "failing_tool", args: {} }])
+          .respond(new AIMessage("Done"));
+        const realAgent = new LangChainAgent(
+          createAgentWithErrorMiddleware(model, [failingTool]),
+        );
+
+        // Act
+        const result = await realAgent.invoke(state, config);
+
+        // Assert
+        // Fake model adds TEXT messages that do not matter here
+        const toolMessages = result.agentTrace.filter(
+          (message) => message.type !== "TEXT",
+        );
+        expect(toolMessages).toEqual([
+          { type: "TOOL_CALL", toolName: "failing_tool", input: "{}" },
+          {
+            type: "TOOL_ERROR",
+            toolName: "failing_tool",
+            message: "Tool 'failing_tool' failed unexpectedly.",
+          },
+        ]);
+      });
+
+      it("builds agentTrace TOOL_ERROR entry for failed tool call of inner agent", async () => {
+        // Arrange
+        // Inner model calls failing tool, then answers
+        const innerModel = fakeModel()
+          .respondWithTools([{ name: "failing_tool", args: {} }])
+          .respond(new AIMessage("Inner done"));
+        const innerAgent = createAgentWithErrorMiddleware(innerModel, [
+          failingTool,
+        ]);
+        const innerAgentTool = tool(
+          async (_input, runConfig) => {
+            await innerAgent.invoke(
+              { messages: [{ role: "user", content: "Inner request" }] },
+              runConfig,
+            );
+
+            return "Inner agent finished";
+          },
+          {
+            name: "inner_agent_tool",
+            description: "Runs inner agent",
+            schema: z.object({}),
+          },
+        );
+        // Outer model calls inner agent tool, then answers
+        const outerModel = fakeModel()
+          .respondWithTools([{ name: "inner_agent_tool", args: {} }])
+          .respond(new AIMessage("Done"));
+        const realAgent = new LangChainAgent(
+          createAgentWithErrorMiddleware(outerModel, [innerAgentTool]),
+        );
+
+        // Act
+        const result = await realAgent.invoke(state, config);
+
+        // Assert
+        expect(result.agentTrace).toContainEqual({
+          type: "TOOL_ERROR",
+          toolName: "failing_tool",
+          message: "Tool 'failing_tool' failed unexpectedly.",
+        });
+      });
     });
   });
 });
