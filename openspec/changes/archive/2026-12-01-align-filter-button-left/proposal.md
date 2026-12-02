@@ -20,7 +20,7 @@ None
 
 ### Modified Capabilities
 
-- `transactions`: the Filter Panel Access requirement gets a scenario for the left-edge position of the Filter button on screens where the header buttons show labels
+- `transactions`: the Filter Panel Access requirement gets a scenario for the header action bar layout on screens where the buttons show labels
 
 ## Impact
 

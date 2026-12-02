@@ -42,11 +42,11 @@ The system SHALL provide a Filter toggle button in the Transactions page header 
 - **WHEN** the user views the Transactions page header
 - **THEN** the Filter button shows only an icon with an accessible aria-label
 
-#### Scenario: Filter button is at the left edge when the buttons show labels
+#### Scenario: Header action bar spans the header when the buttons show labels
 
 - **GIVEN** the user is on a screen 600 pixels wide or wider
 - **WHEN** the user views the Transactions page header
-- **THEN** the Filter button is at the left edge and the Add Transaction and Add Transfer buttons are at the right edge
+- **THEN** the action bar spans the full header width, with the Filter button at the left edge and the Add Transaction and Add Transfer buttons at the right edge
 
 #### Scenario: Header action bar wraps when buttons do not fit on one line
 
