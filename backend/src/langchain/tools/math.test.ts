@@ -99,4 +99,12 @@ describe("calculateTool", () => {
     // Assert
     expect(result.success).toBe(false);
   });
+
+  it("fails for invalid expression", async () => {
+    // Act
+    const result = await calculateTool.invoke({ expression: "x + 1" });
+
+    // Assert
+    expect(result).toEqual({ success: false, error: "Undefined symbol x" });
+  });
 });

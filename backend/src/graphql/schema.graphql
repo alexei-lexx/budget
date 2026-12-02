@@ -81,6 +81,7 @@ union AgentTraceMessage =
   | AgentTraceText
   | AgentTraceToolCall
   | AgentTraceToolResult
+  | AgentTraceToolError
 
 type AgentTraceText {
   content: String!
@@ -94,6 +95,11 @@ type AgentTraceToolCall {
 type AgentTraceToolResult {
   toolName: String!
   output: String!
+}
+
+type AgentTraceToolError {
+  toolName: String!
+  message: String!
 }
 
 union AssistantOutput = AssistantSuccess | AssistantFailure

@@ -45,7 +45,8 @@ export const resolvers: Resolvers = {
       if (!("type" in obj) || typeof obj.type !== "string") return undefined;
 
       // Cast needed: obj is typed as the GraphQL output shape
-      // (AgentTraceText | AgentTraceToolCall | AgentTraceToolResult),
+      // (AgentTraceText | AgentTraceToolCall | AgentTraceToolResult
+      // | AgentTraceToolError),
       // none of which declare `type`,
       // so the guard above only narrows obj.type to `string`.
       // Casting to the discriminant union
@@ -59,6 +60,8 @@ export const resolvers: Resolvers = {
           return "AgentTraceToolCall";
         case "TOOL_RESULT":
           return "AgentTraceToolResult";
+        case "TOOL_ERROR":
+          return "AgentTraceToolError";
         // Unknown type — returning undefined causes a GraphQL error
         default:
           return undefined;

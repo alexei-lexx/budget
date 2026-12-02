@@ -1,6 +1,6 @@
 import { tool } from "langchain";
 import { bignumber, evaluate, mean, number, sum } from "mathjs";
-import { Failure, Success } from "ts-result";
+import { Failure, Result, Success } from "ts-result";
 import { z } from "zod";
 
 export const sumTool = tool(
@@ -31,7 +31,15 @@ export const avgTool = tool(
 
 export const calculateTool = tool(
   ({ expression }) => {
-    const result = evaluate(expression);
+    const evaluationResult = Result.fromThrowable(Error, () =>
+      evaluate(expression),
+    );
+
+    if (!evaluationResult.success) {
+      return evaluationResult;
+    }
+
+    const result = evaluationResult.data;
     return typeof result === "number"
       ? Success(result)
       : Failure(`Invalid calculation result: ${result}`);

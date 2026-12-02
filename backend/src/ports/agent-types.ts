@@ -26,8 +26,17 @@ interface AgentTraceToolResult {
   output: string;
 }
 
+interface AgentTraceToolError {
+  type: "TOOL_ERROR";
+  toolName: string;
+  message: string;
+}
+
 export type AgentTraceMessage =
-  AgentTraceText | AgentTraceToolCall | AgentTraceToolResult;
+  | AgentTraceText
+  | AgentTraceToolCall
+  | AgentTraceToolResult
+  | AgentTraceToolError;
 
 export type AgentTraceMessageType = AgentTraceMessage["type"];
 

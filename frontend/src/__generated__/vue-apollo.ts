@@ -27,7 +27,7 @@ export type Account = {
   name: Scalars['String']['output'];
 };
 
-export type AgentTraceMessage = AgentTraceText | AgentTraceToolCall | AgentTraceToolResult;
+export type AgentTraceMessage = AgentTraceText | AgentTraceToolCall | AgentTraceToolError | AgentTraceToolResult;
 
 export type AgentTraceText = {
   __typename?: 'AgentTraceText';
@@ -37,6 +37,12 @@ export type AgentTraceText = {
 export type AgentTraceToolCall = {
   __typename?: 'AgentTraceToolCall';
   input: Scalars['String']['output'];
+  toolName: Scalars['String']['output'];
+};
+
+export type AgentTraceToolError = {
+  __typename?: 'AgentTraceToolError';
+  message: Scalars['String']['output'];
   toolName: Scalars['String']['output'];
 };
 
@@ -588,11 +594,14 @@ type AgentTraceFields_AgentTraceText_Fragment = { __typename?: 'AgentTraceText',
 
 type AgentTraceFields_AgentTraceToolCall_Fragment = { __typename?: 'AgentTraceToolCall', toolName: string, input: string };
 
+type AgentTraceFields_AgentTraceToolError_Fragment = { __typename?: 'AgentTraceToolError', toolName: string, message: string };
+
 type AgentTraceFields_AgentTraceToolResult_Fragment = { __typename?: 'AgentTraceToolResult', toolName: string, output: string };
 
 export type AgentTraceFieldsFragment =
   | AgentTraceFields_AgentTraceText_Fragment
   | AgentTraceFields_AgentTraceToolCall_Fragment
+  | AgentTraceFields_AgentTraceToolError_Fragment
   | AgentTraceFields_AgentTraceToolResult_Fragment
 ;
 
@@ -661,11 +670,13 @@ export type CreateTransactionFromTextMutation = { __typename?: 'Mutation', creat
     | { __typename?: 'CreateTransactionFromTextFailure', message: string, agentTrace: Array<
         | { __typename?: 'AgentTraceText', content: string }
         | { __typename?: 'AgentTraceToolCall', toolName: string, input: string }
+        | { __typename?: 'AgentTraceToolError', toolName: string, message: string }
         | { __typename?: 'AgentTraceToolResult', toolName: string, output: string }
       > }
     | { __typename?: 'CreateTransactionFromTextSuccess', transaction: { __typename?: 'Transaction', id: string, type: TransactionType, amount: number, currency: string, date: string, description?: string | null | undefined, transferId?: string | null | undefined, account: { __typename?: 'TransactionEmbeddedAccount', id: string, name: string, isArchived: boolean }, category?: { __typename?: 'TransactionEmbeddedCategory', id: string, name: string, isArchived: boolean } | null | undefined, compoundTransaction?: { __typename?: 'TransactionEmbeddedCompoundTransaction', id: string, totalAmount: number } | null | undefined }, agentTrace: Array<
         | { __typename?: 'AgentTraceText', content: string }
         | { __typename?: 'AgentTraceToolCall', toolName: string, input: string }
+        | { __typename?: 'AgentTraceToolError', toolName: string, message: string }
         | { __typename?: 'AgentTraceToolResult', toolName: string, output: string }
       > }
    };
@@ -752,11 +763,13 @@ export type AskAssistantMutation = { __typename?: 'Mutation', askAssistant:
     | { __typename?: 'AssistantFailure', message: string, sessionId: string, agentTrace: Array<
         | { __typename?: 'AgentTraceText', content: string }
         | { __typename?: 'AgentTraceToolCall', toolName: string, input: string }
+        | { __typename?: 'AgentTraceToolError', toolName: string, message: string }
         | { __typename?: 'AgentTraceToolResult', toolName: string, output: string }
       > }
     | { __typename?: 'AssistantSuccess', answer: string, sessionId: string, agentTrace: Array<
         | { __typename?: 'AgentTraceText', content: string }
         | { __typename?: 'AgentTraceToolCall', toolName: string, input: string }
+        | { __typename?: 'AgentTraceToolError', toolName: string, message: string }
         | { __typename?: 'AgentTraceToolResult', toolName: string, output: string }
       > }
    };
@@ -877,6 +890,10 @@ export const AgentTraceFieldsFragmentDoc = gql`
   ... on AgentTraceToolResult {
     toolName
     output
+  }
+  ... on AgentTraceToolError {
+    toolName
+    message
   }
 }
     `;

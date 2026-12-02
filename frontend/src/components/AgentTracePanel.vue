@@ -66,6 +66,7 @@ function chipLabel(message: AgentTraceMessage): string {
   if (message.__typename === "AgentTraceText") return t("agentTrace.labels.text");
   if (message.__typename === "AgentTraceToolCall") return t("agentTrace.labels.toolCall");
   if (message.__typename === "AgentTraceToolResult") return t("agentTrace.labels.toolResult");
+  if (message.__typename === "AgentTraceToolError") return t("agentTrace.labels.toolError");
   return t("agentTrace.labels.unknown");
 }
 
@@ -73,6 +74,7 @@ function chipColor(message: AgentTraceMessage): string {
   if (message.__typename === "AgentTraceText") return "primary";
   if (message.__typename === "AgentTraceToolCall") return "secondary";
   if (message.__typename === "AgentTraceToolResult") return "success";
+  if (message.__typename === "AgentTraceToolError") return "error";
   return "default";
 }
 
@@ -87,6 +89,9 @@ function messageSummary(message: AgentTraceMessage): string {
   if (message.__typename === "AgentTraceToolResult") {
     return message.toolName;
   }
+  if (message.__typename === "AgentTraceToolError") {
+    return message.toolName;
+  }
   return "";
 }
 
@@ -94,6 +99,7 @@ function messageContent(message: AgentTraceMessage): string {
   if (message.__typename === "AgentTraceText") return message.content;
   if (message.__typename === "AgentTraceToolCall") return message.input;
   if (message.__typename === "AgentTraceToolResult") return message.output;
+  if (message.__typename === "AgentTraceToolError") return message.message;
   return "";
 }
 </script>

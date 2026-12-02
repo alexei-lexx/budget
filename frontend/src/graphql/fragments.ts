@@ -58,6 +58,10 @@ export const AGENT_TRACE_FRAGMENT = gql`
       toolName
       output
     }
+    ... on AgentTraceToolError {
+      toolName
+      message
+    }
   }
 `;
 

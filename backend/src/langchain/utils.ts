@@ -74,13 +74,30 @@ export function extractAgentTraceToolResult(
   let toolOutput: string;
 
   if (typeof rawToolOutput === "string") {
-    let parsedToolOutput;
+    let parsedToolOutput: unknown;
 
     try {
       parsedToolOutput = JSON.parse(String(rawToolOutput));
       toolOutput = prettifyJson(parsedToolOutput);
     } catch {
       toolOutput = rawToolOutput;
+    }
+
+    // A tool that returns a Failure ends normally,
+    // so its serialized Result is the only sign of the failure
+    if (
+      typeof parsedToolOutput === "object" &&
+      parsedToolOutput !== null &&
+      "success" in parsedToolOutput &&
+      parsedToolOutput.success === false &&
+      "error" in parsedToolOutput &&
+      typeof parsedToolOutput.error === "string"
+    ) {
+      return {
+        type: "TOOL_ERROR",
+        toolName,
+        message: parsedToolOutput.error,
+      };
     }
   } else {
     toolOutput = String(rawToolOutput);
@@ -93,6 +110,6 @@ export function extractAgentTraceToolResult(
   };
 }
 
-function prettifyJson(object: object) {
-  return JSON.stringify(object, null, 2);
+function prettifyJson(value: unknown) {
+  return JSON.stringify(value, null, 2);
 }
