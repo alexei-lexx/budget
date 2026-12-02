@@ -3,10 +3,10 @@
   <v-container class="pa-3 pa-sm-6">
     <!-- Page Header -->
     <div class="d-flex align-center mb-6 flex-column flex-sm-row ga-3 ga-sm-0 justify-sm-end">
-      <div class="d-flex align-center flex-wrap ga-3">
+      <div class="d-flex align-center flex-wrap ga-3 flex-sm-grow-1">
         <!-- Filter button: desktop -->
         <v-badge
-          class="d-none d-sm-flex"
+          class="d-none d-sm-flex me-sm-auto"
           dot
           :model-value="hasAppliedTransactionFilter"
           color="primary"

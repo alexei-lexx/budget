@@ -981,7 +981,7 @@ The input text SHALL be preserved after abort so the user can edit and resubmit 
 
 ### Requirement: Transactions Page Header Buttons
 
-The system SHALL show the Filter, Add Transaction, and Add Transfer buttons in the Transactions page header, in this order. On a screen 600 pixels wide or wider, each button SHALL show a label and an icon, and the buttons SHALL be aligned to the right edge of the header. On a narrower screen, each button SHALL show only an icon with an accessible aria-label, and the buttons SHALL be centered in the header. When the buttons do not fit on one line, the row SHALL wrap onto additional lines instead of overflowing or hiding a button.
+The system SHALL show the Filter, Add Transaction, and Add Transfer buttons in the Transactions page header, in this order. On a screen 600 pixels wide or wider, each button SHALL show a label and an icon, the Filter button SHALL be at the left edge of the header, and the other buttons SHALL be at the right edge. On a narrower screen, each button SHALL show only an icon with an accessible aria-label, and the buttons SHALL be centered in the header. When the buttons do not fit on one line, the row SHALL wrap onto additional lines instead of overflowing or hiding a button.
 
 #### Scenario: Header buttons show labels on wider screens
 
@@ -1001,11 +1001,12 @@ The system SHALL show the Filter, Add Transaction, and Add Transfer buttons in t
 - **WHEN** the user views the page header
 - **THEN** the buttons appear in this order: Filter, Add Transaction, Add Transfer
 
-#### Scenario: Header buttons are right-aligned on wider screens
+#### Scenario: Filter button is left-aligned and add buttons are right-aligned on wider screens
 
 - **GIVEN** the user is on a screen 600 pixels wide or wider
 - **WHEN** the user views the Transactions page header
-- **THEN** the buttons are aligned to the right edge of the header
+- **THEN** the Filter button is at the left edge of the header
+- **AND** the Add Transaction and Add Transfer buttons are at the right edge of the header
 
 #### Scenario: Header buttons are centered on mobile
 
