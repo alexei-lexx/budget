@@ -404,7 +404,7 @@ describe("LangChainAgent", () => {
           {
             type: "TOOL_CALL",
             toolName: "count",
-            input: '{\n  "numbers": "abc"\n}',
+            input: JSON.stringify({ numbers: "abc" }, null, 2),
           },
           {
             type: "TOOL_ERROR",
