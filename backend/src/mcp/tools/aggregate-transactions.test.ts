@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
@@ -30,7 +30,7 @@ describe("aggregateTransactions", () => {
 
   it("delegates to service and returns its result unchanged", async () => {
     // Arrange
-    const serviceResult = Success([
+    const serviceResult = Result.succeed([
       {
         type: TransactionType.EXPENSE,
         currency: "USD",
@@ -65,7 +65,7 @@ describe("aggregateTransactions", () => {
 
   it("passes accountIds, categoryIds, includeUncategorized, types, and groupBy through", async () => {
     // Arrange
-    mockAggregateTransactionsService.call.mockResolvedValue(Success([]));
+    mockAggregateTransactionsService.call.mockResolvedValue(Result.succeed([]));
 
     // Act
     await aggregateTransactions(
@@ -111,11 +111,11 @@ describe("aggregateTransactions", () => {
     );
 
     // Assert
-    expect(result).toEqual({
-      success: false,
-      error:
+    expect(result).toEqual(
+      Result.fail(
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
-    });
+      ),
+    );
     expect(mockAggregateTransactionsService.call).not.toHaveBeenCalled();
   });
 
@@ -132,10 +132,9 @@ describe("aggregateTransactions", () => {
     );
 
     // Assert
-    expect(result).toEqual({
-      success: false,
-      error: expect.not.stringContaining(validGuideToken),
-    });
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures

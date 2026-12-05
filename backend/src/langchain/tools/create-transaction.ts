@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { TransactionType } from "../../models/transaction";
@@ -55,7 +56,7 @@ export const createCreateTransactionTool = ({
         userId,
       );
 
-      return result.map(toTransactionDto);
+      return Result.map(result, toTransactionDto);
     },
     {
       name: CREATE_TRANSACTION_TOOL_NAME,

@@ -1,4 +1,5 @@
 import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
+import { Result } from "effect";
 import { z } from "zod";
 import { resolveLogger, resolveTelegramBotService } from "../../dependencies";
 
@@ -46,9 +47,9 @@ export async function telegramWebhookHandler(
       text: telegramUpdate.message.text,
     });
 
-    if (!result.success) {
-      logger.error("Failed to accept Telegram message:", result.error);
-      throw new Error(`Failed to accept Telegram message: ${result.error}`);
+    if (Result.isFailure(result)) {
+      logger.error("Failed to accept Telegram message:", result.failure);
+      throw new Error(`Failed to accept Telegram message: ${result.failure}`);
     }
 
     return {

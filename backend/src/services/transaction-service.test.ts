@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import {
   type Mocked,
   afterEach,
@@ -86,7 +87,7 @@ describe("TransactionService", () => {
       const result = await service.getTransactionById(transactionId, userId);
 
       // Assert
-      expect(result).toBeSuccess(existingTransaction);
+      expect(result).toEqual(Result.succeed(existingTransaction));
       expect(mockTransactionRepository.findOneById).toHaveBeenCalledWith({
         id: transactionId,
         userId,
@@ -107,8 +108,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transaction not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Transaction not found or doesn't belong to user"),
       );
     });
   });
@@ -145,7 +146,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess(expectedResult);
+      expect(result).toEqual(Result.succeed(expectedResult));
       expect(
         mockTransactionRepository.findManyByUserIdPaginated,
       ).toHaveBeenCalledWith(userId, pagination, filters);
@@ -161,8 +162,8 @@ describe("TransactionService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Filter dateAfter cannot be later than dateBefore",
+      expect(result).toEqual(
+        Result.fail("Filter dateAfter cannot be later than dateBefore"),
       );
       expect(
         mockTransactionRepository.findManyByUserIdPaginated,
@@ -176,8 +177,10 @@ describe("TransactionService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
+      expect(result).toEqual(
+        Result.fail(
+          `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
+        ),
       );
     });
 
@@ -188,8 +191,10 @@ describe("TransactionService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
+      expect(result).toEqual(
+        Result.fail(
+          `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
+        ),
       );
     });
   });
@@ -256,20 +261,22 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([
-        {
-          accountId: "account-1",
-          categoryId: "category-1",
-          accountName: "Checking Account",
-          categoryName: "Salary",
-        },
-        {
-          accountId: "account-2",
-          categoryId: "category-2",
-          accountName: "Savings Account",
-          categoryName: "Freelance",
-        },
-      ]);
+      expect(result).toEqual(
+        Result.succeed([
+          {
+            accountId: "account-1",
+            categoryId: "category-1",
+            accountName: "Checking Account",
+            categoryName: "Salary",
+          },
+          {
+            accountId: "account-2",
+            categoryId: "category-2",
+            accountName: "Savings Account",
+            categoryName: "Freelance",
+          },
+        ]),
+      );
     });
 
     it("filters out patterns with deleted accounts", async () => {
@@ -316,9 +323,9 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([
-        expect.objectContaining({ accountId: "account-1" }),
-      ]);
+      expect(result).toEqual(
+        Result.succeed([expect.objectContaining({ accountId: "account-1" })]),
+      );
     });
 
     it("filters out patterns with deleted categories", async () => {
@@ -373,9 +380,9 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([
-        expect.objectContaining({ categoryId: "category-1" }),
-      ]);
+      expect(result).toEqual(
+        Result.succeed([expect.objectContaining({ categoryId: "category-1" })]),
+      );
     });
 
     it("filters out patterns with mismatched category types", async () => {
@@ -437,9 +444,11 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([
-        expect.objectContaining({ categoryId: "category-income" }),
-      ]);
+      expect(result).toEqual(
+        Result.succeed([
+          expect.objectContaining({ categoryId: "category-income" }),
+        ]),
+      );
     });
 
     it("returns empty array when all patterns are invalid", async () => {
@@ -469,7 +478,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([]);
+      expect(result).toEqual(Result.succeed([]));
     });
 
     it("returns empty array for new users with no transaction history", async () => {
@@ -486,7 +495,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([]);
+      expect(result).toEqual(Result.succeed([]));
       expect(mockAccountRepository.findOneById).not.toHaveBeenCalled();
       expect(mockCategoryRepository.findOneById).not.toHaveBeenCalled();
     });
@@ -643,11 +652,13 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([
-        "Grocery store",
-        "Grocery shopping",
-        "Great restaurant",
-      ]);
+      expect(result).toEqual(
+        Result.succeed([
+          "Grocery store",
+          "Grocery shopping",
+          "Great restaurant",
+        ]),
+      );
     });
 
     it("respects limit parameter", async () => {
@@ -673,8 +684,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess();
-      const suggestions = result.success ? result.data : [];
+      expect(Result.isSuccess(result)).toBe(true);
+      const suggestions = Result.getOrThrow(result);
       expect(suggestions).toHaveLength(3); // Limited to 3 results
     });
 
@@ -692,7 +703,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess([]);
+      expect(result).toEqual(Result.succeed([]));
     });
 
     it("calls repository with correct parameters", async () => {
@@ -762,8 +773,10 @@ describe("TransactionService", () => {
       const result = await service.getDescriptionSuggestions(userId, "", 5);
 
       // Assert
-      expect(result).toBeFailure(
-        `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+      expect(result).toEqual(
+        Result.fail(
+          `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+        ),
       );
     });
 
@@ -772,8 +785,10 @@ describe("TransactionService", () => {
       const result = await service.getDescriptionSuggestions(userId, "   ", 5);
 
       // Assert
-      expect(result).toBeFailure(
-        `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+      expect(result).toEqual(
+        Result.fail(
+          `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+        ),
       );
     });
 
@@ -786,8 +801,10 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+      expect(result).toEqual(
+        Result.fail(
+          `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+        ),
       );
       expect(
         mockTransactionRepository.findManyByDescription,
@@ -803,8 +820,10 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+      expect(result).toEqual(
+        Result.fail(
+          `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
+        ),
       );
       expect(
         mockTransactionRepository.findManyByDescription,
@@ -845,7 +864,7 @@ describe("TransactionService", () => {
       const result = await service.createTransaction(input, userId);
 
       // Assert
-      expect(result).toBeSuccess(createdTransaction);
+      expect(result).toEqual(Result.succeed(createdTransaction));
 
       expect(mockAtomicWriter.commit).toHaveBeenCalledTimes(1);
 
@@ -935,7 +954,9 @@ describe("TransactionService", () => {
       const result = await service.createTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -953,8 +974,8 @@ describe("TransactionService", () => {
       const result = await service.createTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Category not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Category not found or doesn't belong to user"),
       );
       expect(mockCategoryRepository.findOneById).toHaveBeenCalledWith({
         id: categoryId,
@@ -982,8 +1003,10 @@ describe("TransactionService", () => {
       const result = await service.createTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        'Category type "INCOME" does not match transaction type "EXPENSE"',
+      expect(result).toEqual(
+        Result.fail(
+          'Category type "INCOME" does not match transaction type "EXPENSE"',
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1005,7 +1028,7 @@ describe("TransactionService", () => {
       const result = await service.createTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Amount must be positive");
+      expect(result).toEqual(Result.fail("Amount must be positive"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
   });
@@ -1065,7 +1088,7 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeSuccess(createdTransactions);
+      expect(result).toEqual(Result.succeed(createdTransactions));
 
       expect(mockAtomicWriter.commit).toHaveBeenCalledTimes(1);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -1232,8 +1255,8 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Compound transaction requires at least 2 legs",
+      expect(result).toEqual(
+        Result.fail("Compound transaction requires at least 2 legs"),
       );
       expect(mockAccountRepository.findOneById).not.toHaveBeenCalled();
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
@@ -1259,7 +1282,9 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Leg amounts must sum to the expected total");
+      expect(result).toEqual(
+        Result.fail("Leg amounts must sum to the expected total"),
+      );
       expect(mockAccountRepository.findOneById).not.toHaveBeenCalled();
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1283,8 +1308,10 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Compound transaction legs must have distinct categories, with at most one uncategorized leg",
+      expect(result).toEqual(
+        Result.fail(
+          "Compound transaction legs must have distinct categories, with at most one uncategorized leg",
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1299,8 +1326,10 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Compound transaction legs must have distinct categories, with at most one uncategorized leg",
+      expect(result).toEqual(
+        Result.fail(
+          "Compound transaction legs must have distinct categories, with at most one uncategorized leg",
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1316,7 +1345,9 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1351,8 +1382,8 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Category not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Category not found or doesn't belong to user"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1389,8 +1420,10 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        'Category type "INCOME" does not match transaction type "EXPENSE"',
+      expect(result).toEqual(
+        Result.fail(
+          'Category type "INCOME" does not match transaction type "EXPENSE"',
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1429,7 +1462,7 @@ describe("TransactionService", () => {
       const result = await service.createCompoundTransaction(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Amount must be positive");
+      expect(result).toEqual(Result.fail("Amount must be positive"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
   });
@@ -1489,7 +1522,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess(persistedTransaction);
+      expect(result).toEqual(Result.succeed(persistedTransaction));
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.transactionsToUpdate).toHaveLength(1);
       expect(commitInput?.transactionsToUpdate?.[0]).toMatchObject({
@@ -1774,7 +1807,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result.success).toBe(true);
+      expect(Result.isSuccess(result)).toBe(true);
       expect(
         mockCategoryRepository.findOneWithArchivedById,
       ).toHaveBeenCalledWith({ id: currentCategory.id, userId });
@@ -1805,7 +1838,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result.success).toBe(true);
+      expect(Result.isSuccess(result)).toBe(true);
       expect(
         mockCategoryRepository.findOneWithArchivedById,
       ).not.toHaveBeenCalled();
@@ -1826,8 +1859,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transaction not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Transaction not found or doesn't belong to user"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1848,8 +1881,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transfer transactions can only be edited as a transfer",
+      expect(result).toEqual(
+        Result.fail("Transfer transactions can only be edited as a transfer"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1880,7 +1913,9 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1911,8 +1946,10 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        'Category type "INCOME" does not match transaction type "EXPENSE"',
+      expect(result).toEqual(
+        Result.fail(
+          'Category type "INCOME" does not match transaction type "EXPENSE"',
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1938,7 +1975,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Current category not found");
+      expect(result).toEqual(Result.fail("Current category not found"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1968,7 +2005,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Amount must be positive");
+      expect(result).toEqual(Result.fail("Amount must be positive"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
   });
@@ -2006,7 +2043,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess(persistedTransaction);
+      expect(result).toEqual(Result.succeed(persistedTransaction));
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.transactionsToUpdate).toHaveLength(1);
       expect(commitInput?.transactionsToUpdate?.[0]?.isArchived).toBe(true);
@@ -2060,7 +2097,7 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess(existingTransaction);
+      expect(result).toEqual(Result.succeed(existingTransaction));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -2078,8 +2115,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transaction not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Transaction not found or doesn't belong to user"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -2102,8 +2139,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transfer transactions can only be deleted as a transfer",
+      expect(result).toEqual(
+        Result.fail("Transfer transactions can only be deleted as a transfer"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -2123,8 +2160,8 @@ describe("TransactionService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Transfer transactions can only be deleted as a transfer",
+      expect(result).toEqual(
+        Result.fail("Transfer transactions can only be deleted as a transfer"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });

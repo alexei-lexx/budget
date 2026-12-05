@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
@@ -33,7 +33,7 @@ describe("createUpdateAccountTool", () => {
     const updated = fakeAccount({ id: accountId, name: "Renamed" });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Success(updated));
+    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -48,7 +48,7 @@ describe("createUpdateAccountTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toBeSuccess(toAccountDto(updated));
+    expect(result).toEqual(Result.succeed(toAccountDto(updated)));
 
     expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
       accountId,
@@ -63,7 +63,7 @@ describe("createUpdateAccountTool", () => {
     const updated = fakeAccount({ id: accountId, currency: "EUR" });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Success(updated));
+    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -95,7 +95,7 @@ describe("createUpdateAccountTool", () => {
     });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Success(updated));
+    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -164,7 +164,7 @@ describe("createUpdateAccountTool", () => {
     // Arrange
     // Service fails with domain error
     mockAccountService.updateAccount.mockResolvedValue(
-      Failure(
+      Result.fail(
         "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
       ),
     );
@@ -182,8 +182,10 @@ describe("createUpdateAccountTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toBeFailure(
-      "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
+    expect(result).toEqual(
+      Result.fail(
+        "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
+      ),
     );
   });
 });

@@ -14,13 +14,12 @@ import {
 } from "../../models/transaction";
 
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
-import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
 import type {
   TransactionEmbeddedAccount,
   TransactionEmbeddedCategory,
 } from "../embedded-types";
-import { getAuthenticatedUser } from "./shared";
+import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 
 function parseNonTransferType(
   type: TransactionType,
@@ -61,7 +60,7 @@ export const transactionResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     transactionPatterns: async (
       _parent: unknown,
@@ -76,7 +75,7 @@ export const transactionResolvers = {
         user.transactionPatternsLimit,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     transactionDescriptionSuggestions: async (
       _parent: unknown,
@@ -97,7 +96,7 @@ export const transactionResolvers = {
         searchText,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
   },
   Mutation: {
@@ -120,7 +119,7 @@ export const transactionResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     updateTransaction: async (
       _parent: unknown,
@@ -147,7 +146,7 @@ export const transactionResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     deleteTransaction: async (
       _parent: unknown,
@@ -167,7 +166,7 @@ export const transactionResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
   },
   /**

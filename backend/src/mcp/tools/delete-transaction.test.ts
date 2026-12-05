@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import {
   type Mocked,
   afterEach,
@@ -45,12 +45,12 @@ describe("deleteTransaction", () => {
     });
     // Finds user's transaction
     mockTransactionService.getTransactionById.mockResolvedValue(
-      Success(transaction),
+      Result.succeed(transaction),
     );
     // Archives and returns transaction
     const archived = transaction.archive();
     mockTransactionService.deleteTransaction.mockResolvedValue(
-      Success(archived),
+      Result.succeed(archived),
     );
 
     // Act
@@ -60,7 +60,7 @@ describe("deleteTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess(toTransactionDto(archived));
+    expect(result).toEqual(Result.succeed(toTransactionDto(archived)));
 
     expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
       transaction.id,
@@ -83,8 +83,10 @@ describe("deleteTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
     expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
@@ -94,7 +96,7 @@ describe("deleteTransaction", () => {
     // Arrange
     // Transaction does not exist or belongs to another user
     mockTransactionService.getTransactionById.mockResolvedValue(
-      Failure("Transaction not found or doesn't belong to user"),
+      Result.fail("Transaction not found or doesn't belong to user"),
     );
 
     // Act
@@ -104,8 +106,8 @@ describe("deleteTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Transaction not found or doesn't belong to user",
+    expect(result).toEqual(
+      Result.fail("Transaction not found or doesn't belong to user"),
     );
     expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
   });
@@ -117,7 +119,7 @@ describe("deleteTransaction", () => {
     });
     // Finds user's old transaction
     mockTransactionService.getTransactionById.mockResolvedValue(
-      Success(transaction),
+      Result.succeed(transaction),
     );
 
     // Act
@@ -127,8 +129,10 @@ describe("deleteTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Only transactions created within the last 1 hour can be deleted by an agent. Delete older transactions in the app.",
+    expect(result).toEqual(
+      Result.fail(
+        "Only transactions created within the last 1 hour can be deleted by an agent. Delete older transactions in the app.",
+      ),
     );
     expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
   });
@@ -140,11 +144,11 @@ describe("deleteTransaction", () => {
     const transaction = fakeTransaction();
     // Finds user's transaction
     mockTransactionService.getTransactionById.mockResolvedValue(
-      Success(transaction),
+      Result.succeed(transaction),
     );
     // Rejects deletion due to some service error
     mockTransactionService.deleteTransaction.mockResolvedValue(
-      Failure("Something went wrong"),
+      Result.fail("Something went wrong"),
     );
 
     // Act
@@ -154,6 +158,6 @@ describe("deleteTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Something went wrong");
+    expect(result).toEqual(Result.fail("Something went wrong"));
   });
 });

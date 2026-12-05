@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatMessageRepository } from "../ports/chat-message-repository";
 import { fakeChatMessage } from "../utils/test-utils/models/chat-message-fakes";
@@ -42,7 +42,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "You spent $100", agentTrace: [] }),
+        Result.succeed({ answer: "You spent $100", agentTrace: [] }),
       );
 
       // Act
@@ -51,14 +51,13 @@ describe("AssistantChatService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: {
+      expect(result).toEqual(
+        Result.succeed({
           agentTrace: [],
           answer: "You spent $100",
           sessionId: expect.any(String),
-        },
-      });
+        }),
+      );
     });
 
     it("uses provided sessionId if given", async () => {
@@ -67,7 +66,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
@@ -77,10 +76,9 @@ describe("AssistantChatService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.objectContaining({ sessionId }),
-      });
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ sessionId })),
+      );
       expect(
         chatMessageRepository.findManyRecentBySessionId,
       ).toHaveBeenCalledWith({ userId, sessionId }, maxMessages);
@@ -105,7 +103,7 @@ describe("AssistantChatService", () => {
       ]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
@@ -130,7 +128,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "You spent $100", agentTrace: [] }),
+        Result.succeed({ answer: "You spent $100", agentTrace: [] }),
       );
 
       // Act
@@ -161,19 +159,20 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
       const result = await service.call(userId, { question: "Q?" });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.objectContaining({
-          sessionId: expect.any(String),
-        }),
-      });
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            sessionId: expect.any(String),
+          }),
+        ),
+      );
     });
 
     it("forwards isVoiceInput to AssistantService when provided", async () => {
@@ -181,7 +180,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
@@ -202,7 +201,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
@@ -221,7 +220,7 @@ describe("AssistantChatService", () => {
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
@@ -243,18 +242,20 @@ describe("AssistantChatService", () => {
 
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       assistantService.call.mockResolvedValue(
-        Success({ answer: "Answer", agentTrace: [] }),
+        Result.succeed({ answer: "Answer", agentTrace: [] }),
       );
 
       // Act
       const result = await service.call(userId, input);
 
       // Assert
-      expect(result).toBeFailure({
-        message: "Chat message content is required",
-        agentTrace: [],
-        sessionId,
-      });
+      expect(result).toEqual(
+        Result.fail({
+          message: "Chat message content is required",
+          agentTrace: [],
+          sessionId,
+        }),
+      );
       expect(chatMessageRepository.create).not.toHaveBeenCalled();
     });
 
@@ -264,21 +265,20 @@ describe("AssistantChatService", () => {
       // Arrange
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       assistantService.call.mockResolvedValue(
-        Failure({ message: "AI failed", agentTrace: [] }),
+        Result.fail({ message: "AI failed", agentTrace: [] }),
       );
 
       // Act
       const result = await service.call(userId, { question: "Q?" });
 
       // Assert
-      expect(result).toEqual({
-        success: false,
-        error: {
+      expect(result).toEqual(
+        Result.fail({
           message: "AI failed",
           agentTrace: [],
           sessionId: expect.any(String),
-        },
-      });
+        }),
+      );
       expect(chatMessageRepository.create).not.toHaveBeenCalled();
     });
   });

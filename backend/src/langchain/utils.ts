@@ -83,8 +83,8 @@ export function extractAgentTraceToolResult(
       toolOutput = rawToolOutput;
     }
 
-    // A tool that returns a Failure ends normally,
-    // so its serialized Result is the only sign of the failure
+    // A tool that returns a failure ends normally,
+    // so its JSON output is the only sign of the failure
     if (
       typeof parsedToolOutput === "object" &&
       parsedToolOutput !== null &&

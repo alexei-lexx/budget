@@ -1,4 +1,4 @@
-import { Failure, Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import {
   TransactionDto,
@@ -26,25 +26,25 @@ export async function deleteTransaction(
     transactionService: TransactionService;
     userId: string;
   },
-): Promise<Result<TransactionDto>> {
+): Promise<Result.Result<TransactionDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const lookup = await transactionService.getTransactionById(id, userId);
-  if (!lookup.success) return lookup;
+  if (Result.isFailure(lookup)) return lookup;
 
-  if (!isRecentlyCreated(lookup.data.createdAt)) {
-    return Failure(
+  if (!isRecentlyCreated(lookup.success.createdAt)) {
+    return Result.fail(
       `Only transactions created within the last ${RECENT_WINDOW_TEXT} can be deleted by an agent. Delete older transactions in the app.`,
     );
   }
 
   const result = await transactionService.deleteTransaction(id, userId);
 
-  return result.map(toTransactionDto);
+  return Result.map(result, toTransactionDto);
 }
 
 const inputSchema = z.object({

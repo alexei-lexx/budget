@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
@@ -29,7 +29,7 @@ describe("createAggregateTransactionsTool", () => {
   it("passes input and userId from context to service", async () => {
     // Arrange
     // Service returns empty aggregation
-    mockAggregateTransactionsService.call.mockResolvedValue(Success([]));
+    mockAggregateTransactionsService.call.mockResolvedValue(Result.succeed([]));
 
     const aggregateTool = createAggregateTransactionsTool({
       aggregateTransactionsService: mockAggregateTransactionsService,
@@ -67,7 +67,7 @@ describe("createAggregateTransactionsTool", () => {
   it("omits optional fields that model did not send", async () => {
     // Arrange
     // Service returns empty aggregation
-    mockAggregateTransactionsService.call.mockResolvedValue(Success([]));
+    mockAggregateTransactionsService.call.mockResolvedValue(Result.succeed([]));
 
     const aggregateTool = createAggregateTransactionsTool({
       aggregateTransactionsService: mockAggregateTransactionsService,
@@ -95,7 +95,7 @@ describe("createAggregateTransactionsTool", () => {
   it("omits includeUncategorized when it is false", async () => {
     // Arrange
     // Service returns empty aggregation
-    mockAggregateTransactionsService.call.mockResolvedValue(Success([]));
+    mockAggregateTransactionsService.call.mockResolvedValue(Result.succeed([]));
 
     const aggregateTool = createAggregateTransactionsTool({
       aggregateTransactionsService: mockAggregateTransactionsService,
@@ -133,7 +133,9 @@ describe("createAggregateTransactionsTool", () => {
     ];
 
     // Service returns aggregation grouped by account
-    mockAggregateTransactionsService.call.mockResolvedValue(Success(items));
+    mockAggregateTransactionsService.call.mockResolvedValue(
+      Result.succeed(items),
+    );
 
     const aggregateTool = createAggregateTransactionsTool({
       aggregateTransactionsService: mockAggregateTransactionsService,
@@ -151,7 +153,7 @@ describe("createAggregateTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess(items);
+    expect(result).toEqual(Result.succeed(items));
   });
 
   // Validation failures
@@ -183,7 +185,7 @@ describe("createAggregateTransactionsTool", () => {
     // Arrange
     // Date range is invalid
     mockAggregateTransactionsService.call.mockResolvedValue(
-      Failure("Something went wrong"),
+      Result.fail("Something went wrong"),
     );
 
     const aggregateTool = createAggregateTransactionsTool({
@@ -201,6 +203,6 @@ describe("createAggregateTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Something went wrong");
+    expect(result).toEqual(Result.fail("Something went wrong"));
   });
 });

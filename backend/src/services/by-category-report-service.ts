@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { Category } from "../models/category";
 import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
@@ -65,13 +65,13 @@ export class ByCategoryReportService {
     year: number,
     month: number | undefined,
     type: ReportType,
-  ): Promise<Result<ByCategoryReport>> {
+  ): Promise<Result.Result<ByCategoryReport, string>> {
     if (!this.isValidYear(year)) {
-      return Failure("Year must be a valid integer");
+      return Result.fail("Year must be a valid integer");
     }
 
     if (month !== undefined && !this.isValidMonth(month)) {
-      return Failure("Month must be a valid integer between 1 and 12");
+      return Result.fail("Month must be a valid integer between 1 and 12");
     }
 
     // For EXPENSE reports, fetch both EXPENSE and REFUND transactions
@@ -91,7 +91,7 @@ export class ByCategoryReportService {
       transactionTypesToFetch = ["INCOME"];
       amountGetter = (transaction) => transaction.signedAmount;
     } else {
-      return Failure("Invalid report type");
+      return Result.fail("Invalid report type");
     }
 
     const dateAfter =
@@ -109,7 +109,7 @@ export class ByCategoryReportService {
     );
 
     if (transactions.length === 0) {
-      return Success({
+      return Result.succeed({
         year,
         month,
         type,
@@ -146,7 +146,7 @@ export class ByCategoryReportService {
       amountGetter,
     });
 
-    return Success({
+    return Result.succeed({
       year,
       month,
       type,

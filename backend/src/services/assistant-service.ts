@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { Agent, AgentMessage, AgentTraceMessage } from "../ports/agent-types";
 
 export interface AssistantInput {
@@ -8,7 +8,7 @@ export interface AssistantInput {
   isVoiceInput?: boolean;
 }
 
-type AssistantOutput = Result<
+type AssistantOutput = Result.Result<
   { answer: string; agentTrace: AgentTraceMessage[] },
   { message: string; agentTrace: AgentTraceMessage[] }
 >;
@@ -28,12 +28,12 @@ export class AssistantServiceImpl implements AssistantService {
 
   async call(userId: string, input: AssistantInput): Promise<AssistantOutput> {
     if (!userId) {
-      return Failure({ message: "User ID is required", agentTrace: [] });
+      return Result.fail({ message: "User ID is required", agentTrace: [] });
     }
 
     const normalizedQuestion = input.question.trim();
     if (!normalizedQuestion) {
-      return Failure({ message: "Question is required", agentTrace: [] });
+      return Result.fail({ message: "Question is required", agentTrace: [] });
     }
 
     const historyMessages: readonly AgentMessage[] = input.history ?? [];
@@ -61,13 +61,13 @@ export class AssistantServiceImpl implements AssistantService {
     const answer = rawAnswer?.trim();
 
     if (!answer) {
-      return Failure({
+      return Result.fail({
         message: "Empty response",
         agentTrace,
       });
     }
 
-    return Success({
+    return Result.succeed({
       answer,
       agentTrace,
     });

@@ -1,4 +1,4 @@
-import { Result, Success } from "ts-result";
+import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { CreateTrendPresetInput, TrendPreset } from "../models/trend-preset";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
@@ -14,32 +14,38 @@ export type CreateTrendPresetServiceInput = Omit<
 export class TrendPresetService {
   constructor(private trendPresetRepository: TrendPresetRepository) {}
 
-  async getTrendPresetsByUser(userId: string): Promise<Result<TrendPreset[]>> {
+  async getTrendPresetsByUser(
+    userId: string,
+  ): Promise<Result.Result<TrendPreset[], string>> {
     const trendPresets =
       await this.trendPresetRepository.findManyByUserId(userId);
 
-    return Success(trendPresets);
+    return Result.succeed(trendPresets);
   }
 
   async createTrendPreset(
     userId: string,
     input: CreateTrendPresetServiceInput,
-  ): Promise<Result<TrendPreset>> {
-    const trendPresetResult = Result.fromThrowable(ModelError, () =>
-      TrendPreset.create({ userId, ...input }),
-    );
-    if (!trendPresetResult.success) return trendPresetResult;
+  ): Promise<Result.Result<TrendPreset, string>> {
+    const trendPresetResult = Result.try({
+      try: () => TrendPreset.create({ userId, ...input }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(trendPresetResult)) return trendPresetResult;
 
-    const trendPreset = trendPresetResult.data;
+    const trendPreset = trendPresetResult.success;
     await this.trendPresetRepository.create(trendPreset);
-    return Success(trendPreset);
+    return Result.succeed(trendPreset);
   }
 
   async deleteTrendPreset(
     userId: string,
     id: string,
-  ): Promise<Result<boolean>> {
+  ): Promise<Result.Result<boolean, string>> {
     await this.trendPresetRepository.deleteOneById({ id, userId });
-    return Success(true);
+    return Result.succeed(true);
   }
 }

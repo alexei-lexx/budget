@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import {
   type Mocked,
   afterEach,
@@ -45,11 +45,13 @@ describe("deleteCategory", () => {
     });
     // Finds category among user's active categories
     mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Success([fakeCategory(), category, fakeCategory()]),
+      Result.succeed([fakeCategory(), category, fakeCategory()]),
     );
     // Archives and returns category
     const archived = category.archive();
-    mockCategoryService.deleteCategory.mockResolvedValue(Success(archived));
+    mockCategoryService.deleteCategory.mockResolvedValue(
+      Result.succeed(archived),
+    );
 
     // Act
     const result = await deleteCategory(
@@ -58,7 +60,7 @@ describe("deleteCategory", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess(toCategoryDto(archived));
+    expect(result).toEqual(Result.succeed(toCategoryDto(archived)));
 
     expect(mockCategoryService.getCategoriesByUser).toHaveBeenCalledWith(
       userId,
@@ -81,8 +83,10 @@ describe("deleteCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockCategoryService.getCategoriesByUser).not.toHaveBeenCalled();
     expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
@@ -92,7 +96,7 @@ describe("deleteCategory", () => {
     // Arrange
     // User has no matching active category
     mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Success([fakeCategory()]),
+      Result.succeed([fakeCategory()]),
     );
 
     // Act
@@ -102,7 +106,7 @@ describe("deleteCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Category not found");
+    expect(result).toEqual(Result.fail("Category not found"));
     expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
   });
 
@@ -113,7 +117,7 @@ describe("deleteCategory", () => {
     });
     // Finds user's old category
     mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Success([category]),
+      Result.succeed([category]),
     );
 
     // Act
@@ -123,8 +127,10 @@ describe("deleteCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Only categories created within the last 1 hour can be deleted by an agent. Delete older categories in the app.",
+    expect(result).toEqual(
+      Result.fail(
+        "Only categories created within the last 1 hour can be deleted by an agent. Delete older categories in the app.",
+      ),
     );
     expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
   });
@@ -136,11 +142,11 @@ describe("deleteCategory", () => {
     const category = fakeCategory();
     // Finds user's recent category
     mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Success([category]),
+      Result.succeed([category]),
     );
     // Rejects deletion
     mockCategoryService.deleteCategory.mockResolvedValue(
-      Failure("Something went wrong"),
+      Result.fail("Something went wrong"),
     );
 
     // Act
@@ -150,6 +156,6 @@ describe("deleteCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Something went wrong");
+    expect(result).toEqual(Result.fail("Something went wrong"));
   });
 });

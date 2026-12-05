@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { Failure } from "ts-result";
+import { Result } from "effect";
 import {
   resolveAccountService,
   resolveAggregateTransactionsService,
@@ -79,13 +79,13 @@ export async function createAuthenticatedMcpServer(
         } catch (error) {
           // Expose user-facing error messages to the user
           if (isUserFacingError(error)) {
-            return toToolResult(Failure(error.message));
+            return toToolResult(Result.fail(error.message));
           }
 
           // Log unexpected errors and return
           // a generic failure message to the user
           logger.error(`Error in ${tool.name} tool:`, error);
-          return toToolResult(Failure(`Failed to run ${tool.name}`));
+          return toToolResult(Result.fail(`Failed to run ${tool.name}`));
         }
       },
     );

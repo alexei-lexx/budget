@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import {
   Account,
   CreateAccountInput,
@@ -13,14 +13,19 @@ export interface AccountService {
   getAccountsByUser(
     userId: string,
     scope: EntityScope,
-  ): Promise<Result<Account[]>>;
-  createAccount(input: CreateAccountInput): Promise<Result<Account>>;
+  ): Promise<Result.Result<Account[], string>>;
+  createAccount(
+    input: CreateAccountInput,
+  ): Promise<Result.Result<Account, string>>;
   updateAccount(
     id: string,
     userId: string,
     input: UpdateAccountInput,
-  ): Promise<Result<Account>>;
-  deleteAccount(id: string, userId: string): Promise<Result<Account>>;
+  ): Promise<Result.Result<Account, string>>;
+  deleteAccount(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Account, string>>;
 }
 
 /**
@@ -42,19 +47,21 @@ export class AccountServiceImpl implements AccountService {
   async getAccountsByUser(
     userId: string,
     scope: EntityScope,
-  ): Promise<Result<Account[]>> {
+  ): Promise<Result.Result<Account[], string>> {
     if (scope === "ACTIVE") {
-      return Success(await this.accountRepository.findManyByUserId(userId));
+      return Result.succeed(
+        await this.accountRepository.findManyByUserId(userId),
+      );
     }
 
     const accounts =
       await this.accountRepository.findManyWithArchivedByUserId(userId);
 
     if (scope === "ALL") {
-      return Success(accounts);
+      return Result.succeed(accounts);
     }
 
-    return Success(accounts.filter((account) => account.isArchived));
+    return Result.succeed(accounts.filter((account) => account.isArchived));
   }
 
   /**
@@ -62,20 +69,26 @@ export class AccountServiceImpl implements AccountService {
    * @param input - Account creation input
    * @returns The created account, or a failure reason
    */
-  async createAccount(input: CreateAccountInput): Promise<Result<Account>> {
-    const accountResult = Result.fromThrowable(ModelError, () =>
-      Account.create(input),
-    );
-    if (!accountResult.success) return accountResult;
+  async createAccount(
+    input: CreateAccountInput,
+  ): Promise<Result.Result<Account, string>> {
+    const accountResult = Result.try({
+      try: () => Account.create(input),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(accountResult)) return accountResult;
 
-    const account = accountResult.data;
+    const account = accountResult.success;
 
     if (await this.isDuplicateName(account.userId, account.name)) {
-      return Failure(`Account "${account.name}" already exists`);
+      return Result.fail(`Account "${account.name}" already exists`);
     }
 
     await this.accountRepository.create(account);
-    return Success(account);
+    return Result.succeed(account);
   }
 
   /**
@@ -90,7 +103,7 @@ export class AccountServiceImpl implements AccountService {
     id: string,
     userId: string,
     input: UpdateAccountInput,
-  ): Promise<Result<Account>> {
+  ): Promise<Result.Result<Account, string>> {
     // Fetch existing account
     const existingAccount = await this.accountRepository.findOneById({
       id,
@@ -98,22 +111,26 @@ export class AccountServiceImpl implements AccountService {
     });
 
     if (!existingAccount) {
-      return Failure("Account not found");
+      return Result.fail("Account not found");
     }
 
-    const updatedAccountResult = Result.fromThrowable(ModelError, () =>
-      existingAccount.update(input),
-    );
-    if (!updatedAccountResult.success) return updatedAccountResult;
+    const updatedAccountResult = Result.try({
+      try: () => existingAccount.update(input),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(updatedAccountResult)) return updatedAccountResult;
 
-    const updatedAccount = updatedAccountResult.data;
+    const updatedAccount = updatedAccountResult.success;
 
     // Check for duplicate names if name is being updated
     if (
       updatedAccount.name !== existingAccount.name &&
       (await this.isDuplicateName(userId, updatedAccount.name, id))
     ) {
-      return Failure(`Account "${updatedAccount.name}" already exists`);
+      return Result.fail(`Account "${updatedAccount.name}" already exists`);
     }
 
     // If currency is being changed, check for existing transactions
@@ -125,13 +142,13 @@ export class AccountServiceImpl implements AccountService {
         });
 
       if (hasTransactions) {
-        return Failure(
+        return Result.fail(
           "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
         );
       }
     }
 
-    return Success(await this.accountRepository.update(updatedAccount));
+    return Result.succeed(await this.accountRepository.update(updatedAccount));
   }
 
   /**
@@ -140,23 +157,30 @@ export class AccountServiceImpl implements AccountService {
    * @param userId - User ID for authorization
    * @returns The archived account, or a failure reason
    */
-  async deleteAccount(id: string, userId: string): Promise<Result<Account>> {
+  async deleteAccount(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Account, string>> {
     const existingAccount = await this.accountRepository.findOneById({
       id,
       userId,
     });
 
     if (!existingAccount) {
-      return Failure("Account not found");
+      return Result.fail("Account not found");
     }
 
-    const archivedAccountResult = Result.fromThrowable(ModelError, () =>
-      existingAccount.archive(),
-    );
-    if (!archivedAccountResult.success) return archivedAccountResult;
+    const archivedAccountResult = Result.try({
+      try: () => existingAccount.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(archivedAccountResult)) return archivedAccountResult;
 
-    return Success(
-      await this.accountRepository.update(archivedAccountResult.data),
+    return Result.succeed(
+      await this.accountRepository.update(archivedAccountResult.success),
     );
   }
 

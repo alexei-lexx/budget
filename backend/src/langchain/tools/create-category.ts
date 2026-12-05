@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { CATEGORY_TYPES } from "../../models/category";
@@ -49,7 +50,7 @@ export const createCreateCategoryTool = ({
         excludeFromReports: input.excludeFromReports,
       });
 
-      return result.map(toCategoryDto);
+      return Result.map(result, toCategoryDto);
     },
     {
       name: "create_category",

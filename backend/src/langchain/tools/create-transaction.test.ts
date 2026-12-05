@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionService } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
@@ -48,7 +48,7 @@ describe("createCreateTransactionTool", () => {
   it("calls createTransaction with correct input and returns created transaction", async () => {
     const created = fakeTransaction();
     mockTransactionService.createTransaction.mockResolvedValue(
-      Success(created),
+      Result.succeed(created),
     );
 
     const createTool = createCreateTransactionTool({
@@ -70,9 +70,8 @@ describe("createCreateTransactionTool", () => {
       input,
       userId,
     );
-    expect(result).toEqual({
-      success: true,
-      data: {
+    expect(result).toEqual(
+      Result.succeed({
         id: created.id,
         accountId: created.accountId,
         amount: created.amount,
@@ -81,7 +80,7 @@ describe("createCreateTransactionTool", () => {
         date: created.date,
         description: created.description,
         type: created.type,
-      },
-    });
+      }),
+    );
   });
 });

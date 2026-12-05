@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/category";
 import { CategoryRepository } from "../ports/category-repository";
@@ -49,7 +50,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(categories);
+      expect(result).toEqual(Result.succeed(categories));
       expect(mockCategoryRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
         { type: undefined },
@@ -70,7 +71,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(categories);
+      expect(result).toEqual(Result.succeed(categories));
       expect(mockCategoryRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
         { type },
@@ -93,7 +94,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(categories);
+      expect(result).toEqual(Result.succeed(categories));
       expect(
         mockCategoryRepository.findManyWithArchivedByUserId,
       ).toHaveBeenCalledWith(userId);
@@ -115,8 +116,8 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(
-        categories.filter((category) => category.isArchived),
+      expect(result).toEqual(
+        Result.succeed(categories.filter((category) => category.isArchived)),
       );
       expect(
         mockCategoryRepository.findManyWithArchivedByUserId,
@@ -141,7 +142,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(categories.slice(0, 1)); // Only the first category
+      expect(result).toEqual(Result.succeed(categories.slice(0, 1))); // Only the first category
     });
   });
 
@@ -156,14 +157,16 @@ describe("CategoryService", () => {
       const result = await service.createCategory(input);
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          userId,
-          name: input.name,
-          type: input.type,
-          excludeFromReports: input.excludeFromReports,
-          isArchived: false,
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            userId,
+            name: input.name,
+            type: input.type,
+            excludeFromReports: input.excludeFromReports,
+            isArchived: false,
+          }),
+        ),
       );
       expect(mockCategoryRepository.create).toHaveBeenCalledTimes(1);
       expect(mockCategoryRepository.create).toHaveBeenCalledWith(
@@ -201,8 +204,10 @@ describe("CategoryService", () => {
       const result = await service.createCategory(input);
 
       // Assert
-      expect(result).toBeFailure(
-        `Category name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+      expect(result).toEqual(
+        Result.fail(
+          `Category name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+        ),
       );
       expect(mockCategoryRepository.create).not.toHaveBeenCalled();
     });
@@ -219,7 +224,9 @@ describe("CategoryService", () => {
       const result = await service.createCategory(input);
 
       // Assert
-      expect(result).toBeFailure('Category "groceries" already exists');
+      expect(result).toEqual(
+        Result.fail('Category "groceries" already exists'),
+      );
       expect(mockCategoryRepository.create).not.toHaveBeenCalled();
     });
   });
@@ -249,13 +256,15 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          id: categoryId,
-          userId,
-          name: "New Name",
-          type: "INCOME",
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            id: categoryId,
+            userId,
+            name: "New Name",
+            type: "INCOME",
+          }),
+        ),
       );
       expect(mockCategoryRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -307,8 +316,8 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({ name: "Groceries" }),
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ name: "Groceries" })),
       );
       expect(mockCategoryRepository.update).toHaveBeenCalled();
       // No duplicate-name lookup when the name does not change
@@ -341,7 +350,9 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(expect.objectContaining({ type: "INCOME" }));
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ type: "INCOME" })),
+      );
       expect(
         mockTransactionRepository.hasTransactionsForCategory,
       ).toHaveBeenCalledWith({ categoryId, userId });
@@ -379,12 +390,14 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          name: "New Name",
-          type: "EXPENSE",
-          excludeFromReports: true,
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            name: "New Name",
+            type: "EXPENSE",
+            excludeFromReports: true,
+          }),
+        ),
       );
       expect(
         mockTransactionRepository.hasTransactionsForCategory,
@@ -406,7 +419,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Category not found");
+      expect(result).toEqual(Result.fail("Category not found"));
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
 
@@ -422,8 +435,10 @@ describe("CategoryService", () => {
       const result = await service.updateCategory(categoryId, userId, input);
 
       // Assert
-      expect(result).toBeFailure(
-        `Category name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+      expect(result).toEqual(
+        Result.fail(
+          `Category name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+        ),
       );
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
@@ -445,7 +460,7 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Cannot update archived category");
+      expect(result).toEqual(Result.fail("Cannot update archived category"));
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
 
@@ -472,7 +487,9 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure('Category "Groceries" already exists');
+      expect(result).toEqual(
+        Result.fail('Category "Groceries" already exists'),
+      );
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
 
@@ -498,8 +515,8 @@ describe("CategoryService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Cannot change type of category with transactions",
+      expect(result).toEqual(
+        Result.fail("Cannot change type of category with transactions"),
       );
       expect(
         mockTransactionRepository.hasTransactionsForCategory,
@@ -529,7 +546,9 @@ describe("CategoryService", () => {
       const result = await service.deleteCategory(categoryId, userId);
 
       // Assert
-      expect(result).toBeSuccess(expect.objectContaining({ isArchived: true }));
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ isArchived: true })),
+      );
       expect(mockCategoryRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ id: categoryId, isArchived: true }),
       );
@@ -547,7 +566,7 @@ describe("CategoryService", () => {
       const result = await service.deleteCategory(categoryId, userId);
 
       // Assert
-      expect(result).toBeFailure("Category not found");
+      expect(result).toEqual(Result.fail("Category not found"));
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
 
@@ -567,7 +586,7 @@ describe("CategoryService", () => {
       const result = await service.deleteCategory(categoryId, userId);
 
       // Assert
-      expect(result).toBeFailure("Cannot archive archived category");
+      expect(result).toEqual(Result.fail("Cannot archive archived category"));
       expect(mockCategoryRepository.update).not.toHaveBeenCalled();
     });
   });

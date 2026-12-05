@@ -1,4 +1,4 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../langchain/tools/account-dto";
 import { AccountService } from "../../services/account-service";
@@ -26,12 +26,12 @@ export async function createAccount(
     accountService: AccountService;
     userId: string;
   },
-): Promise<Result<AccountDto & { initialBalance: number }>> {
+): Promise<Result.Result<AccountDto & { initialBalance: number }, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const result = await accountService.createAccount({
     userId,
@@ -40,7 +40,7 @@ export async function createAccount(
     initialBalance: initialBalance ?? 0,
   });
 
-  return result.map((account) => ({
+  return Result.map(result, (account) => ({
     ...toAccountDto(account),
     initialBalance: account.initialBalance,
   }));

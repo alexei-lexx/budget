@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { MutationAskAssistantArgs } from "../../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser } from "./shared";
@@ -17,20 +18,20 @@ export const assistantResolvers = {
         sessionId: args.input.sessionId || undefined,
       });
 
-      if (!result.success) {
+      if (Result.isFailure(result)) {
         return {
           __typename: "AssistantFailure" as const,
-          message: result.error.message,
-          agentTrace: result.error.agentTrace,
-          sessionId: result.error.sessionId,
+          message: result.failure.message,
+          agentTrace: result.failure.agentTrace,
+          sessionId: result.failure.sessionId,
         };
       }
 
       return {
         __typename: "AssistantSuccess" as const,
-        answer: result.data.answer,
-        agentTrace: result.data.agentTrace,
-        sessionId: result.data.sessionId,
+        answer: result.success.answer,
+        agentTrace: result.success.agentTrace,
+        sessionId: result.success.sessionId,
       };
     },
   },

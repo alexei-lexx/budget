@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { HttpTelegramApiClient } from "./http-telegram-api-client";
@@ -32,7 +33,7 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.getWebhookInfo("token-12345");
 
-      expect(result).toBeSuccess(webhookInfo);
+      expect(result).toEqual(Result.succeed(webhookInfo));
       expect(mockFetch).toHaveBeenCalledWith(
         `${baseUrl}/bottoken-12345/getWebhookInfo`,
       );
@@ -45,7 +46,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.getWebhookInfo("token-12345");
 
-      expect(result).toBeFailure("Telegram getWebhookInfo failed: Some error");
+      expect(result).toEqual(
+        Result.fail("Telegram getWebhookInfo failed: Some error"),
+      );
     });
 
     it("returns failure when response has unexpected format", async () => {
@@ -53,8 +56,10 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.getWebhookInfo("token-12345");
 
-      expect(result).toBeFailure(
-        "Telegram getWebhookInfo returned unexpected response format",
+      expect(result).toEqual(
+        Result.fail(
+          "Telegram getWebhookInfo returned unexpected response format",
+        ),
       );
     });
 
@@ -63,7 +68,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.getWebhookInfo("token-12345");
 
-      expect(result).toBeFailure("Telegram getWebhookInfo failed: HTTP 500");
+      expect(result).toEqual(
+        Result.fail("Telegram getWebhookInfo failed: HTTP 500"),
+      );
     });
 
     it("returns failure when fetch throws", async () => {
@@ -71,8 +78,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.getWebhookInfo("token-12345");
 
-      expect(result).toBeFailure(
-        "Telegram getWebhookInfo failed: Error: Network error",
+      expect(result).toEqual(
+        Result.fail("Telegram getWebhookInfo failed: Error: Network error"),
       );
     });
   });
@@ -89,7 +96,7 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.setWebhook(params);
 
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockFetch).toHaveBeenCalledWith(
         `${baseUrl}/bottoken-12345/setWebhook`,
         expect.objectContaining({
@@ -110,7 +117,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.setWebhook(params);
 
-      expect(result).toBeFailure("Telegram setWebhook failed: Some error");
+      expect(result).toEqual(
+        Result.fail("Telegram setWebhook failed: Some error"),
+      );
     });
 
     it("returns failure when response has unexpected format", async () => {
@@ -118,8 +127,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.setWebhook(params);
 
-      expect(result).toBeFailure(
-        "Telegram setWebhook returned unexpected response format",
+      expect(result).toEqual(
+        Result.fail("Telegram setWebhook returned unexpected response format"),
       );
     });
 
@@ -128,7 +137,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.setWebhook(params);
 
-      expect(result).toBeFailure("Telegram setWebhook failed: HTTP 500");
+      expect(result).toEqual(
+        Result.fail("Telegram setWebhook failed: HTTP 500"),
+      );
     });
 
     it("returns failure when fetch throws", async () => {
@@ -136,8 +147,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.setWebhook(params);
 
-      expect(result).toBeFailure(
-        "Telegram setWebhook failed: Error: Network error",
+      expect(result).toEqual(
+        Result.fail("Telegram setWebhook failed: Error: Network error"),
       );
     });
   });
@@ -148,7 +159,7 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.deleteWebhook("token-12345");
 
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockFetch).toHaveBeenCalledWith(
         `${baseUrl}/bottoken-12345/deleteWebhook`,
         expect.objectContaining({ method: "POST" }),
@@ -162,7 +173,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.deleteWebhook("token-12345");
 
-      expect(result).toBeFailure("Telegram deleteWebhook failed: Some error");
+      expect(result).toEqual(
+        Result.fail("Telegram deleteWebhook failed: Some error"),
+      );
     });
 
     it("returns failure when response has unexpected format", async () => {
@@ -170,8 +183,10 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.deleteWebhook("token-12345");
 
-      expect(result).toBeFailure(
-        "Telegram deleteWebhook returned unexpected response format",
+      expect(result).toEqual(
+        Result.fail(
+          "Telegram deleteWebhook returned unexpected response format",
+        ),
       );
     });
 
@@ -180,7 +195,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.deleteWebhook("token-12345");
 
-      expect(result).toBeFailure("Telegram deleteWebhook failed: HTTP 500");
+      expect(result).toEqual(
+        Result.fail("Telegram deleteWebhook failed: HTTP 500"),
+      );
     });
 
     it("returns failure when fetch throws", async () => {
@@ -188,8 +205,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.deleteWebhook("token-12345");
 
-      expect(result).toBeFailure(
-        "Telegram deleteWebhook failed: Error: Network error",
+      expect(result).toEqual(
+        Result.fail("Telegram deleteWebhook failed: Error: Network error"),
       );
     });
   });
@@ -206,7 +223,7 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.sendMessage(params);
 
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockFetch).toHaveBeenCalledWith(
         `${baseUrl}/bottoken-12345/sendMessage`,
         expect.objectContaining({
@@ -224,7 +241,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.sendMessage(params);
 
-      expect(result).toBeFailure("Telegram sendMessage failed: Some error");
+      expect(result).toEqual(
+        Result.fail("Telegram sendMessage failed: Some error"),
+      );
     });
 
     it("returns failure when response has unexpected format", async () => {
@@ -232,8 +251,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.sendMessage(params);
 
-      expect(result).toBeFailure(
-        "Telegram sendMessage returned unexpected response format",
+      expect(result).toEqual(
+        Result.fail("Telegram sendMessage returned unexpected response format"),
       );
     });
 
@@ -242,7 +261,9 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.sendMessage(params);
 
-      expect(result).toBeFailure("Telegram sendMessage failed: HTTP 500");
+      expect(result).toEqual(
+        Result.fail("Telegram sendMessage failed: HTTP 500"),
+      );
     });
 
     it("returns failure when fetch throws", async () => {
@@ -250,8 +271,8 @@ describe("HttpTelegramApiClient", () => {
 
       const result = await client.sendMessage(params);
 
-      expect(result).toBeFailure(
-        "Telegram sendMessage failed: Error: Network error",
+      expect(result).toEqual(
+        Result.fail("Telegram sendMessage failed: Error: Network error"),
       );
     });
   });

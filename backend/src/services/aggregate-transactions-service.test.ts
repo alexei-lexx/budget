@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
@@ -59,28 +60,29 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.arrayContaining([
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            sum: 232,
-            count: 2,
-            min: 12,
-            max: 220,
-          },
-          {
-            type: TransactionType.INCOME,
-            currency: "USD",
-            sum: 3000,
-            count: 1,
-            min: 3000,
-            max: 3000,
-          },
-        ]),
-      });
-      expect((result as { data: unknown[] }).data).toHaveLength(2);
+      expect(result).toEqual(
+        Result.succeed(
+          expect.arrayContaining([
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              sum: 232,
+              count: 2,
+              min: 12,
+              max: 220,
+            },
+            {
+              type: TransactionType.INCOME,
+              currency: "USD",
+              sum: 3000,
+              count: 1,
+              min: 3000,
+              max: 3000,
+            },
+          ]),
+        ),
+      );
+      expect(Result.getOrThrow(result)).toHaveLength(2);
     });
 
     it("splits results by currency within same type", async () => {
@@ -105,13 +107,14 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.arrayContaining([
-          expect.objectContaining({ currency: "USD", sum: 100 }),
-          expect.objectContaining({ currency: "EUR", sum: 50 }),
-        ]),
-      });
+      expect(result).toEqual(
+        Result.succeed(
+          expect.arrayContaining([
+            expect.objectContaining({ currency: "USD", sum: 100 }),
+            expect.objectContaining({ currency: "EUR", sum: 50 }),
+          ]),
+        ),
+      );
     });
 
     it("groups results by account when groupBy is ACCOUNT", async () => {
@@ -146,29 +149,30 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.arrayContaining([
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            accountId: accountId1,
-            sum: 215,
-            count: 2,
-            min: 15,
-            max: 200,
-          },
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            accountId: accountId2,
-            sum: 40,
-            count: 1,
-            min: 40,
-            max: 40,
-          },
-        ]),
-      });
+      expect(result).toEqual(
+        Result.succeed(
+          expect.arrayContaining([
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              accountId: accountId1,
+              sum: 215,
+              count: 2,
+              min: 15,
+              max: 200,
+            },
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              accountId: accountId2,
+              sum: 40,
+              count: 1,
+              min: 40,
+              max: 40,
+            },
+          ]),
+        ),
+      );
     });
 
     it("groups results by category when groupBy is CATEGORY, including null bucket for uncategorized", async () => {
@@ -197,29 +201,30 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.arrayContaining([
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            categoryId,
-            sum: 14,
-            count: 1,
-            min: 14,
-            max: 14,
-          },
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            categoryId: null,
-            sum: 20,
-            count: 1,
-            min: 20,
-            max: 20,
-          },
-        ]),
-      });
+      expect(result).toEqual(
+        Result.succeed(
+          expect.arrayContaining([
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              categoryId,
+              sum: 14,
+              count: 1,
+              min: 14,
+              max: 14,
+            },
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              categoryId: null,
+              sum: 20,
+              count: 1,
+              min: 20,
+              max: 20,
+            },
+          ]),
+        ),
+      );
     });
 
     it("groups results by month when groupBy is MONTH", async () => {
@@ -247,29 +252,30 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: expect.arrayContaining([
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            month: "2000-01",
-            sum: 12,
-            count: 1,
-            min: 12,
-            max: 12,
-          },
-          {
-            type: TransactionType.EXPENSE,
-            currency: "USD",
-            month: "2000-02",
-            sum: 15,
-            count: 1,
-            min: 15,
-            max: 15,
-          },
-        ]),
-      });
+      expect(result).toEqual(
+        Result.succeed(
+          expect.arrayContaining([
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              month: "2000-01",
+              sum: 12,
+              count: 1,
+              min: 12,
+              max: 12,
+            },
+            {
+              type: TransactionType.EXPENSE,
+              currency: "USD",
+              month: "2000-02",
+              sum: 15,
+              count: 1,
+              min: 15,
+              max: 15,
+            },
+          ]),
+        ),
+      );
     });
 
     it("omits combinations with no matching transactions", async () => {
@@ -285,10 +291,7 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: [],
-      });
+      expect(result).toEqual(Result.succeed([]));
     });
 
     it("calls repository with date range only when no optional filters given", async () => {
@@ -375,10 +378,9 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: true,
-        data: [expect.objectContaining({ sum: 10, count: 1 })],
-      });
+      expect(result).toEqual(
+        Result.succeed([expect.objectContaining({ sum: 10, count: 1 })]),
+      );
     });
 
     it("skips category lookup entirely when includeTransactionsExcludedFromReports is true", async () => {
@@ -411,10 +413,9 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: false,
-        error: "startDate must not be after endDate",
-      });
+      expect(result).toEqual(
+        Result.fail("startDate must not be after endDate"),
+      );
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
 
@@ -428,10 +429,9 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: false,
-        error: "Date range must not exceed 365 days",
-      });
+      expect(result).toEqual(
+        Result.fail("Date range must not exceed 365 days"),
+      );
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
 
@@ -452,10 +452,7 @@ describe("AggregateTransactionsService", () => {
       });
 
       // Assert
-      expect(result).toEqual({
-        success: false,
-        error: expect.any(String),
-      });
+      expect(result).toEqual(Result.fail(expect.any(String)));
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
 

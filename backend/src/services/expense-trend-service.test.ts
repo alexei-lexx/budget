@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
@@ -50,7 +51,7 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result.success).toBe(true);
+      expect(Result.isSuccess(result)).toBe(true);
 
       expect(transactionRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
@@ -88,7 +89,7 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result.success).toBe(true);
+      expect(Result.isSuccess(result)).toBe(true);
 
       expect(transactionRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
@@ -149,16 +150,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-01", amount: 0, isCurrent: false },
             { periodStart: "2000-02-01", amount: 0, isCurrent: false },
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("returns points for weekly periods", async () => {
@@ -177,16 +178,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-03", amount: 0, isCurrent: false },
             { periodStart: "2000-01-10", amount: 0, isCurrent: false },
             { periodStart: "2000-01-17", amount: 0, isCurrent: false },
             { periodStart: "2000-01-24", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("sums expenses into their own period", async () => {
@@ -239,16 +240,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-01", amount: 110, isCurrent: false },
             { periodStart: "2000-02-01", amount: 220, isCurrent: false },
             { periodStart: "2000-03-01", amount: 330, isCurrent: false },
             { periodStart: "2000-04-01", amount: 440, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("nets refunds against expenses", async () => {
@@ -277,13 +278,13 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: expect.arrayContaining([
             { periodStart: "2000-03-01", amount: 800, isCurrent: false },
           ]),
-        },
-      });
+        }),
+      );
     });
 
     it("returns median of completed period amounts", async () => {
@@ -320,11 +321,11 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMedian: 200,
-        },
-      });
+        }),
+      );
 
       expect(medianSpy).toHaveBeenCalledWith([100, 500, 200]);
     });
@@ -388,11 +389,11 @@ describe("ExpenseTrendService", () => {
 
       // Assert
       // Amounts are 220 (Jan), 200 (Feb), 300 (Mar)
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMedianAtSamePoint: 220,
-        },
-      });
+        }),
+      );
 
       expect(medianSpy).toHaveBeenCalledWith([220, 200, 300]);
     });
@@ -429,11 +430,11 @@ describe("ExpenseTrendService", () => {
 
       // Assert
       // Completed period amounts are 100, 200, 300, 0, 0, 0
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMedian: 50,
-        },
-      });
+        }),
+      );
       expect(medianSpy).toHaveBeenCalledWith([100, 200, 300, 0, 0, 0]);
     });
 
@@ -469,11 +470,11 @@ describe("ExpenseTrendService", () => {
 
       // Assert
       // Truncated completed period amounts are 100, 200, 300, 0, 0, 0
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMedianAtSamePoint: 50,
-        },
-      });
+        }),
+      );
       expect(medianSpy).toHaveBeenCalledWith([100, 200, 300, 0, 0, 0]);
     });
 
@@ -513,11 +514,11 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMean: 300,
-        },
-      });
+        }),
+      );
 
       expect(meanSpy).toHaveBeenCalledWith([100, 200, 600]);
     });
@@ -568,12 +569,12 @@ describe("ExpenseTrendService", () => {
       // Assert
       // Truncated amounts are 100 (Jan), 200 (Feb), 300 (Mar)
       // Full amounts are 1000 (Jan), 200 (Feb), 600 (Mar)
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMeanAtSamePoint: 200,
           pastMean: 600,
-        },
-      });
+        }),
+      );
 
       expect(meanSpy).toHaveBeenCalledWith([100, 200, 300]);
     });
@@ -610,11 +611,11 @@ describe("ExpenseTrendService", () => {
 
       // Assert
       // Completed period amounts are 100, 200, 300, 0, 0, 0
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMean: 100,
-        },
-      });
+        }),
+      );
 
       expect(meanSpy).toHaveBeenCalledWith([100, 200, 300, 0, 0, 0]);
     });
@@ -656,11 +657,11 @@ describe("ExpenseTrendService", () => {
 
       // Assert
       // Truncated completed period amounts are 100, 200, 300, 0, 0, 0
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           pastMeanAtSamePoint: 100,
-        },
-      });
+        }),
+      );
 
       expect(meanSpy).toHaveBeenCalledWith([100, 200, 300, 0, 0, 0]);
     });
@@ -696,16 +697,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-01", amount: 100, isCurrent: false },
             { periodStart: "2000-02-01", amount: 0, isCurrent: false },
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("excludes transactions in archived categories flagged excludeFromReports", async () => {
@@ -739,16 +740,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-01", amount: 100, isCurrent: false },
             { periodStart: "2000-02-01", amount: 0, isCurrent: false },
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("accepts lookback of 1", async () => {
@@ -767,14 +768,14 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("accepts lookback of 24", async () => {
@@ -793,8 +794,8 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "1998-04-01", amount: 0, isCurrent: false },
             { periodStart: "1998-05-01", amount: 0, isCurrent: false },
@@ -803,8 +804,8 @@ describe("ExpenseTrendService", () => {
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 0, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     it("ignores transactions dated after today in running period", async () => {
@@ -832,16 +833,16 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toMatchObject({
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           points: [
             { periodStart: "2000-01-01", amount: 0, isCurrent: false },
             { periodStart: "2000-02-01", amount: 0, isCurrent: false },
             { periodStart: "2000-03-01", amount: 0, isCurrent: false },
             { periodStart: "2000-04-01", amount: 100, isCurrent: true },
           ],
-        },
-      });
+        }),
+      );
     });
 
     // Validation failures
@@ -857,8 +858,8 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Lookback must be a whole number from 1 to 24",
+      expect(result).toEqual(
+        Result.fail("Lookback must be a whole number from 1 to 24"),
       );
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
@@ -874,8 +875,8 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Lookback must be a whole number from 1 to 24",
+      expect(result).toEqual(
+        Result.fail("Lookback must be a whole number from 1 to 24"),
       );
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
@@ -891,8 +892,8 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Lookback must be a whole number from 1 to 24",
+      expect(result).toEqual(
+        Result.fail("Lookback must be a whole number from 1 to 24"),
       );
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
@@ -908,7 +909,7 @@ describe("ExpenseTrendService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Currency must not be empty");
+      expect(result).toEqual(Result.fail("Currency must not be empty"));
       expect(transactionRepository.findManyByUserId).not.toHaveBeenCalled();
     });
   });

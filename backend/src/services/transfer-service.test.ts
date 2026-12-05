@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
 import { AccountRepository } from "../ports/account-repository";
@@ -58,11 +59,13 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeSuccess({
-        transferId,
-        outboundTransaction,
-        inboundTransaction,
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          transferId,
+          outboundTransaction,
+          inboundTransaction,
+        }),
+      );
       expect(
         mockTransactionRepository.findManyByTransferId,
       ).toHaveBeenCalledWith({ transferId, userId });
@@ -87,11 +90,13 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeSuccess({
-        transferId,
-        outboundTransaction,
-        inboundTransaction,
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          transferId,
+          outboundTransaction,
+          inboundTransaction,
+        }),
+      );
     });
 
     it("returns undefined when transfer not found", async () => {
@@ -104,7 +109,7 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
     });
 
     // Validation failures
@@ -121,8 +126,8 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Invalid transfer state: expected 2 transactions, found 1",
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: expected 2 transactions, found 1"),
       );
     });
 
@@ -140,8 +145,8 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Invalid transfer state: expected 2 transactions, found 3",
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: expected 2 transactions, found 3"),
       );
     });
 
@@ -158,8 +163,8 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Invalid transfer state: missing TRANSFER_OUT transaction",
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: missing TRANSFER_OUT transaction"),
       );
     });
 
@@ -176,8 +181,8 @@ describe("TransferService", () => {
       const result = await service.getTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Invalid transfer state: missing TRANSFER_IN transaction",
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: missing TRANSFER_IN transaction"),
       );
     });
   });
@@ -213,11 +218,11 @@ describe("TransferService", () => {
       );
 
       // Assert
-      expect(result).toBeSuccess();
-      if (!result.success) throw new Error("Expected success"); // Type guard
+      expect(Result.isSuccess(result)).toBe(true);
+      const transfer = Result.getOrThrow(result);
 
-      expect(result.data.transferId).toEqual(expect.any(String));
-      expect(result.data.outboundTransaction).toMatchObject({
+      expect(transfer.transferId).toEqual(expect.any(String));
+      expect(transfer.outboundTransaction).toMatchObject({
         userId,
         accountId: sourceAccount.id,
         type: TransactionType.TRANSFER_OUT,
@@ -225,9 +230,9 @@ describe("TransferService", () => {
         currency: "USD",
         date: toDateString("2024-01-01"),
         description: "Rent transfer",
-        transferId: result.data.transferId,
+        transferId: transfer.transferId,
       });
-      expect(result.data.inboundTransaction).toMatchObject({
+      expect(transfer.inboundTransaction).toMatchObject({
         userId,
         accountId: destAccount.id,
         type: TransactionType.TRANSFER_IN,
@@ -235,14 +240,14 @@ describe("TransferService", () => {
         currency: "USD",
         date: toDateString("2024-01-01"),
         description: "Rent transfer",
-        transferId: result.data.transferId,
+        transferId: transfer.transferId,
       });
 
       expect(mockAtomicWriter.commit).toHaveBeenCalledTimes(1);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.transactionsToCreate).toEqual([
-        result.data.outboundTransaction,
-        result.data.inboundTransaction,
+        transfer.outboundTransaction,
+        transfer.inboundTransaction,
       ]);
     });
 
@@ -311,7 +316,9 @@ describe("TransferService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Cannot transfer money to the same account");
+      expect(result).toEqual(
+        Result.fail("Cannot transfer money to the same account"),
+      );
       expect(mockAccountRepository.findOneById).not.toHaveBeenCalled();
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -333,7 +340,9 @@ describe("TransferService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -357,7 +366,9 @@ describe("TransferService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -382,8 +393,10 @@ describe("TransferService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure(
-        "Cannot transfer between accounts with different currencies. Source account uses USD, destination account uses EUR",
+      expect(result).toEqual(
+        Result.fail(
+          "Cannot transfer between accounts with different currencies. Source account uses USD, destination account uses EUR",
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -408,7 +421,7 @@ describe("TransferService", () => {
       const result = await service.createTransfer(input, userId);
 
       // Assert
-      expect(result).toBeFailure("Amount must be positive");
+      expect(result).toEqual(Result.fail("Amount must be positive"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -488,7 +501,7 @@ describe("TransferService", () => {
       const result = await service.deleteTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.transactionsToUpdate).toEqual([
         expect.objectContaining({
@@ -526,8 +539,8 @@ describe("TransferService", () => {
       const result = await service.deleteTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Transfer not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Transfer not found or doesn't belong to user"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -545,7 +558,9 @@ describe("TransferService", () => {
       const result = await service.deleteTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure("Invalid transfer state: missing pair");
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: missing pair"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -574,7 +589,7 @@ describe("TransferService", () => {
       const result = await service.deleteTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure("Account not found");
+      expect(result).toEqual(Result.fail("Account not found"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -603,7 +618,7 @@ describe("TransferService", () => {
       const result = await service.deleteTransfer(transferId, userId);
 
       // Assert
-      expect(result).toBeFailure("Account not found");
+      expect(result).toEqual(Result.fail("Account not found"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -697,16 +712,16 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
-      if (!result.success) throw new Error("Expected success"); // Type guard
+      expect(Result.isSuccess(result)).toBe(true);
+      const transfer = Result.getOrThrow(result);
 
-      expect(result.data.transferId).toBe(transferId);
-      expect(result.data.outboundTransaction).toMatchObject({
+      expect(transfer.transferId).toBe(transferId);
+      expect(transfer.outboundTransaction).toMatchObject({
         id: outboundTransaction.id,
         amount: 250,
         version: 6,
       });
-      expect(result.data.inboundTransaction).toMatchObject({
+      expect(transfer.inboundTransaction).toMatchObject({
         id: inboundTransaction.id,
         amount: 250,
         version: 6,
@@ -768,7 +783,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
 
       // Source: 500 - (-100) revert + (-150) apply = 450
@@ -845,7 +860,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.accountsToUpdate).toHaveLength(4);
 
@@ -921,7 +936,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.accountsToUpdate).toHaveLength(2);
 
@@ -1002,7 +1017,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.accountsToUpdate).toHaveLength(3);
 
@@ -1087,7 +1102,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.accountsToUpdate).toHaveLength(3);
 
@@ -1145,7 +1160,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.accountsToUpdate).toEqual([]);
       expect(commitInput?.transactionsToUpdate?.[0]).toMatchObject({
@@ -1194,7 +1209,7 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess();
+      expect(Result.isSuccess(result)).toBe(true);
       expect(
         mockAccountRepository.findOneWithArchivedById,
       ).toHaveBeenCalledWith({
@@ -1230,8 +1245,8 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Transfer not found or doesn't belong to user",
+      expect(result).toEqual(
+        Result.fail("Transfer not found or doesn't belong to user"),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1266,7 +1281,9 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Cannot transfer money to the same account");
+      expect(result).toEqual(
+        Result.fail("Cannot transfer money to the same account"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1303,7 +1320,9 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1340,7 +1359,9 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Account not found or doesn't belong to user");
+      expect(result).toEqual(
+        Result.fail("Account not found or doesn't belong to user"),
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -1380,8 +1401,10 @@ describe("TransferService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Cannot transfer between accounts with different currencies. Source account uses EUR, destination account uses USD",
+      expect(result).toEqual(
+        Result.fail(
+          "Cannot transfer between accounts with different currencies. Source account uses EUR, destination account uses USD",
+        ),
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
@@ -1420,7 +1443,7 @@ describe("TransferService", () => {
       const result = await service.updateTransfer(transferId, userId, input);
 
       // Assert
-      expect(result).toBeFailure("Amount must be positive");
+      expect(result).toEqual(Result.fail("Amount must be positive"));
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 

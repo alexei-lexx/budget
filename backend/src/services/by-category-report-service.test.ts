@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { v4 as uuidv4 } from "uuid";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
@@ -48,13 +49,15 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess({
-        year: 2000,
-        month: 1,
-        type: TransactionType.EXPENSE,
-        categories: [],
-        currencyTotals: [],
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          year: 2000,
+          month: 1,
+          type: TransactionType.EXPENSE,
+          categories: [],
+          currencyTotals: [],
+        }),
+      );
     });
 
     it("groups transactions by category and currency", async () => {
@@ -93,26 +96,28 @@ describe("ByCategoryReportService", () => {
 
       // Assert
       // topTransactions and totalTransactionCount populated per category
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              category: foodCategory,
-              topTransactions: expect.any(Array),
-              totalTransactionCount: expect.any(Number),
-            }),
-            expect.objectContaining({
-              category: transportCategory,
-              topTransactions: expect.any(Array),
-              totalTransactionCount: expect.any(Number),
-            }),
-            expect.objectContaining({
-              category: undefined,
-              topTransactions: expect.any(Array),
-              totalTransactionCount: expect.any(Number),
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                category: foodCategory,
+                topTransactions: expect.any(Array),
+                totalTransactionCount: expect.any(Number),
+              }),
+              expect.objectContaining({
+                category: transportCategory,
+                topTransactions: expect.any(Array),
+                totalTransactionCount: expect.any(Number),
+              }),
+              expect.objectContaining({
+                category: undefined,
+                topTransactions: expect.any(Array),
+                totalTransactionCount: expect.any(Number),
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -144,21 +149,23 @@ describe("ByCategoryReportService", () => {
 
       // Assert
       // Top 5 transactions only, sorted by amount descending
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              totalTransactionCount: 7,
-              topTransactions: [
-                expect.objectContaining({ amount: 500 }),
-                expect.objectContaining({ amount: 400 }),
-                expect.objectContaining({ amount: 300 }),
-                expect.objectContaining({ amount: 200 }),
-                expect.objectContaining({ amount: 150 }),
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                totalTransactionCount: 7,
+                topTransactions: [
+                  expect.objectContaining({ amount: 500 }),
+                  expect.objectContaining({ amount: 400 }),
+                  expect.objectContaining({ amount: 300 }),
+                  expect.objectContaining({ amount: 200 }),
+                  expect.objectContaining({ amount: 150 }),
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -178,13 +185,15 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          currencyTotals: [
-            { currency: "EUR", totalAmount: 150 },
-            { currency: "USD", totalAmount: 300 },
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            currencyTotals: [
+              { currency: "EUR", totalAmount: 150 },
+              { currency: "USD", totalAmount: 300 },
+            ],
+          }),
+        ),
       );
     });
 
@@ -219,23 +228,25 @@ describe("ByCategoryReportService", () => {
 
       // Assert
       // Categories sorted alphabetically: Food, Uncategorized
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              category: foodCategory,
-              currencyBreakdowns: [
-                expect.objectContaining({ percentage: 25 }), // 100/400 = 25%
-              ],
-            }),
-            expect.objectContaining({
-              category: undefined,
-              currencyBreakdowns: [
-                expect.objectContaining({ percentage: 75 }), // 300/400 = 75%
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                category: foodCategory,
+                currencyBreakdowns: [
+                  expect.objectContaining({ percentage: 25 }), // 100/400 = 25%
+                ],
+              }),
+              expect.objectContaining({
+                category: undefined,
+                currencyBreakdowns: [
+                  expect.objectContaining({ percentage: 75 }), // 300/400 = 75%
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -258,15 +269,17 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              category: undefined,
-              currencyBreakdowns: [expect.any(Object), expect.any(Object)],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                category: undefined,
+                currencyBreakdowns: [expect.any(Object), expect.any(Object)],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -294,15 +307,17 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              category: undefined,
-              totalTransactionCount: 2,
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                category: undefined,
+                totalTransactionCount: 2,
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -327,10 +342,14 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [expect.objectContaining({ category: archivedCategory })],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({ category: archivedCategory }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -358,13 +377,15 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({ category: activeCategory }),
-            expect.objectContaining({ category: archivedCategory }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({ category: activeCategory }),
+              expect.objectContaining({ category: archivedCategory }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -401,14 +422,16 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({ category: appleCategory }),
-            expect.objectContaining({ category: zebraCategory }),
-            expect.objectContaining({ category: undefined }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({ category: appleCategory }),
+              expect.objectContaining({ category: zebraCategory }),
+              expect.objectContaining({ category: undefined }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -432,23 +455,25 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          currencyTotals: [
-            expect.objectContaining({ currency: "EUR" }),
-            expect.objectContaining({ currency: "GBP" }),
-            expect.objectContaining({ currency: "USD" }),
-          ],
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({ currency: "EUR" }),
-                expect.objectContaining({ currency: "GBP" }),
-                expect.objectContaining({ currency: "USD" }),
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            currencyTotals: [
+              expect.objectContaining({ currency: "EUR" }),
+              expect.objectContaining({ currency: "GBP" }),
+              expect.objectContaining({ currency: "USD" }),
+            ],
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({ currency: "EUR" }),
+                  expect.objectContaining({ currency: "GBP" }),
+                  expect.objectContaining({ currency: "USD" }),
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -475,16 +500,18 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({ percentage: 100 }), // Rounds to 100% for single category
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({ percentage: 100 }), // Rounds to 100% for single category
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -517,17 +544,19 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2025, 11, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({ totalAmount: 800 }), // 1000 - 200
-              ],
-            }),
-          ],
-          currencyTotals: [expect.objectContaining({ totalAmount: 800 })],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({ totalAmount: 800 }), // 1000 - 200
+                ],
+              }),
+            ],
+            currencyTotals: [expect.objectContaining({ totalAmount: 800 })],
+          }),
+        ),
       );
     });
 
@@ -554,17 +583,19 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2025, 11, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({ totalAmount: -300 }),
-              ],
-            }),
-          ],
-          currencyTotals: [expect.objectContaining({ totalAmount: -300 })],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({ totalAmount: -300 }),
+                ],
+              }),
+            ],
+            currencyTotals: [expect.objectContaining({ totalAmount: -300 })],
+          }),
+        ),
       );
     });
 
@@ -591,16 +622,18 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2025, 11, "INCOME");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({ totalAmount: 500 }),
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({ totalAmount: 500 }),
+                ],
+              }),
+            ],
+          }),
+        ),
       );
       expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
@@ -653,23 +686,25 @@ describe("ByCategoryReportService", () => {
 
       // Assert
       // Currency breakdowns sorted alphabetically: EUR, USD
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              currencyBreakdowns: [
-                expect.objectContaining({
-                  currency: "EUR",
-                  totalAmount: 800, // 1000 - 200
-                }),
-                expect.objectContaining({
-                  currency: "USD",
-                  totalAmount: 400, // 500 - 100
-                }),
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                currencyBreakdowns: [
+                  expect.objectContaining({
+                    currency: "EUR",
+                    totalAmount: 800, // 1000 - 200
+                  }),
+                  expect.objectContaining({
+                    currency: "USD",
+                    totalAmount: 400, // 500 - 100
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -696,17 +731,19 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2025, 11, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          categories: [
-            expect.objectContaining({
-              category: undefined,
-              currencyBreakdowns: [
-                expect.objectContaining({ totalAmount: 500 }), // 600 - 100
-              ],
-            }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            categories: [
+              expect.objectContaining({
+                category: undefined,
+                currencyBreakdowns: [
+                  expect.objectContaining({ totalAmount: 500 }), // 600 - 100
+                ],
+              }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -755,16 +792,18 @@ describe("ByCategoryReportService", () => {
 
       // Assert
       // Categories sorted alphabetically: Groceries, Uncategorized
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          currencyTotals: [
-            expect.objectContaining({ totalAmount: 300 }), // 100 + 200, excluding 500
-          ],
-          categories: [
-            expect.objectContaining({ category: includedCategory }),
-            expect.objectContaining({ category: undefined }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            currencyTotals: [
+              expect.objectContaining({ totalAmount: 300 }), // 100 + 200, excluding 500
+            ],
+            categories: [
+              expect.objectContaining({ category: includedCategory }),
+              expect.objectContaining({ category: undefined }),
+            ],
+          }),
+        ),
       );
     });
 
@@ -808,15 +847,17 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          currencyTotals: [
-            expect.objectContaining({ currency: "USD", totalAmount: 200 }),
-          ],
-          categories: [
-            expect.objectContaining({ category: activeIncludedCategory }),
-          ],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            currencyTotals: [
+              expect.objectContaining({ currency: "USD", totalAmount: 200 }),
+            ],
+            categories: [
+              expect.objectContaining({ category: activeIncludedCategory }),
+            ],
+          }),
+        ),
       );
       expect(
         mockCategoryRepository.findManyWithArchivedByUserId,
@@ -838,7 +879,7 @@ describe("ByCategoryReportService", () => {
           month,
           "EXPENSE",
         );
-        expect(result).toBeSuccess();
+        expect(Result.isSuccess(result)).toBe(true);
       }
     });
 
@@ -849,7 +890,7 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 2000.5, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeFailure("Year must be a valid integer");
+      expect(result).toEqual(Result.fail("Year must be a valid integer"));
     });
 
     it("fails when year < 1000", async () => {
@@ -860,7 +901,7 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 999, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeFailure("Year must be a valid integer");
+      expect(result).toEqual(Result.fail("Year must be a valid integer"));
     });
 
     it("fails when year > 9999", async () => {
@@ -871,7 +912,7 @@ describe("ByCategoryReportService", () => {
       const result = await reportService.call(userId, 10000, 1, "EXPENSE");
 
       // Assert
-      expect(result).toBeFailure("Year must be a valid integer");
+      expect(result).toEqual(Result.fail("Year must be a valid integer"));
     });
 
     it("fails when month is out of range or fractional", async () => {
@@ -887,8 +928,8 @@ describe("ByCategoryReportService", () => {
           invalidMonth,
           "EXPENSE",
         );
-        expect(result).toBeFailure(
-          "Month must be a valid integer between 1 and 12",
+        expect(result).toEqual(
+          Result.fail("Month must be a valid integer between 1 and 12"),
         );
       }
     });
@@ -903,7 +944,7 @@ describe("ByCategoryReportService", () => {
       );
 
       // Assert
-      expect(result).toBeFailure("Invalid report type");
+      expect(result).toEqual(Result.fail("Invalid report type"));
     });
 
     describe("when month is undefined", () => {
@@ -942,8 +983,10 @@ describe("ByCategoryReportService", () => {
         );
 
         // Assert
-        expect(result).toBeSuccess(
-          expect.objectContaining({ month: undefined, year: 2000 }),
+        expect(result).toEqual(
+          Result.succeed(
+            expect.objectContaining({ month: undefined, year: 2000 }),
+          ),
         );
       });
 
@@ -973,10 +1016,12 @@ describe("ByCategoryReportService", () => {
         );
 
         // Assert
-        expect(result).toBeSuccess(
-          expect.objectContaining({
-            currencyTotals: [{ currency: "EUR", totalAmount: 300 }],
-          }),
+        expect(result).toEqual(
+          Result.succeed(
+            expect.objectContaining({
+              currencyTotals: [{ currency: "EUR", totalAmount: 300 }],
+            }),
+          ),
         );
       });
     });

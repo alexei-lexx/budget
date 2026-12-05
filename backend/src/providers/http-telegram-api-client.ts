@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { Logger } from "../ports/logger";
 import { TelegramApiClient } from "../ports/telegram-api-client";
@@ -28,7 +28,9 @@ export class HttpTelegramApiClient implements TelegramApiClient {
     this.logger = logger;
   }
 
-  async getWebhookInfo(token: string): Promise<Result<{ url: string }>> {
+  async getWebhookInfo(
+    token: string,
+  ): Promise<Result.Result<{ url: string }, string>> {
     try {
       const response = await fetch(
         `${this.baseUrl}/bot${token}/getWebhookInfo`,
@@ -38,7 +40,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram getWebhookInfo failed: HTTP ${response.status}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram getWebhookInfo failed: HTTP ${response.status}`,
         );
       }
@@ -50,7 +52,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
           "Telegram getWebhookInfo returned unexpected response format",
           parsed.error,
         );
-        return Failure(
+        return Result.fail(
           "Telegram getWebhookInfo returned unexpected response format",
         );
       }
@@ -59,15 +61,15 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram getWebhookInfo failed: ${parsed.data.description}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram getWebhookInfo failed: ${parsed.data.description}`,
         );
       }
 
-      return Success(parsed.data.result);
+      return Result.succeed(parsed.data.result);
     } catch (error) {
       this.logger.error("Telegram getWebhookInfo failed:", error);
-      return Failure(`Telegram getWebhookInfo failed: ${String(error)}`);
+      return Result.fail(`Telegram getWebhookInfo failed: ${String(error)}`);
     }
   }
 
@@ -75,7 +77,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
     token: string;
     url: string;
     secretToken: string;
-  }): Promise<Result<void>> {
+  }): Promise<Result.Result<void, string>> {
     try {
       const response = await fetch(
         `${this.baseUrl}/bot${params.token}/setWebhook`,
@@ -93,7 +95,9 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram setWebhook failed: HTTP ${response.status}`,
         );
-        return Failure(`Telegram setWebhook failed: HTTP ${response.status}`);
+        return Result.fail(
+          `Telegram setWebhook failed: HTTP ${response.status}`,
+        );
       }
 
       const parsed = baseResponseSchema.safeParse(await response.json());
@@ -103,7 +107,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
           "Telegram setWebhook returned unexpected response format",
           parsed.error,
         );
-        return Failure(
+        return Result.fail(
           "Telegram setWebhook returned unexpected response format",
         );
       }
@@ -112,19 +116,19 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram setWebhook failed: ${parsed.data.description}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram setWebhook failed: ${parsed.data.description}`,
         );
       }
 
-      return Success(undefined);
+      return Result.void;
     } catch (error) {
       this.logger.error("Telegram setWebhook failed:", error);
-      return Failure(`Telegram setWebhook failed: ${String(error)}`);
+      return Result.fail(`Telegram setWebhook failed: ${String(error)}`);
     }
   }
 
-  async deleteWebhook(token: string): Promise<Result<void>> {
+  async deleteWebhook(token: string): Promise<Result.Result<void, string>> {
     try {
       const response = await fetch(
         `${this.baseUrl}/bot${token}/deleteWebhook`,
@@ -135,7 +139,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram deleteWebhook failed: HTTP ${response.status}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram deleteWebhook failed: HTTP ${response.status}`,
         );
       }
@@ -147,7 +151,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
           "Telegram deleteWebhook returned unexpected response format",
           parsed.error,
         );
-        return Failure(
+        return Result.fail(
           "Telegram deleteWebhook returned unexpected response format",
         );
       }
@@ -156,15 +160,15 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram deleteWebhook failed: ${parsed.data.description}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram deleteWebhook failed: ${parsed.data.description}`,
         );
       }
 
-      return Success(undefined);
+      return Result.void;
     } catch (error) {
       this.logger.error("Telegram deleteWebhook failed:", error);
-      return Failure(`Telegram deleteWebhook failed: ${String(error)}`);
+      return Result.fail(`Telegram deleteWebhook failed: ${String(error)}`);
     }
   }
 
@@ -172,7 +176,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
     token: string;
     chatId: number;
     text: string;
-  }): Promise<Result<void>> {
+  }): Promise<Result.Result<void, string>> {
     try {
       const response = await fetch(
         `${this.baseUrl}/bot${params.token}/sendMessage`,
@@ -190,7 +194,9 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram sendMessage failed: HTTP ${response.status}`,
         );
-        return Failure(`Telegram sendMessage failed: HTTP ${response.status}`);
+        return Result.fail(
+          `Telegram sendMessage failed: HTTP ${response.status}`,
+        );
       }
 
       const parsed = baseResponseSchema.safeParse(await response.json());
@@ -200,7 +206,7 @@ export class HttpTelegramApiClient implements TelegramApiClient {
           "Telegram sendMessage returned unexpected response format",
           parsed.error,
         );
-        return Failure(
+        return Result.fail(
           "Telegram sendMessage returned unexpected response format",
         );
       }
@@ -209,15 +215,15 @@ export class HttpTelegramApiClient implements TelegramApiClient {
         this.logger.error(
           `Telegram sendMessage failed: ${parsed.data.description}`,
         );
-        return Failure(
+        return Result.fail(
           `Telegram sendMessage failed: ${parsed.data.description}`,
         );
       }
 
-      return Success(undefined);
+      return Result.void;
     } catch (error) {
       this.logger.error("Telegram sendMessage failed:", error);
-      return Failure(`Telegram sendMessage failed: ${String(error)}`);
+      return Result.fail(`Telegram sendMessage failed: ${String(error)}`);
     }
   }
 }

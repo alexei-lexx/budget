@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { GUIDES } from "./guides";
 import { loadGuides } from "./load-guides";
@@ -12,18 +13,20 @@ describe("loadGuides", () => {
     });
 
     // Assert
-    expect(result).toBeSuccess([
-      {
-        name: GUIDES.basics.name,
-        instruction: GUIDES.basics.instruction,
-        token: GUIDES.basics.token,
-      },
-      {
-        name: GUIDES["create-transaction"].name,
-        instruction: GUIDES["create-transaction"].instruction,
-        token: GUIDES["create-transaction"].token,
-      },
-    ]);
+    expect(result).toEqual(
+      Result.succeed([
+        {
+          name: GUIDES.basics.name,
+          instruction: GUIDES.basics.instruction,
+          token: GUIDES.basics.token,
+        },
+        {
+          name: GUIDES["create-transaction"].name,
+          instruction: GUIDES["create-transaction"].instruction,
+          token: GUIDES["create-transaction"].token,
+        },
+      ]),
+    );
   });
 
   it("deduplicates repeated guides", async () => {
@@ -31,6 +34,8 @@ describe("loadGuides", () => {
     const result = await loadGuides({ names: ["basics", "basics"] });
 
     // Assert
-    expect(result).toBeSuccess([expect.objectContaining({ name: "basics" })]);
+    expect(result).toEqual(
+      Result.succeed([expect.objectContaining({ name: "basics" })]),
+    );
   });
 });

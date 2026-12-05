@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { avgTool, calculateTool, sumTool } from "./math";
 
@@ -14,7 +15,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [1, 2, 3, 4, 5] });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 15 });
+    expect(result).toEqual(Result.succeed(15));
   });
 
   it("returns 0 for empty array", async () => {
@@ -22,7 +23,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [] });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 0 });
+    expect(result).toEqual(Result.succeed(0));
   });
 
   it("handles decimal numbers", async () => {
@@ -30,7 +31,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [10.5, 20.3, 15.0] });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 45.8 });
+    expect(result).toEqual(Result.succeed(45.8));
   });
 
   it("sums decimal numbers without floating-point error", async () => {
@@ -38,7 +39,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [0.1, 0.2] });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 0.3 });
+    expect(result).toEqual(Result.succeed(0.3));
   });
 });
 
@@ -55,7 +56,7 @@ describe("avgTool", () => {
     const result = await avgTool.invoke({ numbers: [10, 20, 30] });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 20 });
+    expect(result).toEqual(Result.succeed(20));
   });
 
   // Validation failures
@@ -65,10 +66,9 @@ describe("avgTool", () => {
     const result = await avgTool.invoke({ numbers: [] });
 
     // Assert
-    expect(result).toEqual({
-      success: false,
-      error: "Cannot calculate average of an empty array",
-    });
+    expect(result).toEqual(
+      Result.fail("Cannot calculate average of an empty array"),
+    );
   });
 });
 
@@ -87,7 +87,7 @@ describe("calculateTool", () => {
     });
 
     // Assert
-    expect(result).toEqual({ success: true, data: 22.9 });
+    expect(result).toEqual(Result.succeed(22.9));
   });
 
   // Validation failures
@@ -97,7 +97,7 @@ describe("calculateTool", () => {
     const result = await calculateTool.invoke({ expression: "sqrt(-1)" });
 
     // Assert
-    expect(result.success).toBe(false);
+    expect(Result.isSuccess(result)).toBe(false);
   });
 
   it("fails for invalid expression", async () => {
@@ -105,6 +105,6 @@ describe("calculateTool", () => {
     const result = await calculateTool.invoke({ expression: "x + 1" });
 
     // Assert
-    expect(result).toEqual({ success: false, error: "Undefined symbol x" });
+    expect(result).toEqual(Result.fail("Undefined symbol x"));
   });
 });

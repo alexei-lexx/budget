@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { AccountService } from "../../services/account-service";
@@ -21,7 +22,7 @@ export const createGetAccountsTool = (accountService: AccountService) =>
       );
       const result = await accountService.getAccountsByUser(userId, scope);
 
-      return result.map((accounts) => accounts.map(toAccountDto));
+      return Result.map(result, (accounts) => accounts.map(toAccountDto));
     },
     {
       name: "get_accounts",

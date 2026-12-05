@@ -1,4 +1,4 @@
-import { Result, Success } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { GUIDES, GUIDE_NAMES, Guide, GuideName } from "./guides";
 import { Tool } from "./tool";
@@ -7,7 +7,9 @@ export async function loadGuides({
   names,
 }: {
   names: GuideName[];
-}): Promise<Result<Pick<Guide, "name" | "instruction" | "token">[]>> {
+}): Promise<
+  Result.Result<Pick<Guide, "name" | "instruction" | "token">[], string>
+> {
   const guides = [];
 
   for (const name of new Set(names)) {
@@ -20,7 +22,7 @@ export async function loadGuides({
     });
   }
 
-  return Success(guides);
+  return Result.succeed(guides);
 }
 
 const inputSchema = z.object({

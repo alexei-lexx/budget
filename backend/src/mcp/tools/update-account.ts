@@ -1,4 +1,4 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../langchain/tools/account-dto";
 import { UpdateAccountInput } from "../../models/account";
@@ -27,12 +27,12 @@ export async function updateAccount(
     accountService: AccountService;
     userId: string;
   },
-): Promise<Result<AccountDto>> {
+): Promise<Result.Result<AccountDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const input: UpdateAccountInput = {
     ...(name !== undefined && { name }),
@@ -41,7 +41,7 @@ export async function updateAccount(
 
   const result = await accountService.updateAccount(id, userId, input);
 
-  return result.map(toAccountDto);
+  return Result.map(result, toAccountDto);
 }
 
 const inputSchema = z.object({

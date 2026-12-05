@@ -1,4 +1,4 @@
-import { Failure, Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../langchain/tools/account-dto";
 import { AccountService } from "../../services/account-service";
@@ -23,28 +23,28 @@ export async function deleteAccount(
     accountService: AccountService;
     userId: string;
   },
-): Promise<Result<AccountDto>> {
+): Promise<Result.Result<AccountDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const lookup = await accountService.getAccountsByUser(userId, "ACTIVE");
-  if (!lookup.success) return lookup;
+  if (Result.isFailure(lookup)) return Result.fail(lookup.failure);
 
-  const account = lookup.data.find((candidate) => candidate.id === id);
-  if (!account) return Failure("Account not found");
+  const account = lookup.success.find((candidate) => candidate.id === id);
+  if (!account) return Result.fail("Account not found");
 
   if (!isRecentlyCreated(account.createdAt)) {
-    return Failure(
+    return Result.fail(
       `Only accounts created within the last ${RECENT_WINDOW_TEXT} can be deleted by an agent. Delete older accounts in the app.`,
     );
   }
 
   const result = await accountService.deleteAccount(id, userId);
 
-  return result.map(toAccountDto);
+  return Result.map(result, toAccountDto);
 }
 
 const inputSchema = z.object({

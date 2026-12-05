@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
@@ -54,7 +54,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockTelegramApiClient.sendMessage).not.toHaveBeenCalled();
       expect(mockAssistantChatService.call).not.toHaveBeenCalled();
     });
@@ -75,7 +75,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockTelegramApiClient.sendMessage).not.toHaveBeenCalled();
       expect(mockAssistantChatService.call).not.toHaveBeenCalled();
     });
@@ -87,7 +87,7 @@ describe("ProcessTelegramMessageService", () => {
       // Connected bot matches incoming message
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram delivers reply
-      mockTelegramApiClient.sendMessage.mockResolvedValue(Success(undefined));
+      mockTelegramApiClient.sendMessage.mockResolvedValue(Result.void);
 
       // Act
       const result = await service.call({
@@ -98,7 +98,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockTelegramApiClient.sendMessage).toHaveBeenCalledWith({
         chatId,
         text: "I can only process text messages",
@@ -115,10 +115,14 @@ describe("ProcessTelegramMessageService", () => {
       // Connected bot matches incoming message
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram delivers reply
-      mockTelegramApiClient.sendMessage.mockResolvedValue(Success(undefined));
+      mockTelegramApiClient.sendMessage.mockResolvedValue(Result.void);
       // Assistant answers question
       mockAssistantChatService.call.mockResolvedValue(
-        Success({ answer: "You spent 50 euro", agentTrace: [], sessionId }),
+        Result.succeed({
+          answer: "You spent 50 euro",
+          agentTrace: [],
+          sessionId,
+        }),
       );
 
       // Act
@@ -130,7 +134,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockAssistantChatService.call).toHaveBeenCalledWith(userId, {
         question: "How much did I spend?",
         sessionId,
@@ -149,10 +153,10 @@ describe("ProcessTelegramMessageService", () => {
       // Connected bot matches incoming message
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram delivers reply
-      mockTelegramApiClient.sendMessage.mockResolvedValue(Success(undefined));
+      mockTelegramApiClient.sendMessage.mockResolvedValue(Result.void);
       // Assistant returns business failure
       mockAssistantChatService.call.mockResolvedValue(
-        Failure({
+        Result.fail({
           message: "No data available",
           agentTrace: [],
           sessionId: faker.string.uuid(),
@@ -168,7 +172,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(mockTelegramApiClient.sendMessage).toHaveBeenCalledWith({
         token: bot.token,
         chatId,
@@ -187,11 +191,15 @@ describe("ProcessTelegramMessageService", () => {
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram rejects send
       mockTelegramApiClient.sendMessage.mockResolvedValue(
-        Failure("Telegram API error"),
+        Result.fail("Telegram API error"),
       );
       // Assistant answers question
       mockAssistantChatService.call.mockResolvedValue(
-        Success({ answer: "You spent 50 euro", agentTrace: [], sessionId }),
+        Result.succeed({
+          answer: "You spent 50 euro",
+          agentTrace: [],
+          sessionId,
+        }),
       );
 
       // Act
@@ -203,7 +211,7 @@ describe("ProcessTelegramMessageService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Telegram API error");
+      expect(result).toEqual(Result.fail("Telegram API error"));
     });
   });
 });

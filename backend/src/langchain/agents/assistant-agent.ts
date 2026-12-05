@@ -17,6 +17,7 @@ import { createGetTransactionsTool } from "../tools/get-transactions";
 import { avgTool, calculateTool, sumTool } from "../tools/math";
 import { createUpdateAccountTool } from "../tools/update-account";
 import { createUpdateCategoryTool } from "../tools/update-category";
+import { withModelOutput } from "../tools/with-model-output";
 import { AgentContext, agentContextSchema } from "./agent-context";
 
 const SYSTEM_PROMPT = `
@@ -149,7 +150,7 @@ export function createAssistantAgent({
   return createAgent({
     name: "assistant-agent",
     model,
-    tools,
+    tools: tools.map(withModelOutput),
     contextSchema: agentContextSchema,
     middleware: [
       dynamicSystemPromptMiddleware<AgentContext>((_state, runtime) => {

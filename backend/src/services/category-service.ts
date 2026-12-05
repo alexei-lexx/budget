@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import {
   Category,
   CategoryType,
@@ -14,14 +14,19 @@ export interface CategoryService {
   getCategoriesByUser(
     userId: string,
     filters: { scope: EntityScope; type?: CategoryType },
-  ): Promise<Result<Category[]>>;
-  createCategory(input: CreateCategoryInput): Promise<Result<Category>>;
+  ): Promise<Result.Result<Category[], string>>;
+  createCategory(
+    input: CreateCategoryInput,
+  ): Promise<Result.Result<Category, string>>;
   updateCategory(
     id: string,
     userId: string,
     input: UpdateCategoryInput,
-  ): Promise<Result<Category>>;
-  deleteCategory(id: string, userId: string): Promise<Result<Category>>;
+  ): Promise<Result.Result<Category, string>>;
+  deleteCategory(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Category, string>>;
 }
 
 /**
@@ -45,9 +50,9 @@ export class CategoryServiceImpl implements CategoryService {
   async getCategoriesByUser(
     userId: string,
     { scope, type }: { scope: EntityScope; type?: CategoryType },
-  ): Promise<Result<Category[]>> {
+  ): Promise<Result.Result<Category[], string>> {
     if (scope === "ACTIVE") {
-      return Success(
+      return Result.succeed(
         await this.categoryRepository.findManyByUserId(userId, {
           type,
         }),
@@ -62,7 +67,7 @@ export class CategoryServiceImpl implements CategoryService {
         ? categories
         : categories.filter((category) => category.isArchived);
 
-    return Success(
+    return Result.succeed(
       type ? scoped.filter((category) => category.type === type) : scoped,
     );
   }
@@ -72,20 +77,26 @@ export class CategoryServiceImpl implements CategoryService {
    * @param input - Category creation input
    * @returns The created category, or a failure reason
    */
-  async createCategory(input: CreateCategoryInput): Promise<Result<Category>> {
-    const categoryResult = Result.fromThrowable(ModelError, () =>
-      Category.create(input),
-    );
-    if (!categoryResult.success) return categoryResult;
+  async createCategory(
+    input: CreateCategoryInput,
+  ): Promise<Result.Result<Category, string>> {
+    const categoryResult = Result.try({
+      try: () => Category.create(input),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(categoryResult)) return categoryResult;
 
-    const category = categoryResult.data;
+    const category = categoryResult.success;
 
     if (await this.isDuplicateName(category.userId, category.name)) {
-      return Failure(`Category "${category.name}" already exists`);
+      return Result.fail(`Category "${category.name}" already exists`);
     }
 
     await this.categoryRepository.create(category);
-    return Success(category);
+    return Result.succeed(category);
   }
 
   /**
@@ -99,29 +110,33 @@ export class CategoryServiceImpl implements CategoryService {
     id: string,
     userId: string,
     input: UpdateCategoryInput,
-  ): Promise<Result<Category>> {
+  ): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
       id,
       userId,
     });
 
     if (!existingCategory) {
-      return Failure("Category not found");
+      return Result.fail("Category not found");
     }
 
-    const updatedCategoryResult = Result.fromThrowable(ModelError, () =>
-      existingCategory.update(input),
-    );
-    if (!updatedCategoryResult.success) return updatedCategoryResult;
+    const updatedCategoryResult = Result.try({
+      try: () => existingCategory.update(input),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(updatedCategoryResult)) return updatedCategoryResult;
 
-    const updatedCategory = updatedCategoryResult.data;
+    const updatedCategory = updatedCategoryResult.success;
 
     // Check for duplicate names if name is being updated
     if (
       updatedCategory.name !== existingCategory.name &&
       (await this.isDuplicateName(userId, updatedCategory.name, id))
     ) {
-      return Failure(`Category "${updatedCategory.name}" already exists`);
+      return Result.fail(`Category "${updatedCategory.name}" already exists`);
     }
 
     if (
@@ -131,10 +146,12 @@ export class CategoryServiceImpl implements CategoryService {
         userId,
       }))
     ) {
-      return Failure("Cannot change type of category with transactions");
+      return Result.fail("Cannot change type of category with transactions");
     }
 
-    return Success(await this.categoryRepository.update(updatedCategory));
+    return Result.succeed(
+      await this.categoryRepository.update(updatedCategory),
+    );
   }
 
   /**
@@ -143,24 +160,33 @@ export class CategoryServiceImpl implements CategoryService {
    * @param userId - User ID for authorization
    * @returns The archived category, or a failure reason
    */
-  async deleteCategory(id: string, userId: string): Promise<Result<Category>> {
+  async deleteCategory(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
       id,
       userId,
     });
 
     if (!existingCategory) {
-      return Failure("Category not found");
+      return Result.fail("Category not found");
     }
 
-    const archivedCategoryResult = Result.fromThrowable(ModelError, () =>
-      existingCategory.archive(),
+    const archivedCategoryResult = Result.try({
+      try: () => existingCategory.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(archivedCategoryResult)) return archivedCategoryResult;
+
+    const archivedCategory = archivedCategoryResult.success;
+
+    return Result.succeed(
+      await this.categoryRepository.update(archivedCategory),
     );
-    if (!archivedCategoryResult.success) return archivedCategoryResult;
-
-    const archivedCategory = archivedCategoryResult.data;
-
-    return Success(await this.categoryRepository.update(archivedCategory));
   }
 
   private async isDuplicateName(

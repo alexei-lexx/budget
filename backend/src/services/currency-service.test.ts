@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountRepository } from "../ports/account-repository";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
@@ -30,7 +31,7 @@ describe("CurrencyService", () => {
       const result = await service.getSupportedCurrencies({ userId });
 
       // Assert
-      expect(result).toBeSuccess([...SUPPORTED_CURRENCIES]);
+      expect(result).toEqual(Result.succeed([...SUPPORTED_CURRENCIES]));
       expect(mockAccountRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
       );
@@ -50,9 +51,8 @@ describe("CurrencyService", () => {
       const result = await service.getSupportedCurrencies({ userId });
 
       // Assert
-      expect(result).toBeSuccess();
-
-      const currencies = result.success ? result.data : [];
+      expect(Result.isSuccess(result)).toBe(true);
+      const currencies = Result.getOrThrow(result);
 
       expect(currencies.slice(0, 2)).toEqual(["CHF", "USD"]);
 

@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TelegramBot } from "../models/telegram-bot";
 import { BackgroundJobDispatcher } from "../ports/background-job-dispatcher";
@@ -47,7 +47,7 @@ describe("TelegramBotService", () => {
       const result = await service.findOneConnectedByUserId(userId);
 
       // Assert
-      expect(result).toBeSuccess(null);
+      expect(result).toEqual(Result.succeed(null));
     });
 
     it("returns masked bot when connected", async () => {
@@ -61,10 +61,12 @@ describe("TelegramBotService", () => {
       const result = await service.findOneConnectedByUserId(userId);
 
       // Assert
-      expect(result).toBeSuccess({
-        id: bot.id,
-        maskedToken: "••••7890",
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          id: bot.id,
+          maskedToken: "••••7890",
+        }),
+      );
     });
   });
 
@@ -79,14 +81,14 @@ describe("TelegramBotService", () => {
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Webhook registered at expected URL
       telegramApiClient.getWebhookInfo.mockResolvedValue(
-        Success({ url: "http://telegram.localhost/webhooks/telegram" }),
+        Result.succeed({ url: "http://telegram.localhost/webhooks/telegram" }),
       );
 
       // Act
       const result = await service.test(userId);
 
       // Assert
-      expect(result).toBeSuccess(true);
+      expect(result).toEqual(Result.succeed(true));
     });
 
     // Validation failures
@@ -98,7 +100,7 @@ describe("TelegramBotService", () => {
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Webhook registered at unexpected URL
       telegramApiClient.getWebhookInfo.mockResolvedValue(
-        Success({
+        Result.succeed({
           url: "http://telegram.localhost/telegram/unexpected-webhook",
         }),
       );
@@ -107,7 +109,7 @@ describe("TelegramBotService", () => {
       const result = await service.test(userId);
 
       // Assert
-      expect(result).toBeFailure("Bot webhook is not registered");
+      expect(result).toEqual(Result.fail("Bot webhook is not registered"));
     });
 
     it("returns failure when no connected bot found", async () => {
@@ -120,7 +122,7 @@ describe("TelegramBotService", () => {
       const result = await service.test(userId);
 
       // Assert
-      expect(result).toBeFailure("No connected bot found");
+      expect(result).toEqual(Result.fail("No connected bot found"));
     });
 
     // Dependency failures
@@ -131,14 +133,16 @@ describe("TelegramBotService", () => {
       const bot = fakeConnectedTelegramBot({ userId });
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram API unreachable
-      telegramApiClient.getWebhookInfo.mockResolvedValue(Failure("Some error"));
+      telegramApiClient.getWebhookInfo.mockResolvedValue(
+        Result.fail("Some error"),
+      );
 
       // Act
       const result = await service.test(userId);
 
       // Assert
-      expect(result).toBeFailure(
-        "Failed to reach Telegram. Check the bot is still active.",
+      expect(result).toEqual(
+        Result.fail("Failed to reach Telegram. Check the bot is still active."),
       );
     });
   });
@@ -153,7 +157,7 @@ describe("TelegramBotService", () => {
       // Persists new PENDING record
       telegramBotRepository.create.mockResolvedValue(undefined);
       // Telegram accepts webhook registration
-      telegramApiClient.setWebhook.mockResolvedValue(Success(undefined));
+      telegramApiClient.setWebhook.mockResolvedValue(Result.void);
       // Echoes back whatever bot state is passed in
       telegramBotRepository.update.mockImplementation((bot) =>
         Promise.resolve(TelegramBot.fromPersistence(bot.toData())),
@@ -163,10 +167,12 @@ describe("TelegramBotService", () => {
       const result = await service.connect(userId, token);
 
       // Assert
-      expect(result).toBeSuccess({
-        id: expect.any(String),
-        maskedToken: "••••7890",
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          id: expect.any(String),
+          maskedToken: "••••7890",
+        }),
+      );
       expect(telegramBotRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({
           userId,
@@ -201,8 +207,8 @@ describe("TelegramBotService", () => {
       const result = await service.connect(userId, "new-token");
 
       // Assert
-      expect(result).toBeFailure(
-        "A bot is already connected. Disconnect it first.",
+      expect(result).toEqual(
+        Result.fail("A bot is already connected. Disconnect it first."),
       );
       expect(telegramBotRepository.create).not.toHaveBeenCalled();
     });
@@ -212,7 +218,7 @@ describe("TelegramBotService", () => {
       const result = await service.connect("", "some-token");
 
       // Assert
-      expect(result).toBeFailure("User ID is required");
+      expect(result).toEqual(Result.fail("User ID is required"));
     });
 
     it("returns failure when token is empty", async () => {
@@ -223,7 +229,7 @@ describe("TelegramBotService", () => {
       const result = await service.connect(userId, "");
 
       // Assert
-      expect(result).toBeFailure("Bot token is required");
+      expect(result).toEqual(Result.fail("Bot token is required"));
     });
 
     // Dependency failures
@@ -233,7 +239,7 @@ describe("TelegramBotService", () => {
       const userId = faker.string.uuid();
       telegramBotRepository.create.mockResolvedValue(undefined);
       // Telegram rejects webhook registration
-      telegramApiClient.setWebhook.mockResolvedValue(Failure("Some error"));
+      telegramApiClient.setWebhook.mockResolvedValue(Result.fail("Some error"));
       // Echoes back whatever bot state is passed in
       telegramBotRepository.update.mockImplementation((bot) =>
         Promise.resolve(TelegramBot.fromPersistence(bot.toData())),
@@ -243,8 +249,10 @@ describe("TelegramBotService", () => {
       const result = await service.connect(userId, "bad-token");
 
       // Assert
-      expect(result).toBeFailure(
-        "Failed to connect Telegram bot. Check the token and try again.",
+      expect(result).toEqual(
+        Result.fail(
+          "Failed to connect Telegram bot. Check the token and try again.",
+        ),
       );
       expect(telegramBotRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ isArchived: true }),
@@ -266,13 +274,13 @@ describe("TelegramBotService", () => {
         Promise.resolve(TelegramBot.fromPersistence(updated.toData())),
       );
       // Telegram accepts webhook deletion
-      telegramApiClient.deleteWebhook.mockResolvedValue(Success(undefined));
+      telegramApiClient.deleteWebhook.mockResolvedValue(Result.void);
 
       // Act
       const result = await service.disconnect(userId);
 
       // Assert
-      expect(result).toBeSuccess(true);
+      expect(result).toEqual(Result.succeed(true));
       expect(telegramBotRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ status: "DELETING" }),
       );
@@ -294,7 +302,7 @@ describe("TelegramBotService", () => {
       const result = await service.disconnect(userId);
 
       // Assert
-      expect(result).toBeFailure("No connected bot found");
+      expect(result).toEqual(Result.fail("No connected bot found"));
     });
 
     // Dependency failures
@@ -308,13 +316,15 @@ describe("TelegramBotService", () => {
         Promise.resolve(TelegramBot.fromPersistence(updated.toData())),
       );
       // Telegram rejects webhook deletion
-      telegramApiClient.deleteWebhook.mockResolvedValue(Failure("Some error"));
+      telegramApiClient.deleteWebhook.mockResolvedValue(
+        Result.fail("Some error"),
+      );
 
       // Act
       const result = await service.disconnect(userId);
 
       // Assert
-      expect(result).toBeSuccess(true);
+      expect(result).toEqual(Result.succeed(true));
       expect(telegramBotRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ isArchived: true }),
       );
@@ -341,7 +351,7 @@ describe("TelegramBotService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(backgroundJobDispatcher.dispatch).toHaveBeenCalledWith({
         type: "telegram-message",
         payload: {
@@ -367,7 +377,7 @@ describe("TelegramBotService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(undefined);
+      expect(result).toEqual(Result.succeed(undefined));
       expect(backgroundJobDispatcher.dispatch).not.toHaveBeenCalled();
     });
   });

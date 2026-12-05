@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
@@ -32,7 +32,7 @@ describe("createGetAccountsTool", () => {
   });
 
   it("calls service", async () => {
-    mockAccountService.getAccountsByUser.mockResolvedValue(Success([]));
+    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
 
     const accountsTool = createGetAccountsTool(mockAccountService);
     await accountsTool.invoke({ scope: "ARCHIVED" }, { context: { userId } });
@@ -59,7 +59,7 @@ describe("createGetAccountsTool", () => {
       }),
     ];
     mockAccountService.getAccountsByUser.mockResolvedValue(
-      Success(mockAccounts),
+      Result.succeed(mockAccounts),
     );
 
     const accountsTool = createGetAccountsTool(mockAccountService);
@@ -68,9 +68,8 @@ describe("createGetAccountsTool", () => {
       { context: { userId } },
     );
 
-    expect(result).toEqual({
-      success: true,
-      data: [
+    expect(result).toEqual(
+      Result.succeed([
         {
           id: mockAccounts[0]?.id,
           name: "Checking Account",
@@ -83,12 +82,12 @@ describe("createGetAccountsTool", () => {
           currency: "EUR",
           isArchived: true,
         },
-      ],
-    });
+      ]),
+    );
   });
 
   it("returns empty array when user has no accounts", async () => {
-    mockAccountService.getAccountsByUser.mockResolvedValue(Success([]));
+    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
 
     const accountsTool = createGetAccountsTool(mockAccountService);
     const result = await accountsTool.invoke(
@@ -96,6 +95,6 @@ describe("createGetAccountsTool", () => {
       { context: { userId } },
     );
 
-    expect(result).toEqual({ success: true, data: [] });
+    expect(result).toEqual(Result.succeed([]));
   });
 });

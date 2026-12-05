@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { z } from "zod";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../langchain/tools/create-transaction";
 import { Transaction } from "../models/transaction";
@@ -26,7 +26,7 @@ interface CreateTransactionFromTextInput {
   userId: string;
 }
 
-type CreateTransactionFromTextOutput = Result<
+type CreateTransactionFromTextOutput = Result.Result<
   { transaction: Transaction; agentTrace: AgentTraceMessage[] },
   { message: string; agentTrace: AgentTraceMessage[] }
 >;
@@ -64,12 +64,12 @@ export class CreateTransactionFromTextService {
     isVoiceInput = false,
   }: CreateTransactionFromTextInput): Promise<CreateTransactionFromTextOutput> {
     if (!userId) {
-      return Failure({ message: "User ID is required", agentTrace: [] });
+      return Result.fail({ message: "User ID is required", agentTrace: [] });
     }
 
     const normalizedText = text.trim();
     if (!normalizedText) {
-      return Failure({ message: "Text is required", agentTrace: [] });
+      return Result.fail({ message: "Text is required", agentTrace: [] });
     }
 
     const response = await this.createTransactionAgent.invoke(
@@ -96,7 +96,7 @@ export class CreateTransactionFromTextService {
         agentAnswer: answer,
       });
 
-      return Failure({
+      return Result.fail({
         message:
           "Agent did not attempt to create a transaction" +
           (answer ? `\n${answer}` : ""),
@@ -116,7 +116,7 @@ export class CreateTransactionFromTextService {
         toolOutput: lastCreateTransactionToolExecution.output,
       });
 
-      return Failure({
+      return Result.fail({
         message: "Response from agent is not valid JSON",
         agentTrace,
       });
@@ -132,7 +132,7 @@ export class CreateTransactionFromTextService {
         toolOutput: lastCreateTransactionToolExecution.output,
       });
 
-      return Failure({
+      return Result.fail({
         message: "Response from agent does not match expected format",
         agentTrace,
       });
@@ -146,7 +146,7 @@ export class CreateTransactionFromTextService {
         toolOutput: lastCreateTransactionToolExecution.output,
       });
 
-      return Failure({
+      return Result.fail({
         message: "Agent failed to create transaction",
         agentTrace,
       });
@@ -159,10 +159,13 @@ export class CreateTransactionFromTextService {
       userId,
     );
 
-    if (!transactionResult.success) {
-      return Failure({ message: transactionResult.error, agentTrace });
+    if (Result.isFailure(transactionResult)) {
+      return Result.fail({ message: transactionResult.failure, agentTrace });
     }
 
-    return Success({ transaction: transactionResult.data, agentTrace });
+    return Result.succeed({
+      transaction: transactionResult.success,
+      agentTrace,
+    });
   }
 }

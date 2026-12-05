@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { UpdateAccountInput as UpdateAccountServiceInput } from "../../models/account";
@@ -55,7 +56,7 @@ export const createUpdateAccountTool = ({
         serviceInput,
       );
 
-      return result.map(toAccountDto);
+      return Result.map(result, toAccountDto);
     },
     {
       name: "update_account",

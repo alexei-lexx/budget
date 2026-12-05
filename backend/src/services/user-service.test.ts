@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { UserRepository } from "../ports/user-repository";
 import { fakeUser } from "../utils/test-utils/models/user-fakes";
@@ -39,12 +40,14 @@ describe("UserService", () => {
       const result = await service.getSettings(userId);
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "de",
-        mcpToken: "token-1",
-        transactionPatternsLimit: 5,
-        voiceInputLanguage: "pl-PL",
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "de",
+          mcpToken: "token-1",
+          transactionPatternsLimit: 5,
+          voiceInputLanguage: "pl-PL",
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
     });
 
@@ -59,12 +62,14 @@ describe("UserService", () => {
       const result = await service.getSettings(userId);
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "en",
-        mcpToken: "token-1",
-        transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
-        voiceInputLanguage: undefined,
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "en",
+          mcpToken: "token-1",
+          transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
+          voiceInputLanguage: undefined,
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
     });
 
@@ -75,7 +80,7 @@ describe("UserService", () => {
       const result = await service.getSettings("");
 
       // Assert
-      expect(result).toBeFailure("User ID is required");
+      expect(result).toEqual(Result.fail("User ID is required"));
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
     });
 
@@ -89,7 +94,7 @@ describe("UserService", () => {
       const result = await service.getSettings(userId);
 
       // Assert
-      expect(result).toBeFailure("User not found");
+      expect(result).toEqual(Result.fail("User not found"));
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
     });
   });
@@ -106,7 +111,7 @@ describe("UserService", () => {
       const result = await service.ensureUser("user@example.com");
 
       // Assert
-      expect(result).toBeSuccess(user);
+      expect(result).toEqual(Result.succeed(user));
       expect(mockUserRepository.findOneByEmail).toHaveBeenCalledWith(
         "user@example.com",
       );
@@ -122,10 +127,12 @@ describe("UserService", () => {
       const result = await service.ensureUser("new@example.com");
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          email: "new@example.com",
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            email: "new@example.com",
+          }),
+        ),
       );
       expect(mockUserRepository.findOneByEmail).toHaveBeenCalledWith(
         "new@example.com",
@@ -156,12 +163,14 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "de",
-        mcpToken: "token-1",
-        transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
-        voiceInputLanguage: undefined,
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "de",
+          mcpToken: "token-1",
+          transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
+          voiceInputLanguage: undefined,
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
       expect(mockUserRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ interfaceLanguage: "de" }),
@@ -183,12 +192,14 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "en",
-        mcpToken: "token-1",
-        transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
-        voiceInputLanguage: "de-DE",
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "en",
+          mcpToken: "token-1",
+          transactionPatternsLimit: DEFAULT_TRANSACTION_PATTERNS_LIMIT,
+          voiceInputLanguage: "de-DE",
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
       expect(mockUserRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ voiceInputLanguage: "de-DE" }),
@@ -210,12 +221,14 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "en",
-        mcpToken: "token-1",
-        transactionPatternsLimit: 7,
-        voiceInputLanguage: undefined,
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "en",
+          mcpToken: "token-1",
+          transactionPatternsLimit: 7,
+          voiceInputLanguage: undefined,
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
       expect(mockUserRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ transactionPatternsLimit: 7 }),
@@ -239,12 +252,14 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess({
-        interfaceLanguage: "de",
-        mcpToken: "token-1",
-        transactionPatternsLimit: 5,
-        voiceInputLanguage: "en-US",
-      });
+      expect(result).toEqual(
+        Result.succeed({
+          interfaceLanguage: "de",
+          mcpToken: "token-1",
+          transactionPatternsLimit: 5,
+          voiceInputLanguage: "en-US",
+        }),
+      );
       expect(mockUserRepository.findOneById).toHaveBeenCalledWith(userId);
       expect(mockUserRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -265,7 +280,7 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("User ID is required");
+      expect(result).toEqual(Result.fail("User ID is required"));
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
       expect(mockUserRepository.update).not.toHaveBeenCalled();
     });
@@ -281,7 +296,7 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("User not found");
+      expect(result).toEqual(Result.fail("User not found"));
       expect(mockUserRepository.update).not.toHaveBeenCalled();
     });
 
@@ -293,7 +308,7 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Unsupported interface language: fr");
+      expect(result).toEqual(Result.fail("Unsupported interface language: fr"));
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
       expect(mockUserRepository.update).not.toHaveBeenCalled();
     });
@@ -306,8 +321,10 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+      expect(result).toEqual(
+        Result.fail(
+          `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+        ),
       );
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
       expect(mockUserRepository.update).not.toHaveBeenCalled();
@@ -321,8 +338,10 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+      expect(result).toEqual(
+        Result.fail(
+          `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+        ),
       );
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
       expect(mockUserRepository.update).not.toHaveBeenCalled();
@@ -336,8 +355,10 @@ describe("UserService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+      expect(result).toEqual(
+        Result.fail(
+          `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
+        ),
       );
       expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
       expect(mockUserRepository.update).not.toHaveBeenCalled();
@@ -380,10 +401,12 @@ describe("UserService", () => {
 
       // Assert
       const updatedUser = mockUserRepository.update.mock.calls[0]?.[0];
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          mcpToken: updatedUser?.mcpToken,
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            mcpToken: updatedUser?.mcpToken,
+          }),
+        ),
       );
     });
 
@@ -397,7 +420,7 @@ describe("UserService", () => {
       const result = await service.regenerateMcpToken(faker.string.uuid());
 
       // Assert
-      expect(result).toBeFailure("User not found");
+      expect(result).toEqual(Result.fail("User not found"));
       expect(mockUserRepository.update).not.toHaveBeenCalled();
     });
   });

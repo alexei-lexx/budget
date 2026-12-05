@@ -5,9 +5,8 @@ import {
   MutationUpdateCategoryArgs,
   QueryCategoriesArgs,
 } from "../../__generated__/resolvers-types";
-import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
-import { getAuthenticatedUser } from "./shared";
+import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 
 export const categoryResolvers = {
   Query: {
@@ -25,7 +24,7 @@ export const categoryResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
   },
   Mutation: {
@@ -43,7 +42,7 @@ export const categoryResolvers = {
         excludeFromReports: args.input.excludeFromReports,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     updateCategory: async (
       _parent: unknown,
@@ -60,7 +59,7 @@ export const categoryResolvers = {
         type: updateData.type ?? undefined,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
     deleteCategory: async (
       _parent: unknown,
@@ -77,7 +76,7 @@ export const categoryResolvers = {
       const user = await getAuthenticatedUser(context);
       const result = await context.categoryService.deleteCategory(id, user.id);
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return getOrThrowBadRequest(result);
     },
   },
 };

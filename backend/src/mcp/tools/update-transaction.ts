@@ -1,4 +1,4 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import {
   TransactionDto,
@@ -45,12 +45,12 @@ export async function updateTransaction(
     transactionService: TransactionService;
     userId: string;
   },
-): Promise<Result<TransactionDto>> {
+): Promise<Result.Result<TransactionDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const input: UpdateTransactionServiceInput = {
     ...(accountId !== undefined && { accountId }),
@@ -63,7 +63,7 @@ export async function updateTransaction(
 
   const result = await transactionService.updateTransaction(id, userId, input);
 
-  return result.map(toTransactionDto);
+  return Result.map(result, toTransactionDto);
 }
 
 const inputSchema = z.object({

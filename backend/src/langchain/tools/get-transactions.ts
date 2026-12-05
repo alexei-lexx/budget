@@ -1,6 +1,6 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Success } from "ts-result";
 import { z } from "zod";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
@@ -48,7 +48,7 @@ export const createGetTransactionsTool = ({
         config?.context?.userId,
       );
       if (startDate > endDate) {
-        return Failure("startDate must not be after endDate");
+        return Result.fail("startDate must not be after endDate");
       }
 
       const startPlainDate = Temporal.PlainDate.from(startDate);
@@ -56,7 +56,9 @@ export const createGetTransactionsTool = ({
       const daysBetween = startPlainDate.until(endPlainDate).days;
 
       if (daysBetween > MAX_PERIOD_DAYS) {
-        return Failure(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
+        return Result.fail(
+          `Date range must not exceed ${MAX_PERIOD_DAYS} days`,
+        );
       }
 
       const transactions = await transactionRepository.findManyByUserId(
@@ -70,7 +72,7 @@ export const createGetTransactionsTool = ({
         },
       );
 
-      return Success(transactions.map(toTransactionDto));
+      return Result.succeed(transactions.map(toTransactionDto));
     },
     {
       name: "get_transactions",

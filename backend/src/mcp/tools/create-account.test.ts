@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
@@ -30,7 +30,7 @@ describe("createAccount", () => {
       initialBalance: 500,
     });
     // Persists and returns new account
-    mockAccountService.createAccount.mockResolvedValue(Success(created));
+    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
 
     // Act
     const result = await createAccount(
@@ -44,13 +44,15 @@ describe("createAccount", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess({
-      id: created.id,
-      name: "Checking Account",
-      currency: "USD",
-      isArchived: false,
-      initialBalance: 500,
-    });
+    expect(result).toEqual(
+      Result.succeed({
+        id: created.id,
+        name: "Checking Account",
+        currency: "USD",
+        isArchived: false,
+        initialBalance: 500,
+      }),
+    );
     expect(mockAccountService.createAccount).toHaveBeenCalledWith({
       userId,
       name: "Checking Account",
@@ -63,7 +65,7 @@ describe("createAccount", () => {
     // Arrange
     const created = fakeAccount({ initialBalance: 0 });
     // Persists and returns new account
-    mockAccountService.createAccount.mockResolvedValue(Success(created));
+    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
 
     // Act
     await createAccount(
@@ -90,8 +92,10 @@ describe("createAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockAccountService.createAccount).not.toHaveBeenCalled();
   });
@@ -104,7 +108,9 @@ describe("createAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures
@@ -113,7 +119,7 @@ describe("createAccount", () => {
     // Arrange
     // Service fails with domain error
     mockAccountService.createAccount.mockResolvedValue(
-      Failure('Account "Savings" already exists'),
+      Result.fail('Account "Savings" already exists'),
     );
 
     // Act
@@ -123,7 +129,7 @@ describe("createAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure('Account "Savings" already exists');
+    expect(result).toEqual(Result.fail('Account "Savings" already exists'));
   });
 
   it("propagates error when service throws", async () => {

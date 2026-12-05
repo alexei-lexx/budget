@@ -1,5 +1,5 @@
 import { ToolAnnotations } from "@modelcontextprotocol/server";
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 
 export interface Tool<TInput = unknown> {
@@ -7,5 +7,5 @@ export interface Tool<TInput = unknown> {
   description: string;
   inputSchema: z.ZodType<TInput>;
   annotations?: ToolAnnotations;
-  run(input: TInput): Promise<Result<unknown>>;
+  run(input: TInput): Promise<Result.Result<unknown, string>>;
 }

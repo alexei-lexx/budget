@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
@@ -100,19 +101,21 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess([
-      {
-        id: transaction.id,
-        accountId: "account-1",
-        categoryId: "category-1",
-        type: TransactionType.EXPENSE,
-        amount: 42,
-        currency: "USD",
-        date: "2026-01-15",
-        description: "Coffee",
-        transferId: transaction.transferId,
-      },
-    ]);
+    expect(result).toEqual(
+      Result.succeed([
+        {
+          id: transaction.id,
+          accountId: "account-1",
+          categoryId: "category-1",
+          type: TransactionType.EXPENSE,
+          amount: 42,
+          currency: "USD",
+          date: "2026-01-15",
+          description: "Coffee",
+          transferId: transaction.transferId,
+        },
+      ]),
+    );
   });
 
   // Validation failures
@@ -129,8 +132,10 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
   });
@@ -147,7 +152,9 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   it("returns failure when startDate is after endDate", async () => {
@@ -162,7 +169,7 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("startDate must not be after endDate");
+    expect(result).toEqual(Result.fail("startDate must not be after endDate"));
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
   });
 
@@ -178,7 +185,7 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Date range must not exceed 365 days");
+    expect(result).toEqual(Result.fail("Date range must not exceed 365 days"));
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
   });
 

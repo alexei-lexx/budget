@@ -1,6 +1,8 @@
-import { AIMessage, BaseMessage, ToolMessage } from "langchain";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
+import { AIMessage, BaseMessage, ToolMessage, tool } from "langchain";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { withModelOutput } from "./tools/with-model-output";
 import { extractAgentTraceToolResult, extractLastMessageText } from "./utils";
 
 describe("extractLastMessageText", () => {
@@ -60,15 +62,28 @@ describe("extractLastMessageText", () => {
 });
 
 describe("extractAgentTraceToolResult", () => {
+  // Runs tool output through withModelOutput,
+  // so tests get same ToolMessage as agent trace
+  const invokeModelOutputTool = async (output: unknown) => {
+    const sumTool = tool(() => output, {
+      name: "sum",
+      description: "Sum numbers",
+      schema: z.object({}),
+    });
+    const message = await withModelOutput(sumTool).invoke({
+      id: "call-1",
+      name: "sum",
+      args: {},
+      type: "tool_call",
+    });
+    return message;
+  };
+
   // Happy path
 
-  it("returns TOOL_RESULT message with pretty-printed JSON for success result", () => {
+  it("returns TOOL_RESULT message with pretty-printed JSON for success result", async () => {
     // Arrange
-    const message = new ToolMessage({
-      content: JSON.stringify(Success({ total: 42 })),
-      name: "sum",
-      tool_call_id: "call-1",
-    });
+    const message = await invokeModelOutputTool(Result.succeed({ total: 42 }));
 
     // Act
     const result = extractAgentTraceToolResult(message);
@@ -100,13 +115,11 @@ describe("extractAgentTraceToolResult", () => {
     });
   });
 
-  it("returns TOOL_ERROR message with reason for failure result", () => {
+  it("returns TOOL_ERROR message with reason for failure result", async () => {
     // Arrange
-    const message = new ToolMessage({
-      content: JSON.stringify(Failure("Something went wrong")),
-      name: "sum",
-      tool_call_id: "call-1",
-    });
+    const message = await invokeModelOutputTool(
+      Result.fail("Something went wrong"),
+    );
 
     // Act
     const result = extractAgentTraceToolResult(message);
