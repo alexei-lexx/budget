@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import {
   MutationCreateTransferArgs,
   MutationDeleteTransferArgs,
@@ -23,7 +24,10 @@ export const transferResolvers = {
         user.id,
       );
 
-      const transferResult = result.unwrapOrThrowAs(BadRequestGraphQLError);
+      const transferResult = Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       if (!transferResult) {
         return undefined;
@@ -52,7 +56,10 @@ export const transferResolvers = {
         user.id,
       );
 
-      const transferResult = result.unwrapOrThrowAs(BadRequestGraphQLError);
+      const transferResult = Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       return {
         id: transferResult.transferId,
@@ -76,7 +83,10 @@ export const transferResolvers = {
         toAccountId: updateData.toAccountId ?? undefined,
       });
 
-      const transferResult = result.unwrapOrThrowAs(BadRequestGraphQLError);
+      const transferResult = Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       return {
         id: transferResult.transferId,
@@ -95,7 +105,10 @@ export const transferResolvers = {
         user.id,
       );
 
-      result.unwrapOrThrowAs(BadRequestGraphQLError);
+      Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       return true;
     },

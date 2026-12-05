@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { CATEGORY_TYPES } from "../../models/category";
 import { TransactionType } from "../../models/transaction";
@@ -190,7 +190,7 @@ export function verifyGuideTokens({
 }: {
   guideTokens: readonly string[];
   requiredGuides: readonly GuideName[];
-}): Result<true> {
+}): Result.Result<true, string> {
   const missingGuides = requiredGuides.filter((name) => {
     const guide = GUIDES[name];
     const currentToken = buildGuideToken(name, guide.instruction, Date.now());
@@ -209,10 +209,10 @@ export function verifyGuideTokens({
   });
 
   if (missingGuides.length === 0) {
-    return Success(true);
+    return Result.succeed(true);
   }
 
-  return Failure(
+  return Result.fail(
     `Missing or invalid guide token for: ${missingGuides.join(", ")}. Reload the guide(s) and retry`,
   );
 }

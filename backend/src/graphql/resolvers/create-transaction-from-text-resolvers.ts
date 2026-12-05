@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { MutationCreateTransactionFromTextArgs } from "../../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 
@@ -17,18 +18,18 @@ export const createTransactionFromTextResolvers = {
         isVoiceInput: args.input.isVoiceInput ?? false,
       });
 
-      if (!result.success) {
+      if (Result.isFailure(result)) {
         return {
           __typename: "CreateTransactionFromTextFailure" as const,
-          message: result.error.message,
-          agentTrace: result.error.agentTrace,
+          message: result.failure.message,
+          agentTrace: result.failure.agentTrace,
         };
       }
 
       return {
         __typename: "CreateTransactionFromTextSuccess" as const,
-        transaction: result.data.transaction,
-        agentTrace: result.data.agentTrace,
+        transaction: result.success.transaction,
+        agentTrace: result.success.agentTrace,
       };
     },
   },

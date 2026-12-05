@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toTransactionDto } from "../../langchain/tools/transaction-dto";
 import { TransactionService } from "../../services/transaction-service";
@@ -33,7 +33,7 @@ describe("createCompoundTransaction", () => {
       fakeTransaction(),
     );
     mockTransactionService.createCompoundTransaction.mockResolvedValue(
-      Success(createdTransactions),
+      Result.succeed(createdTransactions),
     );
 
     const input = fakeCreateCompoundTransactionServiceInput({}, legCount);
@@ -48,7 +48,9 @@ describe("createCompoundTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess(createdTransactions.map(toTransactionDto));
+    expect(result).toEqual(
+      Result.succeed(createdTransactions.map(toTransactionDto)),
+    );
     expect(
       mockTransactionService.createCompoundTransaction,
     ).toHaveBeenCalledWith(input, userId);
@@ -67,8 +69,10 @@ describe("createCompoundTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
+      ),
     );
     expect(
       mockTransactionService.createCompoundTransaction,
@@ -86,12 +90,12 @@ describe("createCompoundTransaction", () => {
     );
 
     // Assert
-    expect(result.success).toBe(false);
+    expect(Result.isSuccess(result)).toBe(false);
 
     for (const validGuideToken of validGuideTokens) {
-      expect(result).toMatchObject({
-        error: expect.not.stringContaining(validGuideToken),
-      });
+      expect(result).toMatchObject(
+        Result.fail(expect.not.stringContaining(validGuideToken)),
+      );
     }
   });
 

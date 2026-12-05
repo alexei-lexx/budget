@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
@@ -30,7 +30,9 @@ describe("updateCategory", () => {
       isArchived: false,
     });
     // Persists and returns updated category
-    mockCategoryService.updateCategory.mockResolvedValue(Success(updated));
+    mockCategoryService.updateCategory.mockResolvedValue(
+      Result.succeed(updated),
+    );
 
     // Act
     const result = await updateCategory(
@@ -45,13 +47,15 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess({
-      id: updated.id,
-      name: "Renamed Category",
-      type: "INCOME",
-      excludeFromReports: true,
-      isArchived: false,
-    });
+    expect(result).toEqual(
+      Result.succeed({
+        id: updated.id,
+        name: "Renamed Category",
+        type: "INCOME",
+        excludeFromReports: true,
+        isArchived: false,
+      }),
+    );
     expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
       updated.id,
       userId,
@@ -68,7 +72,7 @@ describe("updateCategory", () => {
     const categoryId = faker.string.uuid();
     // Persists and returns updated category
     mockCategoryService.updateCategory.mockResolvedValue(
-      Success(fakeCategory()),
+      Result.succeed(fakeCategory()),
     );
 
     // Act
@@ -95,8 +99,10 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockCategoryService.updateCategory).not.toHaveBeenCalled();
   });
@@ -109,7 +115,9 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures
@@ -118,7 +126,7 @@ describe("updateCategory", () => {
     // Arrange
     // Category name already exists
     mockCategoryService.updateCategory.mockResolvedValue(
-      Failure('Category "Groceries" already exists'),
+      Result.fail('Category "Groceries" already exists'),
     );
 
     // Act
@@ -132,7 +140,7 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(result).toBeFailure('Category "Groceries" already exists');
+    expect(result).toEqual(Result.fail('Category "Groceries" already exists'));
   });
 
   it("propagates error when service throws", async () => {

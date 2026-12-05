@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { z } from "zod";
 import { TransactionType } from "../../models/transaction";
 import {
@@ -45,7 +46,7 @@ export async function aggregateTransactions(
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return verification;
 
   return aggregateTransactionsService.call({
     userId,

@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { RunCollectorCallbackHandler } from "@langchain/core/tracers/run_collector";
+import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
-import { Success } from "ts-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelError } from "../../models/model-error";
 import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
@@ -110,7 +110,7 @@ describe("createAssistantAgent", () => {
     // Arrange
 
     // Returns empty account list for get_accounts tool
-    mockAccountService.getAccountsByUser.mockResolvedValue(Success([]));
+    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
 
     // Model calls get_accounts tool
     mockModel.respondWithTools([

@@ -1,6 +1,6 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { Temporal } from "temporal-polyfill";
-import { Success } from "ts-result";
 import { z } from "zod";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import { CategoryService } from "../../services/category-service";
@@ -41,12 +41,12 @@ export const createGetCategoriesTool = ({
         scope,
       });
 
-      if (!result.success) return result;
+      if (Result.isFailure(result)) return Result.fail(result.failure);
 
-      const filteredCategories = result.data;
+      const filteredCategories = result.success;
 
       if (filteredCategories.length === 0) {
-        return Success([]);
+        return Result.succeed([]);
       }
 
       const categoryDataList: CategoryData[] = filteredCategories.map(
@@ -99,7 +99,7 @@ export const createGetCategoriesTool = ({
         keywords: Array.from(keywordsByCategory.get(category.id) || []),
       }));
 
-      return Success(enrichedCategoryDataList);
+      return Result.succeed(enrichedCategoryDataList);
     },
     {
       name: "get_categories",

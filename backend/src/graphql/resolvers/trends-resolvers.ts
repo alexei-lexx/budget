@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import {
   MutationCreateTrendPresetArgs,
   MutationDeleteTrendPresetArgs,
@@ -28,7 +29,10 @@ export const trendsResolvers = {
         includeUncategorized: args.input.includeUncategorized || undefined,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     trendPresets: async (
       _parent: unknown,
@@ -41,7 +45,10 @@ export const trendsResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
   Mutation: {
@@ -63,7 +70,10 @@ export const trendsResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     deleteTrendPreset: async (
       _parent: unknown,
@@ -77,7 +87,10 @@ export const trendsResolvers = {
         args.id,
       );
 
-      result.unwrapOrThrowAs(BadRequestGraphQLError);
+      Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       return undefined;
     },

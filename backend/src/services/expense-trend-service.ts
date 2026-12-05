@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { Transaction } from "../models/transaction";
 import { LOOKBACK_MAX, LOOKBACK_MIN } from "../models/trend-preset";
 import { CategoryRepository } from "../ports/category-repository";
@@ -52,18 +52,18 @@ export class ExpenseTrendService {
     today,
     categoryIds,
     includeUncategorized,
-  }: ExpenseTrendInput): Promise<Result<ExpenseTrend>> {
+  }: ExpenseTrendInput): Promise<Result.Result<ExpenseTrend, string>> {
     if (
       !Number.isInteger(lookback) ||
       lookback < LOOKBACK_MIN ||
       lookback > LOOKBACK_MAX
     ) {
-      return Failure(
+      return Result.fail(
         `Lookback must be a whole number from ${LOOKBACK_MIN} to ${LOOKBACK_MAX}`,
       );
     }
     if (currency.trim().length === 0) {
-      return Failure("Currency must not be empty");
+      return Result.fail("Currency must not be empty");
     }
 
     const periodStarts = this.buildPeriodStarts({
@@ -129,7 +129,7 @@ export class ExpenseTrendService {
 
     const pastAmounts = points.slice(0, lookback).map((point) => point.amount);
 
-    return Success({
+    return Result.succeed({
       points,
       pastMedian: median(pastAmounts),
       pastMedianAtSamePoint: median(pastAmountsAtSamePoint),

@@ -1,4 +1,4 @@
-import { Failure, Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../langchain/tools/category-dto";
 import { CategoryService } from "../../services/category-service";
@@ -23,30 +23,30 @@ export async function deleteCategory(
     categoryService: CategoryService;
     userId: string;
   },
-): Promise<Result<CategoryDto>> {
+): Promise<Result.Result<CategoryDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const lookup = await categoryService.getCategoriesByUser(userId, {
     scope: "ACTIVE",
   });
-  if (!lookup.success) return lookup;
+  if (Result.isFailure(lookup)) return Result.fail(lookup.failure);
 
-  const category = lookup.data.find((candidate) => candidate.id === id);
-  if (!category) return Failure("Category not found");
+  const category = lookup.success.find((candidate) => candidate.id === id);
+  if (!category) return Result.fail("Category not found");
 
   if (!isRecentlyCreated(category.createdAt)) {
-    return Failure(
+    return Result.fail(
       `Only categories created within the last ${RECENT_WINDOW_TEXT} can be deleted by an agent. Delete older categories in the app.`,
     );
   }
 
   const result = await categoryService.deleteCategory(id, userId);
 
-  return result.map(toCategoryDto);
+  return Result.map(result, toCategoryDto);
 }
 
 const inputSchema = z.object({

@@ -15,7 +15,6 @@ export default defineConfig({
             "**/*.eval.test.ts",
           ],
           testTimeout: 10000,
-          setupFiles: ["src/utils/test-utils/result-matchers.ts"],
         },
       },
       {
@@ -27,7 +26,6 @@ export default defineConfig({
           exclude: ["**/node_modules/**"],
           testTimeout: 10000,
           maxWorkers: 1,
-          setupFiles: ["src/utils/test-utils/result-matchers.ts"],
         },
       },
     ],

@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { MAX_PERIOD_DAYS } from "../langchain/tools/get-transactions";
 import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
@@ -33,7 +33,10 @@ interface AggregateTransactionsItem {
   max: number;
 }
 
-export type AggregateTransactionsOutput = Result<AggregateTransactionsItem[]>;
+export type AggregateTransactionsOutput = Result.Result<
+  AggregateTransactionsItem[],
+  string
+>;
 
 export interface AggregateTransactionsService {
   call(input: AggregateTransactionsInput): Promise<AggregateTransactionsOutput>;
@@ -62,7 +65,7 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
     groupBy,
   }: AggregateTransactionsInput): Promise<AggregateTransactionsOutput> {
     if (startDate > endDate) {
-      return Failure("startDate must not be after endDate");
+      return Result.fail("startDate must not be after endDate");
     }
 
     const startPlainDate = Temporal.PlainDate.from(startDate);
@@ -70,7 +73,7 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
     const daysBetween = startPlainDate.until(endPlainDate).days;
 
     if (daysBetween > MAX_PERIOD_DAYS) {
-      return Failure(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
+      return Result.fail(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
     }
 
     const excludedCategoryIds = includeTransactionsExcludedFromReports
@@ -83,7 +86,7 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
       );
 
       if (collidingCategoryId) {
-        return Failure(
+        return Result.fail(
           `categoryIds must not name a category excluded from reports while includeTransactionsExcludedFromReports is false: ${collidingCategoryId}`,
         );
       }
@@ -109,7 +112,7 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
         )
       : transactions;
 
-    return Success(this.bucket(includedTransactions, groupBy));
+    return Result.succeed(this.bucket(includedTransactions, groupBy));
   }
 
   private async findExcludedCategoryIds(userId: string): Promise<Set<string>> {

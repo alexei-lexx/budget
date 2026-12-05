@@ -1,6 +1,7 @@
 #!/usr/bin/env ts-node
 
 import { DeleteCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import {
   resolveAccountRepository,
@@ -248,7 +249,7 @@ async function createTransactions(
         userId,
       );
 
-      result.unwrapOrThrowAs(Error);
+      Result.getOrThrowWith(result, (error) => new Error(error));
     }
 
     // Create 30 expense transactions
@@ -289,7 +290,7 @@ async function createTransactions(
         userId,
       );
 
-      result.unwrapOrThrowAs(Error);
+      Result.getOrThrowWith(result, (error) => new Error(error));
     }
 
     console.log(
@@ -326,9 +327,10 @@ async function main() {
     const devUserEmail = process.env["DEV_USER_EMAIL"]?.trim();
     if (devUserEmail) {
       console.log("Creating the dev user from DEV_USER_EMAIL...\n");
-      (
-        await userService.ensureUser(normalizeAndValidateEmail(devUserEmail))
-      ).unwrapOrThrowAs(Error);
+      Result.getOrThrowWith(
+        await userService.ensureUser(normalizeAndValidateEmail(devUserEmail)),
+        (error) => new Error(error),
+      );
     }
 
     // Get existing users

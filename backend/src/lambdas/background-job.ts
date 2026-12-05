@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { z } from "zod";
 import {
   resolveLogger,
@@ -48,9 +49,9 @@ export const handler = async (rawEvent: unknown): Promise<void> => {
         userId: event.payload.userId,
       });
 
-      if (!result.success) {
-        logger.error("Failed to process telegram message:", result.error);
-        throw new Error(result.error);
+      if (Result.isFailure(result)) {
+        logger.error("Failed to process telegram message:", result.failure);
+        throw new Error(result.failure);
       }
 
       break;

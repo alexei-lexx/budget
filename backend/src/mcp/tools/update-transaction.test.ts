@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toTransactionDto } from "../../langchain/tools/transaction-dto";
 import { TransactionType } from "../../models/transaction";
@@ -28,7 +28,7 @@ describe("updateTransaction", () => {
     // Arrange
     const updated = fakeTransaction();
     mockTransactionService.updateTransaction.mockResolvedValue(
-      Success(updated),
+      Result.succeed(updated),
     );
 
     // Act
@@ -47,7 +47,7 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess(toTransactionDto(updated));
+    expect(result).toEqual(Result.succeed(toTransactionDto(updated)));
     expect(mockTransactionService.updateTransaction).toHaveBeenCalledWith(
       "transaction-id-123",
       userId,
@@ -66,7 +66,7 @@ describe("updateTransaction", () => {
     // Arrange
     const transactionId = faker.string.uuid();
     mockTransactionService.updateTransaction.mockResolvedValue(
-      Success(fakeTransaction()),
+      Result.succeed(fakeTransaction()),
     );
 
     // Act
@@ -87,7 +87,7 @@ describe("updateTransaction", () => {
     // Arrange
     const transactionId = faker.string.uuid();
     mockTransactionService.updateTransaction.mockResolvedValue(
-      Success(fakeTransaction()),
+      Result.succeed(fakeTransaction()),
     );
 
     // Act
@@ -119,8 +119,10 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockTransactionService.updateTransaction).not.toHaveBeenCalled();
   });
@@ -133,7 +135,9 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures

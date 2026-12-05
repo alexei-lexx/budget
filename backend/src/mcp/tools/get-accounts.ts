@@ -1,4 +1,4 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../langchain/tools/account-dto";
 import { AccountService } from "../../services/account-service";
@@ -17,16 +17,16 @@ export async function getAccounts(
     accountService: AccountService;
     userId: string;
   },
-): Promise<Result<AccountDto[]>> {
+): Promise<Result.Result<AccountDto[], string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const result = await accountService.getAccountsByUser(userId, scope);
 
-  return result.map((accounts) => accounts.map(toAccountDto));
+  return Result.map(result, (accounts) => accounts.map(toAccountDto));
 }
 
 const inputSchema = z.object({

@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
@@ -51,10 +52,7 @@ describe("createGetTransactionsTool", () => {
     );
 
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
-    expect(result).toEqual({
-      success: false,
-      error: "startDate must not be after endDate",
-    });
+    expect(result).toEqual(Result.fail("startDate must not be after endDate"));
   });
 
   it("rejects when date range exceeds max period days", async () => {
@@ -68,10 +66,9 @@ describe("createGetTransactionsTool", () => {
     );
 
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
-    expect(result).toEqual({
-      success: false,
-      error: `Date range must not exceed ${MAX_PERIOD_DAYS} days`,
-    });
+    expect(result).toEqual(
+      Result.fail(`Date range must not exceed ${MAX_PERIOD_DAYS} days`),
+    );
   });
 
   it("filters by date range and returns transactions as JSON", async () => {
@@ -87,7 +84,7 @@ describe("createGetTransactionsTool", () => {
       { context: { userId } },
     );
 
-    expect(result.success).toBe(true);
+    expect(Result.isSuccess(result)).toBe(true);
     expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
       userId,
       {
@@ -128,9 +125,8 @@ describe("createGetTransactionsTool", () => {
       { context: { userId } },
     );
 
-    expect(result).toEqual({
-      success: true,
-      data: [
+    expect(result).toEqual(
+      Result.succeed([
         {
           id: "transaction1",
           accountId: "account1",
@@ -153,8 +149,8 @@ describe("createGetTransactionsTool", () => {
           description: "Salary",
           transferId: undefined,
         },
-      ],
-    });
+      ]),
+    );
   });
 
   it("filters by accountIds", async () => {

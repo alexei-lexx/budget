@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { Account } from "../models/account";
 import { Category } from "../models/category";
 import { ModelError } from "../models/model-error";
@@ -78,39 +78,45 @@ export interface EnrichedTransactionPattern extends TransactionPattern {
 }
 
 export interface TransactionService {
-  getTransactionById(id: string, userId: string): Promise<Result<Transaction>>;
+  getTransactionById(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Transaction, string>>;
   getTransactionsByUser(
     userId: string,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
-  ): Promise<Result<TransactionConnection>>;
+  ): Promise<Result.Result<TransactionConnection, string>>;
   getTransactionPatterns(
     userId: string,
     type: TransactionPatternType,
     limit?: number | null,
     sampleSize?: number,
-  ): Promise<Result<EnrichedTransactionPattern[]>>;
+  ): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
   getDescriptionSuggestions(
     userId: string,
     searchText: string,
     limit?: number | null,
     sampleSize?: number,
-  ): Promise<Result<string[]>>;
+  ): Promise<Result.Result<string[], string>>;
   createTransaction(
     input: CreateTransactionServiceInput,
     userId: string,
-  ): Promise<Result<Transaction>>;
+  ): Promise<Result.Result<Transaction, string>>;
   createCompoundTransaction(
     input: CreateCompoundTransactionServiceInput,
     userId: string,
-  ): Promise<Result<Transaction[]>>;
+  ): Promise<Result.Result<Transaction[], string>>;
 
   updateTransaction(
     id: string,
     userId: string,
     input: UpdateTransactionServiceInput,
-  ): Promise<Result<Transaction>>;
-  deleteTransaction(id: string, userId: string): Promise<Result<Transaction>>;
+  ): Promise<Result.Result<Transaction, string>>;
+  deleteTransaction(
+    id: string,
+    userId: string,
+  ): Promise<Result.Result<Transaction, string>>;
 }
 
 /**
@@ -144,15 +150,15 @@ export class TransactionServiceImpl implements TransactionService {
   async getTransactionById(
     id: string,
     userId: string,
-  ): Promise<Result<Transaction>> {
+  ): Promise<Result.Result<Transaction, string>> {
     const transaction = await this.transactionRepository.findOneById({
       id,
       userId,
     });
     if (!transaction) {
-      return Failure("Transaction not found or doesn't belong to user");
+      return Result.fail("Transaction not found or doesn't belong to user");
     }
-    return Success(transaction);
+    return Result.succeed(transaction);
   }
 
   /**
@@ -164,14 +170,14 @@ export class TransactionServiceImpl implements TransactionService {
   async createTransaction(
     input: CreateTransactionServiceInput,
     userId: string,
-  ): Promise<Result<Transaction>> {
+  ): Promise<Result.Result<Transaction, string>> {
     const account = await this.accountRepository.findOneById({
       id: input.accountId,
       userId,
     });
 
     if (!account) {
-      return Failure("Account not found or doesn't belong to user");
+      return Result.fail("Account not found or doesn't belong to user");
     }
 
     let category: Category | undefined;
@@ -184,21 +190,27 @@ export class TransactionServiceImpl implements TransactionService {
         })) ?? undefined;
 
       if (!category) {
-        return Failure("Category not found or doesn't belong to user");
+        return Result.fail("Category not found or doesn't belong to user");
       }
     }
 
-    const transactionToCreateResult = Result.fromThrowable(ModelError, () =>
-      Transaction.create({
-        ...input,
-        userId,
-        account,
-        category,
-      }),
-    );
-    if (!transactionToCreateResult.success) return transactionToCreateResult;
+    const transactionToCreateResult = Result.try({
+      try: () =>
+        Transaction.create({
+          ...input,
+          userId,
+          account,
+          category,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(transactionToCreateResult))
+      return transactionToCreateResult;
 
-    const transactionToCreate = transactionToCreateResult.data;
+    const transactionToCreate = transactionToCreateResult.success;
 
     const accountToUpdate = account.increaseBalanceBySignedAmount(
       transactionToCreate.signedAmount,
@@ -214,7 +226,7 @@ export class TransactionServiceImpl implements TransactionService {
       throw new Error("Atomic writer did not return the created transaction");
     }
 
-    return Success(createdTransaction);
+    return Result.succeed(createdTransaction);
   }
 
   /**
@@ -225,29 +237,30 @@ export class TransactionServiceImpl implements TransactionService {
   async createCompoundTransaction(
     input: CreateCompoundTransactionServiceInput,
     userId: string,
-  ): Promise<Result<Transaction[]>> {
+  ): Promise<Result.Result<Transaction[], string>> {
     const { legs } = input;
 
     if (legs.length < 2) {
-      return Failure("Compound transaction requires at least 2 legs");
+      return Result.fail("Compound transaction requires at least 2 legs");
     }
 
     const legsTotal = legs.reduce((sum, leg) => sum + leg.amount, 0);
 
     if (Math.abs(legsTotal - input.expectedTotal) > 1e-9) {
-      return Failure("Leg amounts must sum to the expected total");
+      return Result.fail("Leg amounts must sum to the expected total");
     }
 
     const categoryIds = legs.map((leg) => leg.categoryId);
     if (new Set(categoryIds).size !== categoryIds.length) {
-      return Failure(
+      return Result.fail(
         "Compound transaction legs must have distinct categories, with at most one uncategorized leg",
       );
     }
 
     const accountResult = await this.validateAccount(input.accountId, userId);
-    if (!accountResult.success) return accountResult;
-    const account = accountResult.data;
+    if (Result.isFailure(accountResult))
+      return Result.fail(accountResult.failure);
+    const account = accountResult.success;
 
     const compoundTransactionId = randomUUID();
 
@@ -258,26 +271,33 @@ export class TransactionServiceImpl implements TransactionService {
         leg.categoryId,
         userId,
       );
-      if (!categoryResult.success) return categoryResult;
+      if (Result.isFailure(categoryResult))
+        return Result.fail(categoryResult.failure);
 
-      const transactionResult = Result.fromThrowable(ModelError, () =>
-        Transaction.create({
-          userId,
-          account,
-          category: categoryResult.data ?? undefined,
-          type: input.type,
-          amount: leg.amount,
-          date: input.date,
-          description: leg.description,
-          compoundTransaction: {
-            id: compoundTransactionId,
-            totalAmount: input.expectedTotal,
-          },
-        }),
-      );
-      if (!transactionResult.success) return transactionResult;
+      const transactionResult = Result.try({
+        try: () =>
+          Transaction.create({
+            userId,
+            account,
+            category: categoryResult.success ?? undefined,
+            type: input.type,
+            amount: leg.amount,
+            date: input.date,
+            description: leg.description,
+            compoundTransaction: {
+              id: compoundTransactionId,
+              totalAmount: input.expectedTotal,
+            },
+          }),
+        catch: (error) => {
+          if (error instanceof ModelError) return error.message;
+          throw error;
+        },
+      });
+      if (Result.isFailure(transactionResult))
+        return Result.fail(transactionResult.failure);
 
-      transactionsToCreate.push(transactionResult.data);
+      transactionsToCreate.push(transactionResult.success);
     }
 
     const accountToUpdate = transactionsToCreate.reduce(
@@ -291,7 +311,7 @@ export class TransactionServiceImpl implements TransactionService {
       accountsToUpdate: [accountToUpdate],
     });
 
-    return Success([...result.createdTransactions]);
+    return Result.succeed([...result.createdTransactions]);
   }
 
   /**
@@ -305,12 +325,12 @@ export class TransactionServiceImpl implements TransactionService {
     userId: string,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
-  ): Promise<Result<TransactionConnection>> {
+  ): Promise<Result.Result<TransactionConnection, string>> {
     if (
       pagination?.first !== undefined &&
       (pagination.first < MIN_PAGE_SIZE || pagination.first > MAX_PAGE_SIZE)
     ) {
-      return Failure(
+      return Result.fail(
         `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
       );
     }
@@ -320,7 +340,7 @@ export class TransactionServiceImpl implements TransactionService {
       filters?.dateBefore &&
       filters.dateAfter > filters.dateBefore
     ) {
-      return Failure("Filter dateAfter cannot be later than dateBefore");
+      return Result.fail("Filter dateAfter cannot be later than dateBefore");
     }
 
     const connection =
@@ -330,7 +350,7 @@ export class TransactionServiceImpl implements TransactionService {
         filters,
       );
 
-    return Success(connection);
+    return Result.succeed(connection);
   }
 
   /**
@@ -344,18 +364,20 @@ export class TransactionServiceImpl implements TransactionService {
     id: string,
     userId: string,
     input: UpdateTransactionServiceInput,
-  ): Promise<Result<Transaction>> {
+  ): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
     const existingTransaction = await this.transactionRepository.findOneById({
       id,
       userId,
     });
     if (!existingTransaction) {
-      return Failure("Transaction not found or doesn't belong to user");
+      return Result.fail("Transaction not found or doesn't belong to user");
     }
 
     if (existingTransaction.isTransfer()) {
-      return Failure("Transfer transactions can only be edited as a transfer");
+      return Result.fail(
+        "Transfer transactions can only be edited as a transfer",
+      );
     }
 
     let currentCategory: Category | undefined;
@@ -367,15 +389,16 @@ export class TransactionServiceImpl implements TransactionService {
         })) ?? undefined;
 
       if (!currentCategory) {
-        return Failure("Current category not found");
+        return Result.fail("Current category not found");
       }
     }
 
     let newAccount: Account | undefined;
     if (input.accountId) {
       const accountResult = await this.validateAccount(input.accountId, userId);
-      if (!accountResult.success) return accountResult;
-      newAccount = accountResult.data;
+      if (Result.isFailure(accountResult))
+        return Result.fail(accountResult.failure);
+      newAccount = accountResult.success;
     }
 
     let category: Category | null | undefined;
@@ -388,26 +411,33 @@ export class TransactionServiceImpl implements TransactionService {
         input.categoryId,
         userId,
       );
-      if (!categoryResult.success) return categoryResult;
-      category = categoryResult.data;
+      if (Result.isFailure(categoryResult))
+        return Result.fail(categoryResult.failure);
+      category = categoryResult.success;
     }
 
-    const transactionToUpdateResult = Result.fromThrowable(ModelError, () =>
-      existingTransaction.update(
-        {
-          account: newAccount,
-          category,
-          type: input.type,
-          amount: input.amount,
-          date: input.date,
-          description: input.description,
-        },
-        { currentCategory },
-      ),
-    );
-    if (!transactionToUpdateResult.success) return transactionToUpdateResult;
+    const transactionToUpdateResult = Result.try({
+      try: () =>
+        existingTransaction.update(
+          {
+            account: newAccount,
+            category,
+            type: input.type,
+            amount: input.amount,
+            date: input.date,
+            description: input.description,
+          },
+          { currentCategory },
+        ),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(transactionToUpdateResult))
+      return transactionToUpdateResult;
 
-    const transactionToUpdate = transactionToUpdateResult.data;
+    const transactionToUpdate = transactionToUpdateResult.success;
 
     const isBalanceAffected =
       existingTransaction.accountId !== transactionToUpdate.accountId ||
@@ -424,7 +454,7 @@ export class TransactionServiceImpl implements TransactionService {
         });
 
         if (!account) {
-          return Failure("Account not found");
+          return Result.fail("Account not found");
         }
 
         accountsToUpdate = [
@@ -442,11 +472,11 @@ export class TransactionServiceImpl implements TransactionService {
         );
 
         if (!oldAccount) {
-          return Failure("Old account not found");
+          return Result.fail("Old account not found");
         }
 
         if (!newAccount) {
-          return Failure("New account not found");
+          return Result.fail("New account not found");
         }
 
         accountsToUpdate = [
@@ -470,7 +500,7 @@ export class TransactionServiceImpl implements TransactionService {
       throw new Error("Atomic writer did not return the updated transaction");
     }
 
-    return Success(updatedTransaction);
+    return Result.succeed(updatedTransaction);
   }
 
   /**
@@ -482,23 +512,25 @@ export class TransactionServiceImpl implements TransactionService {
   async deleteTransaction(
     id: string,
     userId: string,
-  ): Promise<Result<Transaction>> {
+  ): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
     const existingTransaction = await this.transactionRepository.findOneById({
       id,
       userId,
     });
     if (!existingTransaction) {
-      return Failure("Transaction not found or doesn't belong to user");
+      return Result.fail("Transaction not found or doesn't belong to user");
     }
 
     if (existingTransaction.isTransfer()) {
-      return Failure("Transfer transactions can only be deleted as a transfer");
+      return Result.fail(
+        "Transfer transactions can only be deleted as a transfer",
+      );
     }
 
     // Check if transaction is already archived - if so, return it as-is
     if (existingTransaction.isArchived) {
-      return Success(existingTransaction);
+      return Result.succeed(existingTransaction);
     }
 
     const account = await this.accountRepository.findOneWithArchivedById({
@@ -507,15 +539,20 @@ export class TransactionServiceImpl implements TransactionService {
     });
 
     if (!account) {
-      return Failure("Account not found");
+      return Result.fail("Account not found");
     }
 
-    const transactionToArchiveResult = Result.fromThrowable(ModelError, () =>
-      existingTransaction.archive(),
-    );
-    if (!transactionToArchiveResult.success) return transactionToArchiveResult;
+    const transactionToArchiveResult = Result.try({
+      try: () => existingTransaction.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(transactionToArchiveResult))
+      return transactionToArchiveResult;
 
-    const transactionToArchive = transactionToArchiveResult.data;
+    const transactionToArchive = transactionToArchiveResult.success;
 
     const accountToUpdate = account.decreaseBalanceBySignedAmount(
       transactionToArchive.signedAmount,
@@ -531,7 +568,7 @@ export class TransactionServiceImpl implements TransactionService {
       throw new Error("Atomic writer did not return the archived transaction");
     }
 
-    return Success(archivedTransaction);
+    return Result.succeed(archivedTransaction);
   }
 
   /**
@@ -547,7 +584,7 @@ export class TransactionServiceImpl implements TransactionService {
     type: TransactionPatternType,
     limit?: number | null,
     sampleSize = 100,
-  ): Promise<Result<EnrichedTransactionPattern[]>> {
+  ): Promise<Result.Result<EnrichedTransactionPattern[], string>> {
     // Validate and normalize the limit parameter
     const validatedLimit = this.validateTransactionPatternsLimit(limit);
 
@@ -600,7 +637,7 @@ export class TransactionServiceImpl implements TransactionService {
       });
     }
 
-    return Success(enrichedPatterns);
+    return Result.succeed(enrichedPatterns);
   }
 
   /**
@@ -616,11 +653,11 @@ export class TransactionServiceImpl implements TransactionService {
     searchText: string,
     limit?: number | null,
     sampleSize = DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE,
-  ): Promise<Result<string[]>> {
+  ): Promise<Result.Result<string[], string>> {
     // Validate search text length
     const normalizedSearchText = searchText.trim();
     if (normalizedSearchText.length < MIN_SEARCH_TEXT_LENGTH) {
-      return Failure(
+      return Result.fail(
         `Search text must be at least ${MIN_SEARCH_TEXT_LENGTH} characters long`,
       );
     }
@@ -658,7 +695,7 @@ export class TransactionServiceImpl implements TransactionService {
       .slice(0, validatedLimit) // Take top N
       .map(([description]) => description); // Extract just the description strings
 
-    return Success(suggestions);
+    return Result.succeed(suggestions);
   }
 
   /**
@@ -670,17 +707,17 @@ export class TransactionServiceImpl implements TransactionService {
   private async validateAccount(
     accountId: string,
     userId: string,
-  ): Promise<Result<Account>> {
+  ): Promise<Result.Result<Account, string>> {
     const account = await this.accountRepository.findOneById({
       id: accountId,
       userId,
     });
 
     if (!account) {
-      return Failure("Account not found or doesn't belong to user");
+      return Result.fail("Account not found or doesn't belong to user");
     }
 
-    return Success(account);
+    return Result.succeed(account);
   }
 
   /**
@@ -692,9 +729,9 @@ export class TransactionServiceImpl implements TransactionService {
   private async validateCategory(
     categoryId: string | undefined | null,
     userId: string,
-  ): Promise<Result<Category | null>> {
+  ): Promise<Result.Result<Category | null, string>> {
     if (!categoryId) {
-      return Success(null);
+      return Result.succeed(null);
     }
 
     const category = await this.categoryRepository.findOneById({
@@ -703,10 +740,10 @@ export class TransactionServiceImpl implements TransactionService {
     });
 
     if (!category) {
-      return Failure("Category not found or doesn't belong to user");
+      return Result.fail("Category not found or doesn't belong to user");
     }
 
-    return Success(category);
+    return Result.succeed(category);
   }
 
   /**

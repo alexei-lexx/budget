@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
 import { fakeTrendPreset } from "../utils/test-utils/models/trend-preset-fakes";
@@ -32,7 +33,7 @@ describe("TrendPresetService", () => {
       const result = await service.getTrendPresetsByUser(userId);
 
       // Assert
-      expect(result).toBeSuccess(trendPresets);
+      expect(result).toEqual(Result.succeed(trendPresets));
       expect(trendPresetRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
       );
@@ -55,14 +56,16 @@ describe("TrendPresetService", () => {
       const result = await service.createTrendPreset(userId, input);
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          userId,
-          periodUnit: "MONTH",
-          lookback: 6,
-          currency: "EUR",
-          categoryIds: ["category-1"],
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            userId,
+            periodUnit: "MONTH",
+            lookback: 6,
+            currency: "EUR",
+            categoryIds: ["category-1"],
+          }),
+        ),
       );
       expect(trendPresetRepository.create).toHaveBeenCalledTimes(1);
 
@@ -85,8 +88,8 @@ describe("TrendPresetService", () => {
       const result = await service.createTrendPreset(userId, input);
 
       // Assert
-      expect(result).toBeFailure(
-        "Lookback must be a whole number from 1 to 24",
+      expect(result).toEqual(
+        Result.fail("Lookback must be a whole number from 1 to 24"),
       );
       expect(trendPresetRepository.create).not.toHaveBeenCalled();
     });
@@ -118,7 +121,7 @@ describe("TrendPresetService", () => {
       const result = await service.deleteTrendPreset(userId, id);
 
       // Assert
-      expect(result).toBeSuccess(true);
+      expect(result).toEqual(Result.succeed(true));
       expect(trendPresetRepository.deleteOneById).toHaveBeenCalledWith({
         id,
         userId,

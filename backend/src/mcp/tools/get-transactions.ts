@@ -1,5 +1,5 @@
+import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Failure, Result, Success } from "ts-result";
 import { z } from "zod";
 import { MAX_PERIOD_DAYS } from "../../langchain/tools/get-transactions";
 import {
@@ -37,15 +37,15 @@ export async function getTransactions(
     transactionRepository: TransactionRepository;
     userId: string;
   },
-): Promise<Result<TransactionDto[]>> {
+): Promise<Result.Result<TransactionDto[], string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   if (startDate > endDate) {
-    return Failure("startDate must not be after endDate");
+    return Result.fail("startDate must not be after endDate");
   }
 
   const startPlainDate = Temporal.PlainDate.from(startDate);
@@ -53,7 +53,7 @@ export async function getTransactions(
   const daysBetween = startPlainDate.until(endPlainDate).days;
 
   if (daysBetween > MAX_PERIOD_DAYS) {
-    return Failure(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
+    return Result.fail(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
   }
 
   const transactions = await transactionRepository.findManyByUserId(userId, {
@@ -64,7 +64,7 @@ export async function getTransactions(
     ...(types && { types }),
   });
 
-  return Success(transactions.map(toTransactionDto));
+  return Result.succeed(transactions.map(toTransactionDto));
 }
 
 const typesString = Object.values(TransactionType).join(", ");

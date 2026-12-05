@@ -1,10 +1,10 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { bignumber, evaluate, mean, number, sum } from "mathjs";
-import { Failure, Result, Success } from "ts-result";
 import { z } from "zod";
 
 export const sumTool = tool(
-  ({ numbers }) => Success(number(sum(bignumber(numbers)))),
+  ({ numbers }) => Result.succeed(number(sum(bignumber(numbers)))),
   {
     name: "sum",
     description:
@@ -16,10 +16,10 @@ export const sumTool = tool(
 export const avgTool = tool(
   ({ numbers }) => {
     if (numbers.length === 0) {
-      return Failure("Cannot calculate average of an empty array");
+      return Result.fail("Cannot calculate average of an empty array");
     }
 
-    return Success(mean(numbers));
+    return Result.succeed(mean(numbers));
   },
   {
     name: "avg",
@@ -31,18 +31,22 @@ export const avgTool = tool(
 
 export const calculateTool = tool(
   ({ expression }) => {
-    const evaluationResult = Result.fromThrowable(Error, () =>
-      evaluate(expression),
-    );
+    const evaluationResult = Result.try({
+      try: () => evaluate(expression),
+      catch: (error) => {
+        if (error instanceof Error) return error.message;
+        throw error;
+      },
+    });
 
-    if (!evaluationResult.success) {
+    if (Result.isFailure(evaluationResult)) {
       return evaluationResult;
     }
 
-    const result = evaluationResult.data;
+    const result = evaluationResult.success;
     return typeof result === "number"
-      ? Success(result)
-      : Failure(`Invalid calculation result: ${result}`);
+      ? Result.succeed(result)
+      : Result.fail(`Invalid calculation result: ${result}`);
   },
   {
     name: "calculate",

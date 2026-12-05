@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import {
   CreateTransactionServiceInput,
@@ -32,7 +32,7 @@ describe("createTransaction", () => {
     // Arrange
     const created = fakeTransaction();
     mockTransactionService.createTransaction.mockResolvedValue(
-      Success(created),
+      Result.succeed(created),
     );
 
     const input: CreateTransactionServiceInput = {
@@ -54,16 +54,18 @@ describe("createTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess({
-      id: created.id,
-      accountId: created.accountId,
-      categoryId: created.categoryId,
-      type: created.type,
-      amount: created.amount,
-      currency: created.currency,
-      date: created.date,
-      description: created.description,
-    });
+    expect(result).toEqual(
+      Result.succeed({
+        id: created.id,
+        accountId: created.accountId,
+        categoryId: created.categoryId,
+        type: created.type,
+        amount: created.amount,
+        currency: created.currency,
+        date: created.date,
+        description: created.description,
+      }),
+    );
     expect(mockTransactionService.createTransaction).toHaveBeenCalledWith(
       input,
       userId,
@@ -86,8 +88,10 @@ describe("createTransaction", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
+      ),
     );
     expect(mockTransactionService.createTransaction).not.toHaveBeenCalled();
   });
@@ -107,7 +111,9 @@ describe("createTransaction", () => {
 
     // Assert
     for (const validGuideToken of validGuideTokens) {
-      expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+      expect(result).toEqual(
+        Result.fail(expect.not.stringContaining(validGuideToken)),
+      );
     }
   });
 

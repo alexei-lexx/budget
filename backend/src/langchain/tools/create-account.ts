@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { AccountService } from "../../services/account-service";
@@ -47,7 +48,7 @@ export const createCreateAccountTool = ({
         initialBalance: input.initialBalance ?? 0,
       });
 
-      return result.map((account) => ({
+      return Result.map(result, (account) => ({
         ...toAccountDto(account),
         initialBalance: account.initialBalance,
       }));

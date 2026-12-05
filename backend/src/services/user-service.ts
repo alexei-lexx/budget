@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { User } from "../models/user";
 import { UserRepository } from "../ports/user-repository";
@@ -22,35 +22,41 @@ export interface UserSettingsData {
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async ensureUser(email: string): Promise<Result<User>> {
+  async ensureUser(email: string): Promise<Result.Result<User, string>> {
     const existing = await this.userRepository.findOneByEmail(email);
 
     if (existing) {
-      return Success(existing);
+      return Result.succeed(existing);
     }
 
-    const userResult = Result.fromThrowable(ModelError, () =>
-      User.create({ email }),
-    );
-    if (!userResult.success) return userResult;
+    const userResult = Result.try({
+      try: () => User.create({ email }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(userResult)) return userResult;
 
-    const user = userResult.data;
+    const user = userResult.success;
     await this.userRepository.create(user);
-    return Success(user);
+    return Result.succeed(user);
   }
 
-  async getSettings(userId: string): Promise<Result<UserSettingsData>> {
+  async getSettings(
+    userId: string,
+  ): Promise<Result.Result<UserSettingsData, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     const user = await this.userRepository.findOneById(userId);
 
     if (!user) {
-      return Failure("User not found");
+      return Result.fail("User not found");
     }
 
-    return Success(this.buildSettingsData(user));
+    return Result.succeed(this.buildSettingsData(user));
   }
 
   async updateSettings({
@@ -63,9 +69,9 @@ export class UserService {
     interfaceLanguage?: string;
     transactionPatternsLimit?: number;
     voiceInputLanguage?: string;
-  }): Promise<Result<UserSettingsData>> {
+  }): Promise<Result.Result<UserSettingsData, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     if (
@@ -74,7 +80,7 @@ export class UserService {
         transactionPatternsLimit < MIN_TRANSACTION_PATTERNS_LIMIT ||
         transactionPatternsLimit > MAX_TRANSACTION_PATTERNS_LIMIT)
     ) {
-      return Failure(
+      return Result.fail(
         `Transaction patterns limit must be an integer between ${MIN_TRANSACTION_PATTERNS_LIMIT} and ${MAX_TRANSACTION_PATTERNS_LIMIT}`,
       );
     }
@@ -83,46 +89,61 @@ export class UserService {
       interfaceLanguage !== undefined &&
       !isSupportedInterfaceLanguage(interfaceLanguage)
     ) {
-      return Failure(`Unsupported interface language: ${interfaceLanguage}`);
+      return Result.fail(
+        `Unsupported interface language: ${interfaceLanguage}`,
+      );
     }
 
     const user = await this.userRepository.findOneById(userId);
 
     if (!user) {
-      return Failure("User not found");
+      return Result.fail("User not found");
     }
 
-    const updatedUserResult = Result.fromThrowable(ModelError, () =>
-      user.update({
-        interfaceLanguage,
-        transactionPatternsLimit,
-        voiceInputLanguage,
-      }),
-    );
-    if (!updatedUserResult.success) return updatedUserResult;
+    const updatedUserResult = Result.try({
+      try: () =>
+        user.update({
+          interfaceLanguage,
+          transactionPatternsLimit,
+          voiceInputLanguage,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(updatedUserResult))
+      return Result.fail(updatedUserResult.failure);
 
-    const updatedUser = updatedUserResult.data;
+    const updatedUser = updatedUserResult.success;
     await this.userRepository.update(updatedUser);
 
-    return Success(this.buildSettingsData(updatedUser));
+    return Result.succeed(this.buildSettingsData(updatedUser));
   }
 
-  async regenerateMcpToken(userId: string): Promise<Result<UserSettingsData>> {
+  async regenerateMcpToken(
+    userId: string,
+  ): Promise<Result.Result<UserSettingsData, string>> {
     const user = await this.userRepository.findOneById(userId);
 
     if (!user) {
-      return Failure("User not found");
+      return Result.fail("User not found");
     }
 
-    const updatedUserResult = Result.fromThrowable(ModelError, () =>
-      user.regenerateMcpToken(),
-    );
-    if (!updatedUserResult.success) return updatedUserResult;
+    const updatedUserResult = Result.try({
+      try: () => user.regenerateMcpToken(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(updatedUserResult))
+      return Result.fail(updatedUserResult.failure);
 
-    const updatedUser = updatedUserResult.data;
+    const updatedUser = updatedUserResult.success;
     await this.userRepository.update(updatedUser);
 
-    return Success(this.buildSettingsData(updatedUser));
+    return Result.succeed(this.buildSettingsData(updatedUser));
   }
 
   private buildSettingsData(user: User) {

@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { QueryByCategoryReportArgs } from "../../__generated__/resolvers-types";
 import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
@@ -20,7 +21,10 @@ export const reportResolvers = {
         args.type,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
 };

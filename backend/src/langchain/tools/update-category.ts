@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import {
@@ -63,7 +64,7 @@ export const createUpdateCategoryTool = ({
         serviceInput,
       );
 
-      return result.map(toCategoryDto);
+      return Result.map(result, toCategoryDto);
     },
     {
       name: "update_category",

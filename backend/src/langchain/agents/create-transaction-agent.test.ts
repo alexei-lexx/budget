@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { RunCollectorCallbackHandler } from "@langchain/core/tracers/run_collector";
+import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
-import { Failure, Success } from "ts-result";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionService } from "../../services/transaction-service";
@@ -77,7 +77,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Persists and returns created transaction
     mockTransactionService.createTransaction.mockResolvedValue(
-      Success(createdTransaction),
+      Result.succeed(createdTransaction),
     );
 
     // Model calls create_transaction tool
@@ -207,7 +207,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Persists and returns created transaction for first allowed call
     mockTransactionService.createTransaction.mockResolvedValue(
-      Success(createdTransaction),
+      Result.succeed(createdTransaction),
     );
 
     // Model requests two create_transaction calls in one turn
@@ -253,7 +253,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Fails due to business rule violation
     mockTransactionService.createTransaction.mockResolvedValue(
-      Failure("Account not found"),
+      Result.fail("Account not found"),
     );
 
     // Model calls create_transaction tool,

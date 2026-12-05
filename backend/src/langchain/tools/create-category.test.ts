@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
@@ -32,7 +32,9 @@ describe("createCreateCategoryTool", () => {
     const created = fakeCategory();
 
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(Success(created));
+    mockCategoryService.createCategory.mockResolvedValue(
+      Result.succeed(created),
+    );
 
     const createTool = createCreateCategoryTool({
       categoryService: mockCategoryService,
@@ -47,10 +49,7 @@ describe("createCreateCategoryTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual({
-      success: true,
-      data: toCategoryDto(created),
-    });
+    expect(result).toEqual(Result.succeed(toCategoryDto(created)));
 
     expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
       userId,
@@ -65,7 +64,9 @@ describe("createCreateCategoryTool", () => {
     const created = fakeCategory();
 
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(Success(created));
+    mockCategoryService.createCategory.mockResolvedValue(
+      Result.succeed(created),
+    );
 
     const createTool = createCreateCategoryTool({
       categoryService: mockCategoryService,
@@ -81,10 +82,7 @@ describe("createCreateCategoryTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual({
-      success: true,
-      data: toCategoryDto(created),
-    });
+    expect(result).toEqual(Result.succeed(toCategoryDto(created)));
 
     expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
       userId,
@@ -121,7 +119,7 @@ describe("createCreateCategoryTool", () => {
     // Arrange
     // Category name already exists
     mockCategoryService.createCategory.mockResolvedValue(
-      Failure('Category "Groceries" already exists'),
+      Result.fail('Category "Groceries" already exists'),
     );
 
     const createTool = createCreateCategoryTool({
@@ -137,9 +135,6 @@ describe("createCreateCategoryTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual({
-      success: false,
-      error: 'Category "Groceries" already exists',
-    });
+    expect(result).toEqual(Result.fail('Category "Groceries" already exists'));
   });
 });

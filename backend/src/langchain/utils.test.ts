@@ -1,5 +1,4 @@
 import { AIMessage, BaseMessage, ToolMessage } from "langchain";
-import { Failure, Success } from "ts-result";
 import { describe, expect, it } from "vitest";
 import { extractAgentTraceToolResult, extractLastMessageText } from "./utils";
 
@@ -65,7 +64,7 @@ describe("extractAgentTraceToolResult", () => {
   it("returns TOOL_RESULT message with pretty-printed JSON for success result", () => {
     // Arrange
     const message = new ToolMessage({
-      content: JSON.stringify(Success({ total: 42 })),
+      content: JSON.stringify({ data: { total: 42 }, success: true }),
       name: "sum",
       tool_call_id: "call-1",
     });
@@ -103,7 +102,10 @@ describe("extractAgentTraceToolResult", () => {
   it("returns TOOL_ERROR message with reason for failure result", () => {
     // Arrange
     const message = new ToolMessage({
-      content: JSON.stringify(Failure("Something went wrong")),
+      content: JSON.stringify({
+        error: "Something went wrong",
+        success: false,
+      }),
       name: "sum",
       tool_call_id: "call-1",
     });

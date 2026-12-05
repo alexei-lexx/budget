@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { ChatMessage, ChatMessageRole } from "../models/chat-message";
 import { ModelError } from "../models/model-error";
 import { AgentMessage, AgentTraceMessage } from "../ports/agent-types";
@@ -27,7 +27,10 @@ interface AssistantChatError {
   sessionId: string;
 }
 
-export type AssistantChatOutput = Result<AssistantChatData, AssistantChatError>;
+export type AssistantChatOutput = Result.Result<
+  AssistantChatData,
+  AssistantChatError
+>;
 
 export interface AssistantChatService {
   call(userId: string, input: AssistantChatInput): Promise<AssistantChatOutput>;
@@ -83,50 +86,60 @@ export class AssistantChatServiceImpl implements AssistantChatService {
       isVoiceInput: input.isVoiceInput,
     });
 
-    if (!result.success) {
-      return Failure({ ...result.error, sessionId });
+    if (Result.isFailure(result)) {
+      return Result.fail({ ...result.failure, sessionId });
     }
 
     // Persist user question and assistant answer after successful response
-    const userMessageResult = Result.fromThrowable(ModelError, () =>
-      ChatMessage.create({
-        userId,
-        sessionId,
-        role: "USER",
-        content: input.question,
-        ttlSeconds: this.ttlSeconds,
-      }),
-    );
-    if (!userMessageResult.success) {
-      return Failure({
-        agentTrace: result.data.agentTrace,
-        message: userMessageResult.error,
-        sessionId,
-      });
-    }
-    await this.chatMessageRepository.create(userMessageResult.data);
-
-    const assistantMessageResult = Result.fromThrowable(ModelError, () =>
-      ChatMessage.create({
-        userId,
-        sessionId,
-        role: "ASSISTANT",
-        content: result.data.answer,
-        ttlSeconds: this.ttlSeconds,
-      }),
-    );
-    if (!assistantMessageResult.success) {
-      return Failure({
-        agentTrace: result.data.agentTrace,
-        message: assistantMessageResult.error,
+    const userMessageResult = Result.try({
+      try: () =>
+        ChatMessage.create({
+          userId,
+          sessionId,
+          role: "USER",
+          content: input.question,
+          ttlSeconds: this.ttlSeconds,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(userMessageResult)) {
+      return Result.fail({
+        agentTrace: result.success.agentTrace,
+        message: userMessageResult.failure,
         sessionId,
       });
     }
-    await this.chatMessageRepository.create(assistantMessageResult.data);
+    await this.chatMessageRepository.create(userMessageResult.success);
 
-    return Success({
-      answer: result.data.answer,
-      agentTrace: result.data.agentTrace,
+    const assistantMessageResult = Result.try({
+      try: () =>
+        ChatMessage.create({
+          userId,
+          sessionId,
+          role: "ASSISTANT",
+          content: result.success.answer,
+          ttlSeconds: this.ttlSeconds,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(assistantMessageResult)) {
+      return Result.fail({
+        agentTrace: result.success.agentTrace,
+        message: assistantMessageResult.failure,
+        sessionId,
+      });
+    }
+    await this.chatMessageRepository.create(assistantMessageResult.success);
+
+    return Result.succeed({
+      answer: result.success.answer,
+      agentTrace: result.success.agentTrace,
       sessionId,
     });
   }

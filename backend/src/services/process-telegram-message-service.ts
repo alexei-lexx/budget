@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { Logger } from "../ports/logger";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
@@ -29,7 +29,9 @@ export class ProcessTelegramMessageService {
     this.telegramBotRepository = deps.telegramBotRepository;
   }
 
-  async call(input: ProcessTelegramMessageInput): Promise<Result<void>> {
+  async call(
+    input: ProcessTelegramMessageInput,
+  ): Promise<Result.Result<void, string>> {
     const { botId, userId, chatId, text } = input;
 
     const bot =
@@ -38,7 +40,7 @@ export class ProcessTelegramMessageService {
     if (!bot) {
       // No connected bot for this user — nothing to do
       this.logger.warn(`No connected bot found for user ${userId}`);
-      return Success(undefined);
+      return Result.void;
     }
 
     if (bot.id !== botId) {
@@ -46,7 +48,7 @@ export class ProcessTelegramMessageService {
       this.logger.warn(
         `Received message for bot ${botId}, but currently connected bot for user ${userId} is ${bot.id}`,
       );
-      return Success(undefined);
+      return Result.void;
     }
 
     if (!text) {
@@ -56,12 +58,12 @@ export class ProcessTelegramMessageService {
         text: "I can only process text messages",
       });
 
-      if (!result.success) {
-        this.logger.error("Failed to send reply:", result.error);
+      if (Result.isFailure(result)) {
+        this.logger.error("Failed to send reply:", result.failure);
         return result;
       }
 
-      return Success(undefined);
+      return Result.void;
     }
 
     // Derive a deterministic sessionId from the bot+chat context
@@ -72,9 +74,9 @@ export class ProcessTelegramMessageService {
       sessionId,
     });
 
-    const replyText = assistantResult.success
-      ? assistantResult.data.answer
-      : assistantResult.error.message || "Unknown error occurred";
+    const replyText = Result.isSuccess(assistantResult)
+      ? assistantResult.success.answer
+      : assistantResult.failure.message || "Unknown error occurred";
 
     const result = await this.telegramApiClient.sendMessage({
       token: bot.token,
@@ -82,11 +84,11 @@ export class ProcessTelegramMessageService {
       text: replyText,
     });
 
-    if (!result.success) {
-      this.logger.error("Failed to send reply:", result.error);
-      return Failure(result.error);
+    if (Result.isFailure(result)) {
+      this.logger.error("Failed to send reply:", result.failure);
+      return result;
     }
 
-    return Success(undefined);
+    return Result.void;
   }
 }

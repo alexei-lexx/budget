@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { Account } from "../models/account";
 import { ModelError } from "../models/model-error";
 import { Transaction } from "../models/transaction";
@@ -15,8 +15,8 @@ const TRANSFER_NOT_FOUND_ERROR = "Transfer not found or doesn't belong to user";
 function currencyMismatchFailure(
   fromCurrency: string,
   toCurrency: string,
-): Result<never, string> {
-  return Failure(
+): Result.Result<never, string> {
+  return Result.fail(
     `Cannot transfer between accounts with different currencies. Source account uses ${fromCurrency}, destination account uses ${toCurrency}`,
   );
 }
@@ -80,7 +80,7 @@ export class TransferService {
   async getTransfer(
     transferId: string,
     userId: string,
-  ): Promise<Result<TransferResult | undefined, string>> {
+  ): Promise<Result.Result<TransferResult | undefined, string>> {
     return this.fetchValidatedTransfer(transferId, userId);
   }
 
@@ -94,10 +94,10 @@ export class TransferService {
   async createTransfer(
     input: CreateTransferServiceInput,
     userId: string,
-  ): Promise<Result<TransferResult, string>> {
+  ): Promise<Result.Result<TransferResult, string>> {
     // Validate not transferring to the same account (fail fast before DB calls)
     if (input.fromAccountId === input.toAccountId) {
-      return Failure(SELF_TRANSFER_ERROR);
+      return Result.fail(SELF_TRANSFER_ERROR);
     }
 
     // Validate both accounts exist and belong to user
@@ -106,7 +106,7 @@ export class TransferService {
       userId,
     });
     if (!sourceAccount) {
-      return Failure(ACCOUNT_NOT_FOUND_ERROR);
+      return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
     }
 
     const destAccount = await this.accountRepository.findOneById({
@@ -114,7 +114,7 @@ export class TransferService {
       userId,
     });
     if (!destAccount) {
-      return Failure(ACCOUNT_NOT_FOUND_ERROR);
+      return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
     }
 
     // Validate accounts have the same currency
@@ -129,34 +129,46 @@ export class TransferService {
     const transferId = randomUUID();
 
     // Build the outbound transaction (TRANSFER_OUT)
-    const outboundTransactionResult = Result.fromThrowable(ModelError, () =>
-      Transaction.create({
-        userId,
-        account: sourceAccount,
-        type: "TRANSFER_OUT",
-        amount: input.amount,
-        date: input.date,
-        description: input.description || undefined,
-        transferId,
-      }),
-    );
-    if (!outboundTransactionResult.success) return outboundTransactionResult;
-    const outboundTransaction = outboundTransactionResult.data;
+    const outboundTransactionResult = Result.try({
+      try: () =>
+        Transaction.create({
+          userId,
+          account: sourceAccount,
+          type: "TRANSFER_OUT",
+          amount: input.amount,
+          date: input.date,
+          description: input.description || undefined,
+          transferId,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(outboundTransactionResult))
+      return Result.fail(outboundTransactionResult.failure);
+    const outboundTransaction = outboundTransactionResult.success;
 
     // Build the inbound transaction (TRANSFER_IN)
-    const inboundTransactionResult = Result.fromThrowable(ModelError, () =>
-      Transaction.create({
-        userId,
-        account: destAccount,
-        type: "TRANSFER_IN",
-        amount: input.amount,
-        date: input.date,
-        description: input.description || undefined,
-        transferId,
-      }),
-    );
-    if (!inboundTransactionResult.success) return inboundTransactionResult;
-    const inboundTransaction = inboundTransactionResult.data;
+    const inboundTransactionResult = Result.try({
+      try: () =>
+        Transaction.create({
+          userId,
+          account: destAccount,
+          type: "TRANSFER_IN",
+          amount: input.amount,
+          date: input.date,
+          description: input.description || undefined,
+          transferId,
+        }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(inboundTransactionResult))
+      return Result.fail(inboundTransactionResult.failure);
+    const inboundTransaction = inboundTransactionResult.success;
 
     const sourceAccountToUpdate = sourceAccount.increaseBalanceBySignedAmount(
       outboundTransaction.signedAmount,
@@ -170,7 +182,7 @@ export class TransferService {
       accountsToUpdate: [sourceAccountToUpdate, destAccountToUpdate],
     });
 
-    return Success({
+    return Result.succeed({
       transferId,
       outboundTransaction,
       inboundTransaction,
@@ -186,7 +198,7 @@ export class TransferService {
   async deleteTransfer(
     transferId: string,
     userId: string,
-  ): Promise<Result<void, string>> {
+  ): Promise<Result.Result<void, string>> {
     // Find the paired transactions for this transfer
     const transferTransactions =
       await this.transactionRepository.findManyByTransferId({
@@ -196,7 +208,7 @@ export class TransferService {
 
     // Validate transfer exists
     if (transferTransactions.length === 0) {
-      return Failure(TRANSFER_NOT_FOUND_ERROR);
+      return Result.fail(TRANSFER_NOT_FOUND_ERROR);
     }
 
     const outboundTransaction = transferTransactions.find(
@@ -206,7 +218,7 @@ export class TransferService {
       (transaction) => transaction.type === "TRANSFER_IN",
     );
     if (!outboundTransaction || !inboundTransaction) {
-      return Failure("Invalid transfer state: missing pair");
+      return Result.fail("Invalid transfer state: missing pair");
     }
 
     const sourceAccount = await this.accountRepository.findOneWithArchivedById({
@@ -218,27 +230,34 @@ export class TransferService {
       userId,
     });
     if (!sourceAccount || !destAccount) {
-      return Failure("Account not found");
+      return Result.fail("Account not found");
     }
 
-    const outboundTransactionToArchiveResult = Result.fromThrowable(
-      ModelError,
-      () => outboundTransaction.archive(),
-    );
-    if (!outboundTransactionToArchiveResult.success) {
-      return outboundTransactionToArchiveResult;
+    const outboundTransactionToArchiveResult = Result.try({
+      try: () => outboundTransaction.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(outboundTransactionToArchiveResult)) {
+      return Result.fail(outboundTransactionToArchiveResult.failure);
     }
     const outboundTransactionToArchive =
-      outboundTransactionToArchiveResult.data;
+      outboundTransactionToArchiveResult.success;
 
-    const inboundTransactionToArchiveResult = Result.fromThrowable(
-      ModelError,
-      () => inboundTransaction.archive(),
-    );
-    if (!inboundTransactionToArchiveResult.success) {
-      return inboundTransactionToArchiveResult;
+    const inboundTransactionToArchiveResult = Result.try({
+      try: () => inboundTransaction.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(inboundTransactionToArchiveResult)) {
+      return Result.fail(inboundTransactionToArchiveResult.failure);
     }
-    const inboundTransactionToArchive = inboundTransactionToArchiveResult.data;
+    const inboundTransactionToArchive =
+      inboundTransactionToArchiveResult.success;
 
     const sourceAccountToUpdate = sourceAccount.decreaseBalanceBySignedAmount(
       outboundTransaction.signedAmount,
@@ -255,7 +274,7 @@ export class TransferService {
       accountsToUpdate: [sourceAccountToUpdate, destAccountToUpdate],
     });
 
-    return Success(undefined);
+    return Result.void;
   }
 
   /**
@@ -269,19 +288,19 @@ export class TransferService {
     transferId: string,
     userId: string,
     input: UpdateTransferServiceInput,
-  ): Promise<Result<TransferResult, string>> {
+  ): Promise<Result.Result<TransferResult, string>> {
     // Find and validate the existing transfer
     const existingTransferResult = await this.fetchValidatedTransfer(
       transferId,
       userId,
     );
-    if (!existingTransferResult.success) {
-      return existingTransferResult;
+    if (Result.isFailure(existingTransferResult)) {
+      return Result.fail(existingTransferResult.failure);
     }
 
-    const existingTransfer = existingTransferResult.data;
+    const existingTransfer = existingTransferResult.success;
     if (!existingTransfer) {
-      return Failure(TRANSFER_NOT_FOUND_ERROR);
+      return Result.fail(TRANSFER_NOT_FOUND_ERROR);
     }
 
     const { outboundTransaction, inboundTransaction } = existingTransfer;
@@ -291,7 +310,7 @@ export class TransferService {
       input.fromAccountId ?? outboundTransaction.accountId;
     const newToAccountId = input.toAccountId ?? inboundTransaction.accountId;
     if (newFromAccountId === newToAccountId) {
-      return Failure(SELF_TRANSFER_ERROR);
+      return Result.fail(SELF_TRANSFER_ERROR);
     }
 
     const oldSourceAccount =
@@ -301,7 +320,7 @@ export class TransferService {
       });
 
     if (!oldSourceAccount) {
-      return Failure(ACCOUNT_NOT_FOUND_ERROR);
+      return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
     }
 
     const oldDestAccount = await this.accountRepository.findOneWithArchivedById(
@@ -312,7 +331,7 @@ export class TransferService {
     );
 
     if (!oldDestAccount) {
-      return Failure(ACCOUNT_NOT_FOUND_ERROR);
+      return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
     }
 
     // Keep the old account when unchanged, so an archived one stays allowed
@@ -323,7 +342,7 @@ export class TransferService {
         userId,
       });
       if (!account) {
-        return Failure(ACCOUNT_NOT_FOUND_ERROR);
+        return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
       }
       newSourceAccount = account;
     }
@@ -336,7 +355,7 @@ export class TransferService {
         userId,
       });
       if (!account) {
-        return Failure(ACCOUNT_NOT_FOUND_ERROR);
+        return Result.fail(ACCOUNT_NOT_FOUND_ERROR);
       }
       newDestAccount = account;
     }
@@ -355,9 +374,8 @@ export class TransferService {
       description: input.description,
     };
 
-    const outboundTransactionToUpdateResult = Result.fromThrowable(
-      ModelError,
-      () =>
+    const outboundTransactionToUpdateResult = Result.try({
+      try: () =>
         outboundTransaction.update(
           {
             ...sharedUpdate,
@@ -369,15 +387,19 @@ export class TransferService {
           // Transfers have no category
           { currentCategory: undefined },
         ),
-    );
-    if (!outboundTransactionToUpdateResult.success) {
-      return outboundTransactionToUpdateResult;
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(outboundTransactionToUpdateResult)) {
+      return Result.fail(outboundTransactionToUpdateResult.failure);
     }
-    const outboundTransactionToUpdate = outboundTransactionToUpdateResult.data;
+    const outboundTransactionToUpdate =
+      outboundTransactionToUpdateResult.success;
 
-    const inboundTransactionToUpdateResult = Result.fromThrowable(
-      ModelError,
-      () =>
+    const inboundTransactionToUpdateResult = Result.try({
+      try: () =>
         inboundTransaction.update(
           {
             ...sharedUpdate,
@@ -387,11 +409,15 @@ export class TransferService {
           // Transfers have no category
           { currentCategory: undefined },
         ),
-    );
-    if (!inboundTransactionToUpdateResult.success) {
-      return inboundTransactionToUpdateResult;
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(inboundTransactionToUpdateResult)) {
+      return Result.fail(inboundTransactionToUpdateResult.failure);
     }
-    const inboundTransactionToUpdate = inboundTransactionToUpdateResult.data;
+    const inboundTransactionToUpdate = inboundTransactionToUpdateResult.success;
 
     const balanceAffected =
       // Amount changed
@@ -470,7 +496,7 @@ export class TransferService {
       accountsToUpdate: Array.from(accountsToUpdate.values()),
     });
 
-    return Success({
+    return Result.succeed({
       transferId,
       outboundTransaction: outboundTransactionToUpdate.bumpVersion(),
       inboundTransaction: inboundTransactionToUpdate.bumpVersion(),
@@ -480,7 +506,7 @@ export class TransferService {
   private async fetchValidatedTransfer(
     transferId: string,
     userId: string,
-  ): Promise<Result<TransferResult | undefined, string>> {
+  ): Promise<Result.Result<TransferResult | undefined, string>> {
     const transferTransactions =
       await this.transactionRepository.findManyByTransferId({
         transferId,
@@ -488,11 +514,11 @@ export class TransferService {
       });
 
     if (transferTransactions.length === 0) {
-      return Success(undefined);
+      return Result.succeed(undefined);
     }
 
     if (transferTransactions.length !== 2) {
-      return Failure(
+      return Result.fail(
         `Invalid transfer state: expected 2 transactions, found ${transferTransactions.length}`,
       );
     }
@@ -505,15 +531,21 @@ export class TransferService {
     );
 
     if (!outboundTransaction) {
-      return Failure(
+      return Result.fail(
         "Invalid transfer state: missing TRANSFER_OUT transaction",
       );
     }
 
     if (!inboundTransaction) {
-      return Failure("Invalid transfer state: missing TRANSFER_IN transaction");
+      return Result.fail(
+        "Invalid transfer state: missing TRANSFER_IN transaction",
+      );
     }
 
-    return Success({ transferId, outboundTransaction, inboundTransaction });
+    return Result.succeed({
+      transferId,
+      outboundTransaction,
+      inboundTransaction,
+    });
   }
 }

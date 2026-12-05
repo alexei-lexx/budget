@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { Agent, AgentTraceMessage } from "../ports/agent-types";
 import {
@@ -57,10 +58,9 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: { answer: "Your food spending was $50." },
-      });
+      expect(result).toMatchObject(
+        Result.succeed({ answer: "Your food spending was $50." }),
+      );
     });
 
     it("trims answer whitespace", async () => {
@@ -77,10 +77,9 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: { answer: "Your food spending was $50." },
-      });
+      expect(result).toMatchObject(
+        Result.succeed({ answer: "Your food spending was $50." }),
+      );
     });
 
     it("trims question whitespace before sending", async () => {
@@ -254,10 +253,7 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: { agentTrace },
-      });
+      expect(result).toMatchObject(Result.succeed({ agentTrace }));
     });
 
     // Validation failures
@@ -267,10 +263,9 @@ describe("AssistantService", () => {
       const result = await service.call("", { question: "Valid question?" });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "User ID is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "User ID is required" }),
+      );
       expect(mockAssistantAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -282,10 +277,9 @@ describe("AssistantService", () => {
       const result = await service.call(userId, input);
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Question is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Question is required" }),
+      );
       expect(mockAssistantAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -297,10 +291,9 @@ describe("AssistantService", () => {
       const result = await service.call(userId, input);
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Question is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Question is required" }),
+      );
       expect(mockAssistantAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -334,10 +327,7 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Empty response" },
-      });
+      expect(result).toMatchObject(Result.fail({ message: "Empty response" }));
     });
 
     it("returns failure when answer is undefined", async () => {
@@ -354,10 +344,7 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Empty response" },
-      });
+      expect(result).toMatchObject(Result.fail({ message: "Empty response" }));
     });
 
     it("returns agentTrace on empty response failure", async () => {
@@ -377,10 +364,9 @@ describe("AssistantService", () => {
       const result = await service.call(userId, validInput);
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Empty response", agentTrace },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Empty response", agentTrace }),
+      );
     });
   });
 });

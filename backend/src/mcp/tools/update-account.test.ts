@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
@@ -29,7 +29,7 @@ describe("updateAccount", () => {
       isArchived: false,
     });
     // Persists and returns updated account
-    mockAccountService.updateAccount.mockResolvedValue(Success(updated));
+    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
 
     // Act
     const result = await updateAccount(
@@ -43,12 +43,14 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess({
-      id: updated.id,
-      name: "Renamed Account",
-      currency: "EUR",
-      isArchived: false,
-    });
+    expect(result).toEqual(
+      Result.succeed({
+        id: updated.id,
+        name: "Renamed Account",
+        currency: "EUR",
+        isArchived: false,
+      }),
+    );
     expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
       updated.id,
       userId,
@@ -60,7 +62,9 @@ describe("updateAccount", () => {
     // Arrange
     const accountId = faker.string.uuid();
     // Persists and returns updated account
-    mockAccountService.updateAccount.mockResolvedValue(Success(fakeAccount()));
+    mockAccountService.updateAccount.mockResolvedValue(
+      Result.succeed(fakeAccount()),
+    );
 
     // Act
     await updateAccount(
@@ -86,8 +90,10 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockAccountService.updateAccount).not.toHaveBeenCalled();
   });
@@ -100,7 +106,9 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures
@@ -109,7 +117,7 @@ describe("updateAccount", () => {
     // Arrange
     // Service fails with domain error
     mockAccountService.updateAccount.mockResolvedValue(
-      Failure("Account not found"),
+      Result.fail("Account not found"),
     );
 
     // Act
@@ -123,7 +131,7 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(result).toBeFailure("Account not found");
+    expect(result).toEqual(Result.fail("Account not found"));
   });
 
   it("propagates error when service throws", async () => {

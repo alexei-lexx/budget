@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
@@ -36,7 +36,7 @@ describe("createCreateAccountTool", () => {
     });
 
     // Service returns the created account
-    mockAccountService.createAccount.mockResolvedValue(Success(created));
+    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateAccountTool({
       accountService: mockAccountService,
@@ -51,10 +51,12 @@ describe("createCreateAccountTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toBeSuccess({
-      ...toAccountDto(created),
-      initialBalance: 0,
-    });
+    expect(result).toEqual(
+      Result.succeed({
+        ...toAccountDto(created),
+        initialBalance: 0,
+      }),
+    );
 
     expect(mockAccountService.createAccount).toHaveBeenCalledWith({
       userId,
@@ -69,7 +71,7 @@ describe("createCreateAccountTool", () => {
     const created = fakeAccount({ initialBalance: 500 });
 
     // Service returns the created account
-    mockAccountService.createAccount.mockResolvedValue(Success(created));
+    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateAccountTool({
       accountService: mockAccountService,
@@ -119,7 +121,7 @@ describe("createCreateAccountTool", () => {
     // Arrange
     // Account name already exists
     mockAccountService.createAccount.mockResolvedValue(
-      Failure('Account "Savings" already exists'),
+      Result.fail('Account "Savings" already exists'),
     );
 
     const createTool = createCreateAccountTool({
@@ -135,6 +137,6 @@ describe("createCreateAccountTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toBeFailure('Account "Savings" already exists');
+    expect(result).toEqual(Result.fail('Account "Savings" already exists'));
   });
 });

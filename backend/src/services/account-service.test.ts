@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/account";
 import { AccountRepository } from "../ports/account-repository";
@@ -40,7 +41,7 @@ describe("AccountService", () => {
       const result = await service.getAccountsByUser(userId, "ACTIVE");
 
       // Assert
-      expect(result).toBeSuccess(accounts);
+      expect(result).toEqual(Result.succeed(accounts));
       expect(mockAccountRepository.findManyByUserId).toHaveBeenCalledWith(
         userId,
       );
@@ -60,7 +61,7 @@ describe("AccountService", () => {
       const result = await service.getAccountsByUser(userId, "ALL");
 
       // Assert
-      expect(result).toBeSuccess(accounts);
+      expect(result).toEqual(Result.succeed(accounts));
       expect(
         mockAccountRepository.findManyWithArchivedByUserId,
       ).toHaveBeenCalledWith(userId);
@@ -80,8 +81,8 @@ describe("AccountService", () => {
       const result = await service.getAccountsByUser(userId, "ARCHIVED");
 
       // Assert
-      expect(result).toBeSuccess(
-        accounts.filter((account) => account.isArchived),
+      expect(result).toEqual(
+        Result.succeed(accounts.filter((account) => account.isArchived)),
       );
       expect(
         mockAccountRepository.findManyWithArchivedByUserId,
@@ -131,15 +132,17 @@ describe("AccountService", () => {
       const result = await service.createAccount(input);
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          userId,
-          name: input.name,
-          currency: input.currency,
-          initialBalance: input.initialBalance,
-          isArchived: false,
-          version: 0,
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            userId,
+            name: input.name,
+            currency: input.currency,
+            initialBalance: input.initialBalance,
+            isArchived: false,
+            version: 0,
+          }),
+        ),
       );
       expect(mockAccountRepository.create).toHaveBeenCalledTimes(1);
       expect(mockAccountRepository.create).toHaveBeenCalledWith(
@@ -163,8 +166,10 @@ describe("AccountService", () => {
       const result = await service.createAccount(input);
 
       // Assert
-      expect(result).toBeFailure(
-        `Account name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+      expect(result).toEqual(
+        Result.fail(
+          `Account name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+        ),
       );
       expect(mockAccountRepository.findManyByUserId).not.toHaveBeenCalled();
       expect(mockAccountRepository.create).not.toHaveBeenCalled();
@@ -182,7 +187,7 @@ describe("AccountService", () => {
       const result = await service.createAccount(input);
 
       // Assert
-      expect(result).toBeFailure('Account "savings" already exists');
+      expect(result).toEqual(Result.fail('Account "savings" already exists'));
       expect(mockAccountRepository.create).not.toHaveBeenCalled();
     });
 
@@ -233,12 +238,14 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(
-        expect.objectContaining({
-          id: accountId,
-          userId,
-          name: "New Name",
-        }),
+      expect(result).toEqual(
+        Result.succeed(
+          expect.objectContaining({
+            id: accountId,
+            userId,
+            name: "New Name",
+          }),
+        ),
       );
       expect(mockAccountRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ id: accountId, name: "New Name" }),
@@ -265,7 +272,9 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(expect.objectContaining({ name: "Savings" }));
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ name: "Savings" })),
+      );
       expect(mockAccountRepository.update).toHaveBeenCalled();
       // No duplicate-name lookup when the name does not change
       expect(mockAccountRepository.findManyByUserId).not.toHaveBeenCalled();
@@ -295,7 +304,9 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(expect.objectContaining({ currency: "EUR" }));
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ currency: "EUR" })),
+      );
       expect(mockAccountRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ currency: "EUR" }),
       );
@@ -316,7 +327,7 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Account not found");
+      expect(result).toEqual(Result.fail("Account not found"));
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
 
@@ -332,8 +343,10 @@ describe("AccountService", () => {
       const result = await service.updateAccount(accountId, userId, input);
 
       // Assert
-      expect(result).toBeFailure(
-        `Account name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+      expect(result).toEqual(
+        Result.fail(
+          `Account name must be between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH} characters`,
+        ),
       );
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
@@ -354,7 +367,7 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure("Cannot update archived account");
+      expect(result).toEqual(Result.fail("Cannot update archived account"));
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
 
@@ -381,7 +394,7 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure('Account "Savings" already exists');
+      expect(result).toEqual(Result.fail('Account "Savings" already exists'));
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
 
@@ -406,8 +419,10 @@ describe("AccountService", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
+      expect(result).toEqual(
+        Result.fail(
+          "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
+        ),
       );
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
@@ -457,7 +472,9 @@ describe("AccountService", () => {
       const result = await service.deleteAccount(accountId, userId);
 
       // Assert
-      expect(result).toBeSuccess(expect.objectContaining({ isArchived: true }));
+      expect(result).toEqual(
+        Result.succeed(expect.objectContaining({ isArchived: true })),
+      );
       expect(mockAccountRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ id: accountId, isArchived: true }),
       );
@@ -475,7 +492,7 @@ describe("AccountService", () => {
       const result = await service.deleteAccount(accountId, userId);
 
       // Assert
-      expect(result).toBeFailure("Account not found");
+      expect(result).toEqual(Result.fail("Account not found"));
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
 
@@ -494,7 +511,7 @@ describe("AccountService", () => {
       const result = await service.deleteAccount(accountId, userId);
 
       // Assert
-      expect(result).toBeFailure("Cannot archive archived account");
+      expect(result).toEqual(Result.fail("Cannot archive archived account"));
       expect(mockAccountRepository.update).not.toHaveBeenCalled();
     });
 

@@ -1,4 +1,4 @@
-import { Failure, Result, Success } from "ts-result";
+import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { TelegramBot } from "../models/telegram-bot";
 import { BackgroundJobDispatcher } from "../ports/background-job-dispatcher";
@@ -45,76 +45,80 @@ export class TelegramBotService {
 
   async findOneConnectedByUserId(
     userId: string,
-  ): Promise<Result<MaskedTelegramBot | null>> {
+  ): Promise<Result.Result<MaskedTelegramBot | null, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
     if (!bot) {
-      return Success(null);
+      return Result.succeed(null);
     }
 
-    return Success(maskTelegramBot(bot));
+    return Result.succeed(maskTelegramBot(bot));
   }
 
-  async test(userId: string): Promise<Result<boolean>> {
+  async test(userId: string): Promise<Result.Result<boolean, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
     if (!bot) {
-      return Failure("No connected bot found");
+      return Result.fail("No connected bot found");
     }
 
     const infoResult = await this.telegramApiClient.getWebhookInfo(bot.token);
 
-    if (!infoResult.success) {
-      return Failure(
+    if (Result.isFailure(infoResult)) {
+      return Result.fail(
         "Failed to reach Telegram. Check the bot is still active.",
       );
     }
 
-    if (infoResult.data.url !== this.webhookUrl) {
-      return Failure("Bot webhook is not registered");
+    if (infoResult.success.url !== this.webhookUrl) {
+      return Result.fail("Bot webhook is not registered");
     }
 
-    return Success(true);
+    return Result.succeed(true);
   }
 
   async connect(
     userId: string,
     token: string,
-  ): Promise<Result<MaskedTelegramBot>> {
+  ): Promise<Result.Result<MaskedTelegramBot, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     const trimmedToken = token.trim();
 
     if (!trimmedToken) {
-      return Failure("Bot token is required");
+      return Result.fail("Bot token is required");
     }
 
     const existingConnectedBot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
     if (existingConnectedBot) {
-      return Failure("A bot is already connected. Disconnect it first.");
+      return Result.fail("A bot is already connected. Disconnect it first.");
     }
 
     // Create a PENDING record first
-    const botResult = Result.fromThrowable(ModelError, () =>
-      TelegramBot.create({ userId, token: trimmedToken }),
-    );
-    if (!botResult.success) return botResult;
+    const botResult = Result.try({
+      try: () => TelegramBot.create({ userId, token: trimmedToken }),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(botResult)) return Result.fail(botResult.failure);
 
-    const bot = botResult.data;
+    const bot = botResult.success;
     await this.telegramBotRepository.create(bot);
 
     const setWebhookResult = await this.telegramApiClient.setWebhook({
@@ -123,52 +127,67 @@ export class TelegramBotService {
       url: this.webhookUrl,
     });
 
-    if (!setWebhookResult.success) {
+    if (Result.isFailure(setWebhookResult)) {
       // setWebhook failed — archive the pending record to avoid stuck records
-      const archivedBotResult = Result.fromThrowable(ModelError, () =>
-        bot.archive(),
-      );
-      if (!archivedBotResult.success) return archivedBotResult;
+      const archivedBotResult = Result.try({
+        try: () => bot.archive(),
+        catch: (error) => {
+          if (error instanceof ModelError) return error.message;
+          throw error;
+        },
+      });
+      if (Result.isFailure(archivedBotResult))
+        return Result.fail(archivedBotResult.failure);
 
-      const archivedBot = archivedBotResult.data;
+      const archivedBot = archivedBotResult.success;
 
       await this.telegramBotRepository.update(archivedBot);
 
-      return Failure(
+      return Result.fail(
         "Failed to connect Telegram bot. Check the token and try again.",
       );
     }
 
-    const botToConnectResult = Result.fromThrowable(ModelError, () =>
-      bot.connect(),
-    );
-    if (!botToConnectResult.success) return botToConnectResult;
+    const botToConnectResult = Result.try({
+      try: () => bot.connect(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(botToConnectResult))
+      return Result.fail(botToConnectResult.failure);
 
-    const botToConnect = botToConnectResult.data;
+    const botToConnect = botToConnectResult.success;
 
     const connected = await this.telegramBotRepository.update(botToConnect);
 
-    return Success(maskTelegramBot(connected));
+    return Result.succeed(maskTelegramBot(connected));
   }
 
-  async disconnect(userId: string): Promise<Result<boolean>> {
+  async disconnect(userId: string): Promise<Result.Result<boolean, string>> {
     if (!userId) {
-      return Failure("User ID is required");
+      return Result.fail("User ID is required");
     }
 
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
     if (!bot) {
-      return Failure("No connected bot found");
+      return Result.fail("No connected bot found");
     }
 
-    const botToDisconnectResult = Result.fromThrowable(ModelError, () =>
-      bot.disconnect(),
-    );
-    if (!botToDisconnectResult.success) return botToDisconnectResult;
+    const botToDisconnectResult = Result.try({
+      try: () => bot.disconnect(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(botToDisconnectResult))
+      return Result.fail(botToDisconnectResult.failure);
 
-    const botToDisconnect = botToDisconnectResult.data;
+    const botToDisconnect = botToDisconnectResult.success;
 
     const deletingBot =
       await this.telegramBotRepository.update(botToDisconnect);
@@ -177,24 +196,29 @@ export class TelegramBotService {
     // Failure is non-fatal
     await this.telegramApiClient.deleteWebhook(bot.token);
 
-    const botToArchiveResult = Result.fromThrowable(ModelError, () =>
-      deletingBot.archive(),
-    );
-    if (!botToArchiveResult.success) return botToArchiveResult;
+    const botToArchiveResult = Result.try({
+      try: () => deletingBot.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(botToArchiveResult))
+      return Result.fail(botToArchiveResult.failure);
 
-    const botToArchive = botToArchiveResult.data;
+    const botToArchive = botToArchiveResult.success;
 
     await this.telegramBotRepository.update(botToArchive);
 
-    return Success(true);
+    return Result.succeed(true);
   }
 
   async acceptMessage(
     webhookSecret: string,
     message: { chatId: number; text?: string },
-  ): Promise<Result<void>> {
+  ): Promise<Result.Result<void, string>> {
     if (!webhookSecret) {
-      return Failure("Webhook secret is required");
+      return Result.fail("Webhook secret is required");
     }
 
     const bot =
@@ -205,7 +229,7 @@ export class TelegramBotService {
     if (!bot) {
       // Unknown or inactive bot — silently ignore
       this.logger.warn("Unknown or inactive bot");
-      return Success(undefined);
+      return Result.void;
     }
 
     await this.backgroundJobDispatcher.dispatch({
@@ -218,7 +242,7 @@ export class TelegramBotService {
       },
     });
 
-    return Success(undefined);
+    return Result.void;
   }
 
   private get webhookUrl(): string {

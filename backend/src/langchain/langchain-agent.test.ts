@@ -1,5 +1,6 @@
 import { CallbackManager } from "@langchain/core/callbacks/manager";
 import type { Serialized } from "@langchain/core/load/serializable";
+import { Result } from "effect";
 import {
   AIMessage,
   BaseMessage,
@@ -9,7 +10,6 @@ import {
   fakeModel,
   tool,
 } from "langchain";
-import { Success } from "ts-result";
 import { type Mock, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
@@ -379,11 +379,14 @@ describe("LangChainAgent", () => {
 
       it("builds agentTrace TOOL_ERROR entry with validation message for invalid tool input", async () => {
         // Arrange
-        const countTool = tool(({ numbers }) => Success(numbers.length), {
-          name: "count",
-          description: "Counts numbers",
-          schema: z.object({ numbers: z.array(z.number()) }),
-        });
+        const countTool = tool(
+          ({ numbers }) => Result.succeed(numbers.length),
+          {
+            name: "count",
+            description: "Counts numbers",
+            schema: z.object({ numbers: z.array(z.number()) }),
+          },
+        );
         // Model calls tool with string instead of number array, then answers
         const model = fakeModel()
           .respondWithTools([{ name: "count", args: { numbers: "abc" } }])

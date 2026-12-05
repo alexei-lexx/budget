@@ -1,16 +1,18 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 
 export interface TelegramApiClient {
-  getWebhookInfo(token: string): Promise<Result<{ url: string }>>;
+  getWebhookInfo(
+    token: string,
+  ): Promise<Result.Result<{ url: string }, string>>;
   setWebhook(params: {
     token: string;
     url: string;
     secretToken: string;
-  }): Promise<Result<void>>;
-  deleteWebhook(token: string): Promise<Result<void>>;
+  }): Promise<Result.Result<void, string>>;
+  deleteWebhook(token: string): Promise<Result.Result<void, string>>;
   sendMessage(params: {
     token: string;
     chatId: number;
     text: string;
-  }): Promise<Result<void>>;
+  }): Promise<Result.Result<void, string>>;
 }

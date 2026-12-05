@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { Result } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import {
   GUIDES,
@@ -88,7 +89,7 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeSuccess(true);
+    expect(result).toEqual(Result.succeed(true));
   });
 
   it("ignores tokens for guides that were not required", () => {
@@ -99,7 +100,7 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeSuccess(true);
+    expect(result).toEqual(Result.succeed(true));
   });
 
   it("accepts token from previous hour bucket", () => {
@@ -118,7 +119,7 @@ describe("verifyGuideTokens", () => {
       });
 
       // Assert
-      expect(result).toBeSuccess(true);
+      expect(result).toEqual(Result.succeed(true));
     } finally {
       // Restores clock even if assertion above fails
       vi.useRealTimers();
@@ -135,8 +136,10 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
   });
 
@@ -148,8 +151,10 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
   });
 
@@ -169,8 +174,10 @@ describe("verifyGuideTokens", () => {
       });
 
       // Assert
-      expect(result).toBeFailure(
-        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      expect(result).toEqual(
+        Result.fail(
+          "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+        ),
       );
     } finally {
       // Restores clock even if assertion above fails
@@ -191,8 +198,10 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeFailure(
-      `Missing or invalid guide token for: ${missingGuide.name}. Reload the guide(s) and retry`,
+    expect(result).toEqual(
+      Result.fail(
+        `Missing or invalid guide token for: ${missingGuide.name}. Reload the guide(s) and retry`,
+      ),
     );
   });
 
@@ -204,8 +213,8 @@ describe("verifyGuideTokens", () => {
     });
 
     // Assert
-    expect(result).toBeFailure(
-      expect.not.stringContaining(GUIDES.basics.token),
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(GUIDES.basics.token)),
     );
   });
 });

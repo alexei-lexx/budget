@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Failure, Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../langchain/tools/create-transaction";
 import { Agent, AgentTraceMessage } from "../ports/agent-types";
@@ -64,17 +64,16 @@ describe("CreateTransactionFromTextService", () => {
 
       // Fetching created transaction succeeds
       mockTransactionService.getTransactionById.mockResolvedValue(
-        Success(createdTransaction),
+        Result.succeed(createdTransaction),
       );
 
       // Act
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: { transaction: createdTransaction },
-      });
+      expect(result).toMatchObject(
+        Result.succeed({ transaction: createdTransaction }),
+      );
       expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
         transactionId,
         userId,
@@ -106,21 +105,20 @@ describe("CreateTransactionFromTextService", () => {
 
       // Fetching created transaction succeeds
       mockTransactionService.getTransactionById.mockResolvedValue(
-        Success(fakeTransaction()),
+        Result.succeed(fakeTransaction()),
       );
 
       // Act
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: {
+      expect(result).toMatchObject(
+        Result.succeed({
           agentTrace: expect.arrayContaining([
             { type: "TEXT", content: "Thinking..." },
           ]),
-        },
-      });
+        }),
+      );
     });
 
     it("uses last createTransaction execution when multiple exist", async () => {
@@ -155,17 +153,16 @@ describe("CreateTransactionFromTextService", () => {
 
       // Fetching created transaction succeeds
       mockTransactionService.getTransactionById.mockResolvedValue(
-        Success(createdTransaction),
+        Result.succeed(createdTransaction),
       );
 
       // Act
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: true,
-        data: { transaction: createdTransaction },
-      });
+      expect(result).toMatchObject(
+        Result.succeed({ transaction: createdTransaction }),
+      );
       expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
         lastTransactionId,
         userId,
@@ -192,7 +189,7 @@ describe("CreateTransactionFromTextService", () => {
 
         // Fetching created transaction succeeds
         mockTransactionService.getTransactionById.mockResolvedValue(
-          Success(fakeTransaction()),
+          Result.succeed(fakeTransaction()),
         );
       });
 
@@ -265,10 +262,9 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId: "", text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "User ID is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "User ID is required" }),
+      );
       expect(mockCreateTransactionAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -277,10 +273,9 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text: "" });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Text is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Text is required" }),
+      );
       expect(mockCreateTransactionAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -289,10 +284,9 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text: "   " });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Text is required" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Text is required" }),
+      );
       expect(mockCreateTransactionAgent.invoke).not.toHaveBeenCalled();
     });
 
@@ -327,13 +321,12 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: {
+      expect(result).toMatchObject(
+        Result.fail({
           message:
             "Agent did not attempt to create a transaction\nI need more information.",
-        },
-      });
+        }),
+      );
       expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
     });
 
@@ -357,10 +350,9 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Response from agent is not valid JSON" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Response from agent is not valid JSON" }),
+      );
       expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
     });
 
@@ -387,12 +379,11 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: {
+      expect(result).toMatchObject(
+        Result.fail({
           message: "Response from agent does not match expected format",
-        },
-      });
+        }),
+      );
       expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
     });
 
@@ -419,10 +410,9 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: { message: "Agent failed to create transaction" },
-      });
+      expect(result).toMatchObject(
+        Result.fail({ message: "Agent failed to create transaction" }),
+      );
       expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
     });
 
@@ -448,19 +438,18 @@ describe("CreateTransactionFromTextService", () => {
 
       // Fetching created transaction fails
       mockTransactionService.getTransactionById.mockResolvedValue(
-        Failure("Transaction not found or doesn't belong to user"),
+        Result.fail("Transaction not found or doesn't belong to user"),
       );
 
       // Act
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: {
+      expect(result).toMatchObject(
+        Result.fail({
           message: "Transaction not found or doesn't belong to user",
-        },
-      });
+        }),
+      );
     });
 
     it("includes agentTrace in failure response", async () => {
@@ -477,12 +466,11 @@ describe("CreateTransactionFromTextService", () => {
       const result = await service.call({ userId, text });
 
       // Assert
-      expect(result).toMatchObject({
-        success: false,
-        error: {
+      expect(result).toMatchObject(
+        Result.fail({
           agentTrace: [{ type: "TEXT", content: "Thinking..." }],
-        },
-      });
+        }),
+      );
     });
   });
 });

@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { MutationConnectTelegramBotArgs } from "../../__generated__/resolvers-types";
 import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
@@ -15,7 +16,12 @@ export const telegramBotResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError) ?? undefined;
+      return (
+        Result.getOrThrowWith(
+          result,
+          (error) => new BadRequestGraphQLError(error),
+        ) ?? undefined
+      );
     },
 
     testTelegramBot: async (
@@ -26,7 +32,10 @@ export const telegramBotResolvers = {
       const user = await getAuthenticatedUser(context);
       const result = await context.telegramBotService.test(user.id);
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
   Mutation: {
@@ -41,7 +50,10 @@ export const telegramBotResolvers = {
         args.token,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
 
     disconnectTelegramBot: async (
@@ -52,7 +64,10 @@ export const telegramBotResolvers = {
       const user = await getAuthenticatedUser(context);
       const result = await context.telegramBotService.disconnect(user.id);
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
 };

@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { GraphQLError } from "graphql";
 import {
   MutationCreateTransactionArgs,
@@ -61,7 +62,10 @@ export const transactionResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     transactionPatterns: async (
       _parent: unknown,
@@ -76,7 +80,10 @@ export const transactionResolvers = {
         user.transactionPatternsLimit,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     transactionDescriptionSuggestions: async (
       _parent: unknown,
@@ -97,7 +104,10 @@ export const transactionResolvers = {
         searchText,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
   Mutation: {
@@ -120,7 +130,10 @@ export const transactionResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     updateTransaction: async (
       _parent: unknown,
@@ -147,7 +160,10 @@ export const transactionResolvers = {
         },
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     deleteTransaction: async (
       _parent: unknown,
@@ -167,7 +183,10 @@ export const transactionResolvers = {
         user.id,
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
   /**

@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Success } from "ts-result";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
@@ -23,7 +23,9 @@ describe("getCategories", () => {
 
   it("scopes lookup to given userId and scope", async () => {
     // Arrange
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(Success([]));
+    mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      Result.succeed([]),
+    );
 
     // Act
     await getCategories({ scope: "ALL", guideTokens: [validGuideToken] }, deps);
@@ -43,7 +45,7 @@ describe("getCategories", () => {
       isArchived: false,
     });
     mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Success([category]),
+      Result.succeed([category]),
     );
 
     // Act
@@ -53,15 +55,17 @@ describe("getCategories", () => {
     );
 
     // Assert
-    expect(result).toBeSuccess([
-      {
-        id: category.id,
-        name: "Groceries",
-        type: category.type,
-        excludeFromReports: false,
-        isArchived: false,
-      },
-    ]);
+    expect(result).toEqual(
+      Result.succeed([
+        {
+          id: category.id,
+          name: "Groceries",
+          type: category.type,
+          excludeFromReports: false,
+          isArchived: false,
+        },
+      ]),
+    );
   });
 
   // Validation failures
@@ -71,8 +75,10 @@ describe("getCategories", () => {
     const result = await getCategories({ scope: "ALL", guideTokens: [] }, deps);
 
     // Assert
-    expect(result).toBeFailure(
-      "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+    expect(result).toEqual(
+      Result.fail(
+        "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
+      ),
     );
     expect(mockCategoryService.getCategoriesByUser).not.toHaveBeenCalled();
   });
@@ -82,7 +88,9 @@ describe("getCategories", () => {
     const result = await getCategories({ scope: "ALL", guideTokens: [] }, deps);
 
     // Assert
-    expect(result).toBeFailure(expect.not.stringContaining(validGuideToken));
+    expect(result).toEqual(
+      Result.fail(expect.not.stringContaining(validGuideToken)),
+    );
   });
 
   // Dependency failures

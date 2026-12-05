@@ -1,4 +1,4 @@
-import { Result } from "ts-result";
+import { Result } from "effect";
 import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../langchain/tools/category-dto";
 import { CategoryService } from "../../services/category-service";
@@ -17,18 +17,18 @@ export async function getCategories(
     categoryService: CategoryService;
     userId: string;
   },
-): Promise<Result<CategoryDto[]>> {
+): Promise<Result.Result<CategoryDto[], string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
-  if (!verification.success) return verification;
+  if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
   const result = await categoryService.getCategoriesByUser(userId, {
     scope,
   });
 
-  return result.map((categories) => categories.map(toCategoryDto));
+  return Result.map(result, (categories) => categories.map(toCategoryDto));
 }
 
 const inputSchema = z.object({

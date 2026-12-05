@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { GraphQLError } from "graphql";
 import {
   MutationCreateAccountArgs,
@@ -21,7 +22,10 @@ export const accountResolvers = {
         "ACTIVE",
       );
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     supportedCurrencies: async (
       _parent: unknown,
@@ -33,7 +37,10 @@ export const accountResolvers = {
         userId: user.id,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
   },
   Mutation: {
@@ -51,7 +58,10 @@ export const accountResolvers = {
         initialBalance: args.input.initialBalance,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     updateAccount: async (
       _parent: unknown,
@@ -68,7 +78,10 @@ export const accountResolvers = {
         name: updateData.name ?? undefined,
       });
 
-      return result.unwrapOrThrowAs(BadRequestGraphQLError);
+      return Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
     },
     deleteAccount: async (
       _parent: unknown,
@@ -85,7 +98,10 @@ export const accountResolvers = {
       const user = await getAuthenticatedUser(context);
       const result = await context.accountService.deleteAccount(id, user.id);
 
-      result.unwrapOrThrowAs(BadRequestGraphQLError);
+      Result.getOrThrowWith(
+        result,
+        (error) => new BadRequestGraphQLError(error),
+      );
 
       return undefined;
     },
