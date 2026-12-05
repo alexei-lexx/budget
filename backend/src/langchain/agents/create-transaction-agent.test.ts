@@ -13,6 +13,7 @@ import { createMockAggregateTransactionsService } from "../../utils/test-utils/s
 import { createMockCategoryService } from "../../utils/test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../utils/test-utils/services/transaction-service-mocks";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../tools/create-transaction";
+import { toTransactionDto } from "../tools/transaction-dto";
 import {
   VOICE_INPUT_SUBPROMPT,
   createCreateTransactionAgent,
@@ -102,6 +103,49 @@ describe("createCreateTransactionAgent", () => {
     // Assert
     const lastMessage = result.messages.at(-1);
     expect(lastMessage?.content).toContain("Transaction created successfully");
+    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends tool result to model", async () => {
+    // Arrange
+    const createdTransaction = fakeTransaction();
+
+    // Persists and returns created transaction
+    mockTransactionService.createTransaction.mockResolvedValue(
+      Result.succeed(createdTransaction),
+    );
+
+    // Model calls create_transaction tool,
+    // then emits final text after tool result
+    mockModel
+      .respondWithTools([
+        {
+          name: CREATE_TRANSACTION_TOOL_NAME,
+          args: {
+            amount: 5,
+            accountId: faker.string.uuid(),
+            date: "2000-01-02",
+            type: TransactionType.EXPENSE,
+          },
+        },
+      ])
+      .respond(new AIMessage("Transaction created successfully"));
+
+    // Act
+    const result = await agent.invoke({ messages }, { context: baseContext });
+
+    // Assert
+    const toolMessage = result.messages.find(
+      (message) =>
+        message instanceof ToolMessage &&
+        message.name === CREATE_TRANSACTION_TOOL_NAME,
+    );
+    expect(toolMessage?.content).toBe(
+      JSON.stringify({
+        data: toTransactionDto(createdTransaction),
+        success: true,
+      }),
+    );
     expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
   });
 
@@ -239,7 +283,7 @@ describe("createCreateTransactionAgent", () => {
 
   // Dependency failures
 
-  it("exposes original error when tool reports business failure", async () => {
+  it("sends tool failure to model", async () => {
     // Arrange
     const toolCall = {
       name: CREATE_TRANSACTION_TOOL_NAME,
@@ -271,7 +315,9 @@ describe("createCreateTransactionAgent", () => {
         message instanceof ToolMessage &&
         message.name === CREATE_TRANSACTION_TOOL_NAME,
     );
-    expect(toolMessage?.content).toContain("Account not found");
+    expect(toolMessage?.content).toBe(
+      JSON.stringify({ error: "Account not found", success: false }),
+    );
     expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
   });
 

@@ -1,5 +1,7 @@
+import { Result } from "effect";
 import { GraphQLError } from "graphql";
 import { User } from "../../models/user";
+import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
 
 /**
@@ -27,4 +29,15 @@ export async function getAuthenticatedUser(
   }
 
   return user;
+}
+
+/**
+ * Returns the success value of a service result
+ * Throws BadRequestGraphQLError with the failure message on failure
+ */
+export function getOrThrowBadRequest<T>(result: Result.Result<T, string>): T {
+  return Result.getOrThrowWith(
+    result,
+    (error) => new BadRequestGraphQLError(error),
+  );
 }

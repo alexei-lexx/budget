@@ -52,8 +52,7 @@ describe("CurrencyService", () => {
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
-
-      const currencies = Result.isSuccess(result) ? result.success : [];
+      const currencies = Result.getOrThrow(result);
 
       expect(currencies.slice(0, 2)).toEqual(["CHF", "USD"]);
 

@@ -1,13 +1,11 @@
-import { Result } from "effect";
 import { GraphQLError } from "graphql";
 import {
   MutationCreateAccountArgs,
   MutationDeleteAccountArgs,
   MutationUpdateAccountArgs,
 } from "../../__generated__/resolvers-types";
-import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
-import { getAuthenticatedUser } from "./shared";
+import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 
 export const accountResolvers = {
   Query: {
@@ -22,10 +20,7 @@ export const accountResolvers = {
         "ACTIVE",
       );
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
     supportedCurrencies: async (
       _parent: unknown,
@@ -37,10 +32,7 @@ export const accountResolvers = {
         userId: user.id,
       });
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
   },
   Mutation: {
@@ -58,10 +50,7 @@ export const accountResolvers = {
         initialBalance: args.input.initialBalance,
       });
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
     updateAccount: async (
       _parent: unknown,
@@ -78,10 +67,7 @@ export const accountResolvers = {
         name: updateData.name ?? undefined,
       });
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
     deleteAccount: async (
       _parent: unknown,
@@ -98,10 +84,7 @@ export const accountResolvers = {
       const user = await getAuthenticatedUser(context);
       const result = await context.accountService.deleteAccount(id, user.id);
 
-      Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      getOrThrowBadRequest(result);
 
       return undefined;
     },

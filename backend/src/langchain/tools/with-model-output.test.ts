@@ -94,13 +94,14 @@ describe("withModelOutput", () => {
 
     // Assert
     expect(message).toBeInstanceOf(ToolMessage);
-    expect((message as ToolMessage).content).toBe(
+    expect(message.content).toBe(
       '{"data":{"id":"1","userId":"user-1"},"success":true}',
     );
   });
 
   it("gives model output to tool end callback once", async () => {
     // Arrange
+    // Records tool end callback calls
     const handleToolEnd = vi.fn();
     const callbacks = [BaseCallbackHandler.fromMethods({ handleToolEnd })];
 

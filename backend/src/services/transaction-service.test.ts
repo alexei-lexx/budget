@@ -685,7 +685,7 @@ describe("TransactionService", () => {
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
-      const suggestions = Result.isSuccess(result) ? result.success : [];
+      const suggestions = Result.getOrThrow(result);
       expect(suggestions).toHaveLength(3); // Limited to 3 results
     });
 

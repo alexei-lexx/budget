@@ -1,14 +1,12 @@
-import { Result } from "effect";
 import {
   MutationCreateTrendPresetArgs,
   MutationDeleteTrendPresetArgs,
   QueryExpenseTrendArgs,
 } from "../../__generated__/resolvers-types";
 import { toDateString } from "../../types/date-string";
-import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
 
-import { getAuthenticatedUser } from "./shared";
+import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 
 export const trendsResolvers = {
   Query: {
@@ -29,10 +27,7 @@ export const trendsResolvers = {
         includeUncategorized: args.input.includeUncategorized || undefined,
       });
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
     trendPresets: async (
       _parent: unknown,
@@ -45,10 +40,7 @@ export const trendsResolvers = {
         user.id,
       );
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
   },
   Mutation: {
@@ -70,10 +62,7 @@ export const trendsResolvers = {
         },
       );
 
-      return Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      return getOrThrowBadRequest(result);
     },
     deleteTrendPreset: async (
       _parent: unknown,
@@ -87,10 +76,7 @@ export const trendsResolvers = {
         args.id,
       );
 
-      Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      getOrThrowBadRequest(result);
 
       return undefined;
     },

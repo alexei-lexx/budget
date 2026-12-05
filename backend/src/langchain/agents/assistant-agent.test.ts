@@ -138,7 +138,72 @@ describe("createAssistantAgent", () => {
     expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
   });
 
+  it("sends tool result to model", async () => {
+    // Arrange
+
+    // Returns empty account list for get_accounts tool
+    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+
+    // Model calls get_accounts tool, then emits final text after tool result
+    mockModel
+      .respondWithTools([
+        {
+          name: "get_accounts",
+          args: { scope: "ACTIVE" },
+        },
+      ])
+      .respond(new AIMessage("You have no accounts."));
+
+    // Act
+    const result = await agent.invoke({ messages }, { context: baseContext });
+
+    // Assert
+    const toolMessage = result.messages.find(
+      (message) =>
+        message instanceof ToolMessage && message.name === "get_accounts",
+    );
+    expect(toolMessage?.content).toBe(
+      JSON.stringify({ data: [], success: true }),
+    );
+    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
+  });
+
   // Dependency failures
+
+  it("sends tool failure to model", async () => {
+    // Arrange
+
+    // Fails due to duplicate account name
+    mockAccountService.createAccount.mockResolvedValue(
+      Result.fail('Account "Cash" already exists'),
+    );
+
+    // Model calls create_account tool, then emits final text after tool result
+    mockModel
+      .respondWithTools([
+        {
+          name: "create_account",
+          args: { name: "Cash", currency: "USD" },
+        },
+      ])
+      .respond(new AIMessage("Account already exists."));
+
+    // Act
+    const result = await agent.invoke({ messages }, { context: baseContext });
+
+    // Assert
+    const toolMessage = result.messages.find(
+      (message) =>
+        message instanceof ToolMessage && message.name === "create_account",
+    );
+    expect(toolMessage?.content).toBe(
+      JSON.stringify({
+        error: 'Account "Cash" already exists',
+        success: false,
+      }),
+    );
+    expect(mockAccountService.createAccount).toHaveBeenCalledTimes(1);
+  });
 
   it("exposes original error when tool fails with user-facing error", async () => {
     // Arrange

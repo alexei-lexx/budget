@@ -1,4 +1,3 @@
-import { Result } from "effect";
 import {
   MutationCreateTransferArgs,
   MutationDeleteTransferArgs,
@@ -7,9 +6,8 @@ import {
 } from "../../__generated__/resolvers-types";
 
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
-import { BadRequestGraphQLError } from "../bad-request-graphql-error";
 import { GraphQLContext } from "../context";
-import { getAuthenticatedUser } from "./shared";
+import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 
 export const transferResolvers = {
   Query: {
@@ -24,10 +22,7 @@ export const transferResolvers = {
         user.id,
       );
 
-      const transferResult = Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      const transferResult = getOrThrowBadRequest(result);
 
       if (!transferResult) {
         return undefined;
@@ -56,10 +51,7 @@ export const transferResolvers = {
         user.id,
       );
 
-      const transferResult = Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      const transferResult = getOrThrowBadRequest(result);
 
       return {
         id: transferResult.transferId,
@@ -83,10 +75,7 @@ export const transferResolvers = {
         toAccountId: updateData.toAccountId ?? undefined,
       });
 
-      const transferResult = Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      const transferResult = getOrThrowBadRequest(result);
 
       return {
         id: transferResult.transferId,
@@ -105,10 +94,7 @@ export const transferResolvers = {
         user.id,
       );
 
-      Result.getOrThrowWith(
-        result,
-        (error) => new BadRequestGraphQLError(error),
-      );
+      getOrThrowBadRequest(result);
 
       return true;
     },

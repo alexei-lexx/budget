@@ -354,16 +354,16 @@ describe("createGetCategoriesTool", () => {
       );
 
       // Assert
-      if (Result.isFailure(result)) throw new Error("Expected success"); // Type guard
+      expect(Result.isSuccess(result)).toBe(true);
 
-      expect(result.success[0]?.keywords).toHaveLength(
+      const categories = Result.getOrThrow(result);
+
+      expect(categories[0]?.keywords).toHaveLength(
         CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY,
       );
-      expect(result.success[0]?.keywords[0]).toEqual("description 0");
+      expect(categories[0]?.keywords[0]).toEqual("description 0");
       expect(
-        result.success[0]?.keywords[
-          CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY - 1
-        ],
+        categories[0]?.keywords[CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY - 1],
       ).toEqual(
         `description ${CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY - 1}`,
       );

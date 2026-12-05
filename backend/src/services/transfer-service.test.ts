@@ -219,10 +219,10 @@ describe("TransferService", () => {
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
-      if (Result.isFailure(result)) throw new Error("Expected success"); // Type guard
+      const transfer = Result.getOrThrow(result);
 
-      expect(result.success.transferId).toEqual(expect.any(String));
-      expect(result.success.outboundTransaction).toMatchObject({
+      expect(transfer.transferId).toEqual(expect.any(String));
+      expect(transfer.outboundTransaction).toMatchObject({
         userId,
         accountId: sourceAccount.id,
         type: TransactionType.TRANSFER_OUT,
@@ -230,9 +230,9 @@ describe("TransferService", () => {
         currency: "USD",
         date: toDateString("2024-01-01"),
         description: "Rent transfer",
-        transferId: result.success.transferId,
+        transferId: transfer.transferId,
       });
-      expect(result.success.inboundTransaction).toMatchObject({
+      expect(transfer.inboundTransaction).toMatchObject({
         userId,
         accountId: destAccount.id,
         type: TransactionType.TRANSFER_IN,
@@ -240,14 +240,14 @@ describe("TransferService", () => {
         currency: "USD",
         date: toDateString("2024-01-01"),
         description: "Rent transfer",
-        transferId: result.success.transferId,
+        transferId: transfer.transferId,
       });
 
       expect(mockAtomicWriter.commit).toHaveBeenCalledTimes(1);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
       expect(commitInput?.transactionsToCreate).toEqual([
-        result.success.outboundTransaction,
-        result.success.inboundTransaction,
+        transfer.outboundTransaction,
+        transfer.inboundTransaction,
       ]);
     });
 
@@ -713,15 +713,15 @@ describe("TransferService", () => {
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
-      if (Result.isFailure(result)) throw new Error("Expected success"); // Type guard
+      const transfer = Result.getOrThrow(result);
 
-      expect(result.success.transferId).toBe(transferId);
-      expect(result.success.outboundTransaction).toMatchObject({
+      expect(transfer.transferId).toBe(transferId);
+      expect(transfer.outboundTransaction).toMatchObject({
         id: outboundTransaction.id,
         amount: 250,
         version: 6,
       });
-      expect(result.success.inboundTransaction).toMatchObject({
+      expect(transfer.inboundTransaction).toMatchObject({
         id: inboundTransaction.id,
         amount: 250,
         version: 6,
