@@ -487,9 +487,10 @@ describe("TransferService", () => {
         inboundTransaction,
       ]);
       // Returns accounts including archived
-      mockAccountRepository.findOneWithArchivedById
-        .mockResolvedValueOnce(sourceAccount)
-        .mockResolvedValueOnce(destAccount);
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        sourceAccount,
+        destAccount,
+      ]);
       // Persists archive atomically
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -580,16 +581,15 @@ describe("TransferService", () => {
         outboundTransaction,
         inboundTransaction,
       ]);
-      // Returns no source account
-      mockAccountRepository.findOneWithArchivedById
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce(fakeAccount({ userId }));
+      // Returns only destination account
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        fakeAccount({ userId, id: inboundTransaction.accountId }),
+      ]);
 
-      // Act
-      const result = await service.deleteTransfer(transferId, userId);
-
-      // Assert
-      expect(result).toEqual(Result.fail("Account not found"));
+      // Act & Assert
+      await expect(service.deleteTransfer(transferId, userId)).rejects.toThrow(
+        `Ledger lookup did not return account ${outboundTransaction.accountId}`,
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -609,16 +609,15 @@ describe("TransferService", () => {
         outboundTransaction,
         inboundTransaction,
       ]);
-      // Returns source account, then no destination account
-      mockAccountRepository.findOneWithArchivedById
-        .mockResolvedValueOnce(fakeAccount({ userId }))
-        .mockResolvedValueOnce(null);
+      // Returns only source account
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        fakeAccount({ userId, id: outboundTransaction.accountId }),
+      ]);
 
-      // Act
-      const result = await service.deleteTransfer(transferId, userId);
-
-      // Assert
-      expect(result).toEqual(Result.fail("Account not found"));
+      // Act & Assert
+      await expect(service.deleteTransfer(transferId, userId)).rejects.toThrow(
+        `Ledger lookup did not return account ${inboundTransaction.accountId}`,
+      );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
     });
 
@@ -645,9 +644,10 @@ describe("TransferService", () => {
         inboundTransaction,
       ]);
       // Returns accounts including archived
-      mockAccountRepository.findOneWithArchivedById
-        .mockResolvedValueOnce(sourceAccount)
-        .mockResolvedValueOnce(destAccount);
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        sourceAccount,
+        destAccount,
+      ]);
       // Rejects with unexpected error
       mockAtomicWriter.commit.mockRejectedValue(new Error("DB down"));
 
@@ -1019,18 +1019,17 @@ describe("TransferService", () => {
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
-      expect(commitInput?.accountsToUpdate).toHaveLength(3);
-
-      // Source: 500 - (-100) revert + (-100) apply = 500
-      const sourceAccountToUpdate = commitInput?.accountsToUpdate?.[0];
-      expect(sourceAccountToUpdate?.transactionBalance).toBe(500);
+      // Source: 500 - (-100) revert + (-100) apply = 500, so not updated
+      expect(commitInput?.accountsToUpdate).toHaveLength(2);
 
       // Old destination: 300 - 100 = 200 (revert inbound)
-      const oldDestAccountToUpdate = commitInput?.accountsToUpdate?.[1];
+      const oldDestAccountToUpdate = commitInput?.accountsToUpdate?.[0];
+      expect(oldDestAccountToUpdate?.id).toBe(oldDestAccount.id);
       expect(oldDestAccountToUpdate?.transactionBalance).toBe(200);
 
       // New destination: 50 + 100 = 150 (apply inbound)
-      const newDestAccountToUpdate = commitInput?.accountsToUpdate?.[2];
+      const newDestAccountToUpdate = commitInput?.accountsToUpdate?.[1];
+      expect(newDestAccountToUpdate?.id).toBe(newDestAccount.id);
       expect(newDestAccountToUpdate?.transactionBalance).toBe(150);
     });
 
@@ -1104,19 +1103,18 @@ describe("TransferService", () => {
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
-      expect(commitInput?.accountsToUpdate).toHaveLength(3);
+      // Destination: 300 - 100 revert + 100 apply = 300, so not updated
+      expect(commitInput?.accountsToUpdate).toHaveLength(2);
 
       // Old source: 500 - (-100) = 600 (revert outbound)
       const oldSourceAccountToUpdate = commitInput?.accountsToUpdate?.[0];
+      expect(oldSourceAccountToUpdate?.id).toBe(oldSourceAccount.id);
       expect(oldSourceAccountToUpdate?.transactionBalance).toBe(600);
 
       // New source: 1000 + (-100) = 900 (apply outbound)
       const newSourceAccountToUpdate = commitInput?.accountsToUpdate?.[1];
+      expect(newSourceAccountToUpdate?.id).toBe(newSourceAccount.id);
       expect(newSourceAccountToUpdate?.transactionBalance).toBe(900);
-
-      // Destination: 300 - 100 revert + 100 apply = 300
-      const destAccountToUpdate = commitInput?.accountsToUpdate?.[2];
-      expect(destAccountToUpdate?.transactionBalance).toBe(300);
     });
 
     it("skips account updates when only description changes", async () => {
