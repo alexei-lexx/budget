@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { Result } from "effect";
-import { Account } from "../models/account";
+import { Ledger } from "../models/ledger";
 import { ModelError } from "../models/model-error";
 import { Transaction } from "../models/transaction";
 import { AccountRepository } from "../ports/account-repository";
@@ -170,16 +170,14 @@ export class TransferService {
       return Result.fail(inboundTransactionResult.failure);
     const inboundTransaction = inboundTransactionResult.success;
 
-    const sourceAccountToUpdate = sourceAccount.increaseBalanceBySignedAmount(
-      outboundTransaction.signedAmount,
-    );
-    const destAccountToUpdate = destAccount.increaseBalanceBySignedAmount(
-      inboundTransaction.signedAmount,
-    );
+    const accountsToUpdate = await new Ledger()
+      .create(outboundTransaction)
+      .create(inboundTransaction)
+      .accountsToUpdate(async () => [sourceAccount, destAccount]);
 
     await this.atomicWriter.commit({
       transactionsToCreate: [outboundTransaction, inboundTransaction],
-      accountsToUpdate: [sourceAccountToUpdate, destAccountToUpdate],
+      accountsToUpdate,
     });
 
     return Result.succeed({
@@ -221,18 +219,6 @@ export class TransferService {
       return Result.fail("Invalid transfer state: missing pair");
     }
 
-    const sourceAccount = await this.accountRepository.findOneWithArchivedById({
-      id: outboundTransaction.accountId,
-      userId,
-    });
-    const destAccount = await this.accountRepository.findOneWithArchivedById({
-      id: inboundTransaction.accountId,
-      userId,
-    });
-    if (!sourceAccount || !destAccount) {
-      return Result.fail("Account not found");
-    }
-
     const outboundTransactionToArchiveResult = Result.try({
       try: () => outboundTransaction.archive(),
       catch: (error) => {
@@ -259,19 +245,22 @@ export class TransferService {
     const inboundTransactionToArchive =
       inboundTransactionToArchiveResult.success;
 
-    const sourceAccountToUpdate = sourceAccount.decreaseBalanceBySignedAmount(
-      outboundTransaction.signedAmount,
-    );
-    const destAccountToUpdate = destAccount.decreaseBalanceBySignedAmount(
-      inboundTransaction.signedAmount,
-    );
+    const accountsToUpdate = await new Ledger()
+      .archive(outboundTransactionToArchive)
+      .archive(inboundTransactionToArchive)
+      .accountsToUpdate((accountIds) =>
+        this.accountRepository.findManyWithArchivedByIds({
+          ids: accountIds,
+          userId,
+        }),
+      );
 
     await this.atomicWriter.commit({
       transactionsToUpdate: [
         outboundTransactionToArchive,
         inboundTransactionToArchive,
       ],
-      accountsToUpdate: [sourceAccountToUpdate, destAccountToUpdate],
+      accountsToUpdate,
     });
 
     return Result.void;
@@ -419,81 +408,22 @@ export class TransferService {
     }
     const inboundTransactionToUpdate = inboundTransactionToUpdateResult.success;
 
-    const balanceAffected =
-      // Amount changed
-      outboundTransaction.amount !== outboundTransactionToUpdate.amount ||
-      // Source account changed
-      oldSourceAccount !== newSourceAccount ||
-      // Destination account changed
-      oldDestAccount !== newDestAccount;
-
-    // Use a map to deduplicate accounts in case of overlaps
-    const accountsToUpdate = new Map<string, Account>();
-
-    if (balanceAffected) {
-      // Process outbound transaction account adjustments
-      if (oldSourceAccount === newSourceAccount) {
-        // Same source account, adjust by difference in amount
-        const sourceAccountToUpdate = oldSourceAccount
-          .decreaseBalanceBySignedAmount(outboundTransaction.signedAmount)
-          .increaseBalanceBySignedAmount(
-            outboundTransactionToUpdate.signedAmount,
-          );
-
-        accountsToUpdate.set(sourceAccountToUpdate.id, sourceAccountToUpdate);
-      } else {
-        // Different source account, adjust old and new source accounts
-        const oldSourceAccountToUpdate =
-          oldSourceAccount.decreaseBalanceBySignedAmount(
-            outboundTransaction.signedAmount,
-          );
-
-        const newSourceAccountToUpdate =
-          newSourceAccount.increaseBalanceBySignedAmount(
-            outboundTransactionToUpdate.signedAmount,
-          );
-
-        accountsToUpdate
-          .set(oldSourceAccountToUpdate.id, oldSourceAccountToUpdate)
-          .set(newSourceAccountToUpdate.id, newSourceAccountToUpdate);
-      }
-
-      // Process inbound transaction account adjustments
-      if (oldDestAccount === newDestAccount) {
-        // Same destination account, adjust by difference in amount
-        const destAccountToUpdate = (
-          accountsToUpdate.get(oldDestAccount.id) ?? oldDestAccount
-        )
-          .decreaseBalanceBySignedAmount(inboundTransaction.signedAmount)
-          .increaseBalanceBySignedAmount(
-            inboundTransactionToUpdate.signedAmount,
-          );
-
-        accountsToUpdate.set(destAccountToUpdate.id, destAccountToUpdate);
-      } else {
-        // Different destination account, adjust old and new destination accounts
-        const oldDestAccountToUpdate = (
-          accountsToUpdate.get(oldDestAccount.id) ?? oldDestAccount
-        ).decreaseBalanceBySignedAmount(inboundTransaction.signedAmount);
-
-        const newDestAccountToUpdate = (
-          accountsToUpdate.get(newDestAccount.id) ?? newDestAccount
-        ).increaseBalanceBySignedAmount(
-          inboundTransactionToUpdate.signedAmount,
-        );
-
-        accountsToUpdate
-          .set(oldDestAccountToUpdate.id, oldDestAccountToUpdate)
-          .set(newDestAccountToUpdate.id, newDestAccountToUpdate);
-      }
-    }
+    const accountsToUpdate = await new Ledger()
+      .update(outboundTransaction, outboundTransactionToUpdate)
+      .update(inboundTransaction, inboundTransactionToUpdate)
+      .accountsToUpdate(async () => [
+        oldSourceAccount,
+        newSourceAccount,
+        oldDestAccount,
+        newDestAccount,
+      ]);
 
     await this.atomicWriter.commit({
       transactionsToUpdate: [
         outboundTransactionToUpdate,
         inboundTransactionToUpdate,
       ],
-      accountsToUpdate: Array.from(accountsToUpdate.values()),
+      accountsToUpdate,
     });
 
     return Result.succeed({

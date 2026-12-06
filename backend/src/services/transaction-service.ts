@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { Result } from "effect";
 import { Account } from "../models/account";
 import { Category } from "../models/category";
+import { Ledger } from "../models/ledger";
 import { ModelError } from "../models/model-error";
 import {
   NonTransferTransactionType,
@@ -212,13 +213,13 @@ export class TransactionServiceImpl implements TransactionService {
 
     const transactionToCreate = transactionToCreateResult.success;
 
-    const accountToUpdate = account.increaseBalanceBySignedAmount(
-      transactionToCreate.signedAmount,
-    );
+    const accountsToUpdate = await new Ledger()
+      .create(transactionToCreate)
+      .accountsToUpdate(async () => [account]);
 
     const result = await this.atomicWriter.commit({
       transactionsToCreate: [transactionToCreate],
-      accountsToUpdate: [accountToUpdate],
+      accountsToUpdate,
     });
 
     const createdTransaction = result.createdTransactions[0];
@@ -300,15 +301,13 @@ export class TransactionServiceImpl implements TransactionService {
       transactionsToCreate.push(transactionResult.success);
     }
 
-    const accountToUpdate = transactionsToCreate.reduce(
-      (currentAccount, transaction) =>
-        currentAccount.increaseBalanceBySignedAmount(transaction.signedAmount),
-      account,
-    );
+    const accountsToUpdate = await transactionsToCreate
+      .reduce((ledger, transaction) => ledger.create(transaction), new Ledger())
+      .accountsToUpdate(async () => [account]);
 
     const result = await this.atomicWriter.commit({
       transactionsToCreate,
-      accountsToUpdate: [accountToUpdate],
+      accountsToUpdate,
     });
 
     return Result.succeed([...result.createdTransactions]);
@@ -439,60 +438,18 @@ export class TransactionServiceImpl implements TransactionService {
 
     const transactionToUpdate = transactionToUpdateResult.success;
 
-    const isBalanceAffected =
-      existingTransaction.accountId !== transactionToUpdate.accountId ||
-      existingTransaction.signedAmount !== transactionToUpdate.signedAmount;
-
-    let accountsToUpdate: Account[] = [];
-
-    if (isBalanceAffected) {
-      if (existingTransaction.accountId === transactionToUpdate.accountId) {
-        // Same account — single fetch (with-archived); chain decrease then increase.
-        const account = await this.accountRepository.findOneWithArchivedById({
-          id: existingTransaction.accountId,
+    const accountsToUpdate = await new Ledger()
+      .update(existingTransaction, transactionToUpdate)
+      .accountsToUpdate((accountIds) =>
+        this.accountRepository.findManyWithArchivedByIds({
+          ids: accountIds,
           userId,
-        });
-
-        if (!account) {
-          return Result.fail("Account not found");
-        }
-
-        accountsToUpdate = [
-          account
-            .decreaseBalanceBySignedAmount(existingTransaction.signedAmount)
-            .increaseBalanceBySignedAmount(transactionToUpdate.signedAmount),
-        ];
-      } else {
-        // Cross-account — separate decrement on old, increment on new.
-        const oldAccount = await this.accountRepository.findOneWithArchivedById(
-          {
-            id: existingTransaction.accountId,
-            userId,
-          },
-        );
-
-        if (!oldAccount) {
-          return Result.fail("Old account not found");
-        }
-
-        if (!newAccount) {
-          return Result.fail("New account not found");
-        }
-
-        accountsToUpdate = [
-          oldAccount.decreaseBalanceBySignedAmount(
-            existingTransaction.signedAmount,
-          ),
-          newAccount.increaseBalanceBySignedAmount(
-            transactionToUpdate.signedAmount,
-          ),
-        ];
-      }
-    }
+        }),
+      );
 
     const result = await this.atomicWriter.commit({
       transactionsToUpdate: [transactionToUpdate],
-      accountsToUpdate: accountsToUpdate,
+      accountsToUpdate,
     });
 
     const updatedTransaction = result.updatedTransactions[0];
@@ -533,15 +490,6 @@ export class TransactionServiceImpl implements TransactionService {
       return Result.succeed(existingTransaction);
     }
 
-    const account = await this.accountRepository.findOneWithArchivedById({
-      id: existingTransaction.accountId,
-      userId,
-    });
-
-    if (!account) {
-      return Result.fail("Account not found");
-    }
-
     const transactionToArchiveResult = Result.try({
       try: () => existingTransaction.archive(),
       catch: (error) => {
@@ -554,13 +502,18 @@ export class TransactionServiceImpl implements TransactionService {
 
     const transactionToArchive = transactionToArchiveResult.success;
 
-    const accountToUpdate = account.decreaseBalanceBySignedAmount(
-      transactionToArchive.signedAmount,
-    );
+    const accountsToUpdate = await new Ledger()
+      .archive(transactionToArchive)
+      .accountsToUpdate((accountIds) =>
+        this.accountRepository.findManyWithArchivedByIds({
+          ids: accountIds,
+          userId,
+        }),
+      );
 
     const result = await this.atomicWriter.commit({
       transactionsToUpdate: [transactionToArchive],
-      accountsToUpdate: [accountToUpdate],
+      accountsToUpdate,
     });
 
     const archivedTransaction = result.updatedTransactions[0];

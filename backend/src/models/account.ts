@@ -163,15 +163,6 @@ export class Account implements AccountData {
     return new Account(data);
   }
 
-  decreaseBalanceBySignedAmount(deltaAmount: number): Account {
-    const data: AccountData = {
-      ...this.data,
-      transactionBalance: this.transactionBalance - deltaAmount,
-      updatedAt: toDateTimeString(new Date().toISOString()),
-    };
-    return new Account(data);
-  }
-
   private constructor(
     data: Readonly<AccountData>,
     { skipInvariants = false }: { skipInvariants?: boolean } = {},

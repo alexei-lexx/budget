@@ -1494,10 +1494,11 @@ describe("TransactionService", () => {
       );
       // Returns new account owned by user
       mockAccountRepository.findOneById.mockResolvedValue(newAccount);
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing and new accounts including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+        newAccount,
+      ]);
       // Returns new category owned by user
       mockCategoryRepository.findOneById.mockResolvedValue(newCategory);
       // Persists and returns transaction
@@ -1557,10 +1558,10 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneWithArchivedById.mockResolvedValue(
         currentCategory,
       );
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing account including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+      ]);
       // Persists and returns transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -1666,10 +1667,10 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneWithArchivedById.mockResolvedValue(
         currentCategory,
       );
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing account including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+      ]);
       // Persists and returns transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -1710,10 +1711,11 @@ describe("TransactionService", () => {
       );
       // Returns new account owned by user
       mockAccountRepository.findOneById.mockResolvedValue(newAccount);
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing and new accounts including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+        newAccount,
+      ]);
       // Persists and returns transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -1754,10 +1756,10 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(
         existingTransaction,
       );
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing account including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+      ]);
       // Persists and returns transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -2025,10 +2027,10 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(
         existingTransaction,
       );
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing account including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+      ]);
       // Persists and returns archived transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
@@ -2061,10 +2063,10 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(
         existingTransaction,
       );
-      // Returns existing account
-      mockAccountRepository.findOneWithArchivedById.mockResolvedValue(
+      // Returns existing account including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
         existingAccount,
-      );
+      ]);
       // Persists and returns archived transaction
       mockAtomicWriter.commit.mockResolvedValue({
         createdTransactions: [],
