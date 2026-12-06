@@ -214,7 +214,7 @@ export class TransactionServiceImpl implements TransactionService {
     const transactionToCreate = transactionToCreateResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .create(transactionToCreate)
+      .created(transactionToCreate)
       .accountsToUpdate(async () => [account]);
 
     const result = await this.atomicWriter.commit({
@@ -302,7 +302,10 @@ export class TransactionServiceImpl implements TransactionService {
     }
 
     const accountsToUpdate = await transactionsToCreate
-      .reduce((ledger, transaction) => ledger.create(transaction), new Ledger())
+      .reduce(
+        (ledger, transaction) => ledger.created(transaction),
+        new Ledger(),
+      )
       .accountsToUpdate(async () => [account]);
 
     const result = await this.atomicWriter.commit({
@@ -439,7 +442,7 @@ export class TransactionServiceImpl implements TransactionService {
     const transactionToUpdate = transactionToUpdateResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .update(existingTransaction, transactionToUpdate)
+      .updated(existingTransaction, transactionToUpdate)
       .accountsToUpdate((accountIds) =>
         this.accountRepository.findManyWithArchivedByIds({
           ids: accountIds,
@@ -503,7 +506,7 @@ export class TransactionServiceImpl implements TransactionService {
     const transactionToArchive = transactionToArchiveResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .archive(transactionToArchive)
+      .archived(transactionToArchive)
       .accountsToUpdate((accountIds) =>
         this.accountRepository.findManyWithArchivedByIds({
           ids: accountIds,

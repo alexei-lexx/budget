@@ -9,11 +9,12 @@ import {
   fakeTransferOut,
 } from "../utils/test-utils/models/transaction-fakes";
 import { Ledger } from "./ledger";
+import { ModelError } from "./model-error";
 
 type FindAccounts = Parameters<Ledger["accountsToUpdate"]>[0];
 
 describe("Ledger", () => {
-  describe("create", () => {
+  describe("created", () => {
     // Happy path
 
     it("applies expense to account balance", async () => {
@@ -25,7 +26,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -44,7 +45,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -63,7 +64,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -82,7 +83,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -104,7 +105,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -130,8 +131,8 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(firstTransaction)
-        .create(secondTransaction)
+        .created(firstTransaction)
+        .created(secondTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -161,8 +162,8 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(expenseTransaction)
-        .create(incomeTransaction)
+        .created(expenseTransaction)
+        .created(incomeTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -181,7 +182,7 @@ describe("Ledger", () => {
     });
   });
 
-  describe("update", () => {
+  describe("updated", () => {
     // Happy path
 
     it("applies amount change", async () => {
@@ -200,7 +201,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -226,7 +227,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -255,7 +256,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -296,7 +297,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -327,7 +328,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -346,7 +347,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(existingTransaction, updatedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -361,13 +362,15 @@ describe("Ledger", () => {
       const ledger = new Ledger();
 
       // Act & Assert
-      expect(() => ledger.update(fakeExpense(), fakeExpense())).toThrow(
-        "Ledger update requires two versions of one transaction",
+      expect(() => ledger.updated(fakeExpense(), fakeExpense())).toThrow(
+        new ModelError(
+          "Ledger update requires two versions of one transaction",
+        ),
       );
     });
   });
 
-  describe("archive", () => {
+  describe("archived", () => {
     // Happy path
 
     it("reverts expense from account balance", async () => {
@@ -379,7 +382,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -398,7 +401,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -417,7 +420,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -436,7 +439,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -458,7 +461,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -496,9 +499,9 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(createdTransaction)
-        .archive(archivedTransaction)
-        .update(existingTransaction, updatedTransaction)
+        .created(createdTransaction)
+        .archived(archivedTransaction)
+        .updated(existingTransaction, updatedTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -537,8 +540,8 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .update(outboundTransaction, updatedOutboundTransaction)
-        .update(inboundTransaction, updatedInboundTransaction)
+        .updated(outboundTransaction, updatedOutboundTransaction)
+        .updated(inboundTransaction, updatedInboundTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -579,8 +582,8 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(archivedTransaction)
-        .create(createdTransaction)
+        .archived(archivedTransaction)
+        .created(createdTransaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -601,7 +604,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .archive(transaction)
+        .archived(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -625,7 +628,7 @@ describe("Ledger", () => {
 
       // Act
       const result = await new Ledger()
-        .create(transaction)
+        .created(transaction)
         .accountsToUpdate(findAccounts);
 
       // Assert
@@ -666,11 +669,13 @@ describe("Ledger", () => {
       // Act & Assert
       await expect(
         new Ledger()
-          .create(foundAccountTransaction)
-          .create(missingAccountTransaction)
+          .created(foundAccountTransaction)
+          .created(missingAccountTransaction)
           .accountsToUpdate(findAccounts),
       ).rejects.toThrow(
-        `Ledger lookup did not return account ${missingAccount.id}`,
+        new ModelError(
+          `Ledger lookup did not return account ${missingAccount.id}`,
+        ),
       );
     });
 
@@ -682,9 +687,11 @@ describe("Ledger", () => {
 
       // Act & Assert
       await expect(
-        new Ledger().create(transaction).accountsToUpdate(findAccounts),
+        new Ledger().created(transaction).accountsToUpdate(findAccounts),
       ).rejects.toThrow(
-        `Ledger lookup did not return account ${transaction.accountId}`,
+        new ModelError(
+          `Ledger lookup did not return account ${transaction.accountId}`,
+        ),
       );
     });
 
@@ -700,7 +707,7 @@ describe("Ledger", () => {
 
       // Act & Assert
       await expect(
-        new Ledger().create(transaction).accountsToUpdate(findAccounts),
+        new Ledger().created(transaction).accountsToUpdate(findAccounts),
       ).rejects.toThrow("Something went wrong");
     });
   });

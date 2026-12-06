@@ -1,4 +1,5 @@
 import { Account } from "./account";
+import { ModelError } from "./model-error";
 import { Transaction } from "./transaction";
 
 /**
@@ -8,18 +9,20 @@ import { Transaction } from "./transaction";
 export class Ledger {
   private readonly deltaByAccountId = new Map<string, number>();
 
-  create(transaction: Transaction): Ledger {
+  created(transaction: Transaction): Ledger {
     this.addDelta(transaction.accountId, transaction.signedAmount);
 
     return this;
   }
 
-  update(
+  updated(
     existingTransaction: Transaction,
     updatedTransaction: Transaction,
   ): Ledger {
     if (existingTransaction.id !== updatedTransaction.id) {
-      throw new Error("Ledger update requires two versions of one transaction");
+      throw new ModelError(
+        "Ledger update requires two versions of one transaction",
+      );
     }
 
     const isBalanceAffected =
@@ -30,10 +33,10 @@ export class Ledger {
       return this;
     }
 
-    return this.archive(existingTransaction).create(updatedTransaction);
+    return this.archived(existingTransaction).created(updatedTransaction);
   }
 
-  archive(transaction: Transaction): Ledger {
+  archived(transaction: Transaction): Ledger {
     this.addDelta(transaction.accountId, -transaction.signedAmount);
 
     return this;
@@ -61,7 +64,9 @@ export class Ledger {
     for (const [accountId, delta] of this.deltaByAccountId) {
       const account = accounts.find((account) => account.id === accountId);
       if (!account) {
-        throw new Error(`Ledger lookup did not return account ${accountId}`);
+        throw new ModelError(
+          `Ledger lookup did not return account ${accountId}`,
+        );
       }
 
       accountsToUpdate.push(account.increaseBalanceBySignedAmount(delta));

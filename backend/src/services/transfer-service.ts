@@ -171,8 +171,8 @@ export class TransferService {
     const inboundTransaction = inboundTransactionResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .create(outboundTransaction)
-      .create(inboundTransaction)
+      .created(outboundTransaction)
+      .created(inboundTransaction)
       .accountsToUpdate(async () => [sourceAccount, destAccount]);
 
     await this.atomicWriter.commit({
@@ -246,8 +246,8 @@ export class TransferService {
       inboundTransactionToArchiveResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .archive(outboundTransactionToArchive)
-      .archive(inboundTransactionToArchive)
+      .archived(outboundTransactionToArchive)
+      .archived(inboundTransactionToArchive)
       .accountsToUpdate((accountIds) =>
         this.accountRepository.findManyWithArchivedByIds({
           ids: accountIds,
@@ -409,8 +409,8 @@ export class TransferService {
     const inboundTransactionToUpdate = inboundTransactionToUpdateResult.success;
 
     const accountsToUpdate = await new Ledger()
-      .update(outboundTransaction, outboundTransactionToUpdate)
-      .update(inboundTransaction, inboundTransactionToUpdate)
+      .updated(outboundTransaction, outboundTransactionToUpdate)
+      .updated(inboundTransaction, inboundTransactionToUpdate)
       .accountsToUpdate(async () => [
         oldSourceAccount,
         newSourceAccount,
