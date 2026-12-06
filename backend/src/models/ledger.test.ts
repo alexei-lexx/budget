@@ -696,12 +696,12 @@ describe("Ledger", () => {
       // Rejects with unexpected error
       const findAccounts = vi
         .fn<FindAccounts>()
-        .mockRejectedValue(new Error("DB down"));
+        .mockRejectedValue(new Error("Something went wrong"));
 
       // Act & Assert
       await expect(
         new Ledger().create(transaction).accountsToUpdate(findAccounts),
-      ).rejects.toThrow("DB down");
+      ).rejects.toThrow("Something went wrong");
     });
   });
 });
