@@ -43,7 +43,7 @@ export const judgeModelId = z
 
 // Optional, random name when not set, e.g. "dolores-illo-est".
 // The name must be unique for each run.
-// experimentName comes from patches/@arizeai+phoenix-client+7.18.2.patch.
+// experimentName comes from patches/@arizeai+phoenix-client+8.0.3.patch.
 export const experimentName =
   process.env["EVAL_EXPERIMENT_NAME"] ?? faker.lorem.slug();
 
