@@ -22,10 +22,10 @@ index 0270283..3759e64 100644
                  metadata: { ...(suite.config.metadata ?? {}), ...envMetadata() },
                  project_name: projectName,
 diff --git a/node_modules/@arizeai/phoenix-client/dist/esm/testing/types.d.ts b/node_modules/@arizeai/phoenix-client/dist/esm/testing/types.d.ts
-index bc041c0..ca6113c 100644
+index 686d4c6..fc094e2 100644
 --- a/node_modules/@arizeai/phoenix-client/dist/esm/testing/types.d.ts
 +++ b/node_modules/@arizeai/phoenix-client/dist/esm/testing/types.d.ts
-@@ -206,6 +206,8 @@ export type AcceptanceResult = AcceptanceCriterion & AcceptanceResultFields;
+@@ -219,6 +219,8 @@ export type AcceptanceResult = AcceptanceCriterion & AcceptanceResultFields;
  export interface SuiteConfig {
      /** Override the dataset / experiment name used for the suite. */
      datasetName?: string;
@@ -67,10 +67,10 @@ index a920efb..e70f26d 100644
                  metadata: Object.assign(Object.assign({}, ((_b = suite.config.metadata) !== null && _b !== void 0 ? _b : {})), envMetadata()),
                  project_name: projectName,
 diff --git a/node_modules/@arizeai/phoenix-client/dist/src/testing/types.d.ts b/node_modules/@arizeai/phoenix-client/dist/src/testing/types.d.ts
-index 4149343..bd4f198 100644
+index 76bd1a0..14da8a2 100644
 --- a/node_modules/@arizeai/phoenix-client/dist/src/testing/types.d.ts
 +++ b/node_modules/@arizeai/phoenix-client/dist/src/testing/types.d.ts
-@@ -206,6 +206,8 @@ export type AcceptanceResult = AcceptanceCriterion & AcceptanceResultFields;
+@@ -219,6 +219,8 @@ export type AcceptanceResult = AcceptanceCriterion & AcceptanceResultFields;
  export interface SuiteConfig {
      /** Override the dataset / experiment name used for the suite. */
      datasetName?: string;
