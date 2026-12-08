@@ -92,6 +92,7 @@ In the Inspector UI, set Transport Type to `Streamable HTTP`, paste the copied U
 
 ## Quality Checks
 
+- `npm run depcruise` - Check dependency rules with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser)
 - `npm run format` - Run Prettier and ESLint to check and fix code style
 - `npm run test:db` - Run database-related tests only (`*.db.test.ts`)
 - `npm run test:evals` - Run agent evals with a real model and record the scores in [Phoenix](https://arize.com/docs/phoenix) (`*.eval.test.ts`, don't run in CI, only for local development)
