@@ -69,6 +69,10 @@ jobs:
         working-directory: backend
         run: npm run lint
 
+      - name: Check dependency rules
+        working-directory: backend
+        run: npm run depcruise
+
       - name: Wait for DynamoDB
         run: timeout 30 bash -c 'until curl -s http://localhost:4102/ > /dev/null 2>&1; do sleep 1; done'
 

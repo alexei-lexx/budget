@@ -572,8 +572,9 @@ Checks MUST follow this order:
    - Ensure no regressions introduced by changes
    - If full suite fails, debug and fix before proceeding
 3. **Run typecheck and linting**
-   - Run `npm run typecheck` to catch and fix TypeScript compilation issues
-   - Run `npm run format` and fix all ESLint issues
+   - Run `npm run typecheck` to check TypeScript compilation
+   - Run `npm run format` to auto-fix code style and report the remaining lint issues
+   - In `backend/`, run `npm run depcruise` to check dependency rules
    - Resolve all errors before considering changes complete
 
 **Exceptions**:
