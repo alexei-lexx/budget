@@ -30,8 +30,7 @@
               <pre
                 class="text-body-2 pa-2 overflow-auto"
                 style="max-height: 400px; white-space: pre-wrap; word-break: break-word"
-                >{{ messageContent(message) }}</pre
-              >
+                >{{ messageContent(message) }}</pre>
             </v-expansion-panel-text>
           </v-expansion-panel>
         </v-expansion-panels>
