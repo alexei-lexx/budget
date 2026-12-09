@@ -10,6 +10,7 @@ import { transactionResolvers } from "./transaction-resolvers";
 import { transferResolvers } from "./transfer-resolvers";
 import { trendsResolvers } from "./trends-resolvers";
 import { userResolvers } from "./user-resolvers";
+export { getAuthenticatedUser } from "./shared";
 
 export const resolvers: Resolvers = {
   Query: {

@@ -1,0 +1,41 @@
+diff --git a/node_modules/@sheriff-arch/sheriff-core/src/lib/file-info/get-ts-config-context.js b/node_modules/@sheriff-arch/sheriff-core/src/lib/file-info/get-ts-config-context.js
+index ed445d6..788e0bc 100644
+--- a/node_modules/@sheriff-arch/sheriff-core/src/lib/file-info/get-ts-config-context.js
++++ b/node_modules/@sheriff-arch/sheriff-core/src/lib/file-info/get-ts-config-context.js
+@@ -90,20 +90,23 @@ function getTsConfigContext(tsConfigPath) {
+             }
+         }
+         if (config.extends) {
+-            // try non-alias exports first
+-            const potentialExtendsFsPath = fs.join(fs.getParent(currentTsConfigPath), config.extends);
+-            if (fs.exists(potentialExtendsFsPath)) {
+-                currentTsConfigPath = (0, fs_path_1.toFsPath)(potentialExtendsFsPath);
+-            }
+-            else {
+-                // try if extends uses an alias
+-                const resolveFn = (moduleName) => ts.resolveModuleName(moduleName, currentTsConfigDir, {}, typescript_1.sys);
+-                const parentTsConfigPath = (0, resolve_potential_ts_path_1.resolvePotentialTsPath)(config.extends, paths, resolveFn);
+-                if (!parentTsConfigPath) {
+-                    throw new user_error_1.TsExtendsResolutionError(tsConfigPath, config.extends);
+-                }
+-                currentTsConfigPath = parentTsConfigPath;
++            // Patched: "extends" can be an array and can name npm packages.
++            // Follow the first parent that is a local file or a tsconfig alias.
++            // Stop at npm packages: they have no project paths, and the root
++            // folder must stay at the project.
++            const resolveFn = (moduleName) => ts.resolveModuleName(moduleName, currentTsConfigDir, {}, typescript_1.sys);
++            const parentTsConfigPath = [].concat(config.extends)
++                .map((parent) => {
++                const potentialExtendsFsPath = fs.join(fs.getParent(currentTsConfigPath), parent);
++                return fs.exists(potentialExtendsFsPath)
++                    ? (0, fs_path_1.toFsPath)(potentialExtendsFsPath)
++                    : (0, resolve_potential_ts_path_1.resolvePotentialTsPath)(parent, paths, resolveFn);
++            })
++                .find((parentPath) => parentPath !== undefined);
++            if (!parentTsConfigPath) {
++                break;
+             }
++            currentTsConfigPath = parentTsConfigPath;
+         }
+         else {
+             break;

@@ -4,7 +4,7 @@ import { Id } from "../types/id";
 import { GraphQLContext } from "./context";
 import { createAccountLoader } from "./dataloaders/account-loader";
 import { createCategoryLoader } from "./dataloaders/category-loader";
-import { getAuthenticatedUser } from "./resolvers/shared";
+import { getAuthenticatedUser } from "./resolvers";
 
 type ContextDependencies = Omit<
   GraphQLContext,

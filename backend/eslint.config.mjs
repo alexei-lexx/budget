@@ -7,6 +7,7 @@ import checkFilePlugin from "eslint-plugin-check-file";
 import importPlugin from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
+import sheriff from "@sheriff-arch/eslint-plugin-sheriff";
 
 export default defineConfig(
   eslint.configs.recommended,
@@ -15,6 +16,10 @@ export default defineConfig(
   {
     ignores: ["**/dist/", "**/__generated__/"],
   },
+  // The Sheriff plugin types its config as typescript-eslint's
+  // FlatConfig.Config, which defineConfig does not accept.
+  // ESLint loads the config object without errors, so a cast is safe.
+  /** @type {import("eslint").Linter.Config} */ (sheriff.configs.all),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
