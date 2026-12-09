@@ -1,6 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { Handler } from "aws-lambda";
-import { runMigrations } from "../migrations/runner";
+import { runMigrations } from "../migration-runner";
+import * as migrations from "../migrations";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";
 
@@ -24,7 +25,7 @@ export const handler: Handler = async () => {
 
     await ensureRuntimeEnv();
 
-    const stats = await runMigrations(client);
+    const stats = await runMigrations(migrations, client);
 
     console.log("Migrations completed successfully");
 

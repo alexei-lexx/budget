@@ -1,29 +1,13 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
-import { loadMigrations } from "./operations/loader";
+import { MigrationRunnerError } from "./migration-runner-error";
 import {
   acquireLock,
   isExecuted,
   markExecuted,
   releaseLock,
-} from "./operations/migrations-table";
+} from "./migrations-table";
 import { Migration, MigrationResult, RunnerStatistics } from "./types";
-
-/**
- * Migration runner error class
- *
- * Follows the error handling pattern from CategoryRepository
- */
-class MigrationRunnerError extends Error {
-  constructor(
-    message: string,
-    public code: string,
-    public originalError?: unknown,
-  ) {
-    super(message);
-    this.name = "MigrationRunnerError";
-  }
-}
 
 /**
  * Execute migrations with lock management
@@ -37,15 +21,19 @@ class MigrationRunnerError extends Error {
  *
  * @param client - DynamoDB client configured for target environment
  * @param migrations - Array of migrations to execute
- * @param migrationsTableName - Name of the migrations table
+ * @param tableName - Name of the migrations table
  * @returns Statistics about migration execution
  * @throws MigrationRunnerError if lock acquisition fails or any migration fails
  */
-export async function executeMigrations(
-  client: DynamoDBClient,
-  migrations: Migration[],
-  migrationsTableName: string,
-): Promise<RunnerStatistics> {
+export async function executeMigrations({
+  client,
+  migrations,
+  tableName,
+}: {
+  client: DynamoDBClient;
+  migrations: Migration[];
+  tableName: string;
+}): Promise<RunnerStatistics> {
   const docClient = createDynamoDBDocumentClient(client);
   const startTime = Date.now();
 
@@ -64,7 +52,7 @@ export async function executeMigrations(
 
   try {
     console.log("Acquiring lock...");
-    await acquireLock(docClient, migrationsTableName);
+    await acquireLock(docClient, tableName);
     lockAcquired = true;
     console.log("Lock acquired");
 
@@ -82,7 +70,7 @@ export async function executeMigrations(
       try {
         const alreadyExecuted = await isExecuted(
           docClient,
-          migrationsTableName,
+          tableName,
           migration.timestamp,
         );
 
@@ -102,11 +90,7 @@ export async function executeMigrations(
           result.executed = true;
           result.durationMs = migrationDuration;
 
-          await markExecuted(
-            docClient,
-            migrationsTableName,
-            migration.timestamp,
-          );
+          await markExecuted(docClient, tableName, migration.timestamp);
 
           console.log(
             `Migration ${migration.timestamp} completed in ${migrationDuration}ms`,
@@ -160,38 +144,14 @@ export async function executeMigrations(
   } finally {
     if (lockAcquired) {
       console.log("\nReleasing lock...");
-      await releaseLock(docClient, migrationsTableName);
-      console.log("Lock released");
+
+      // Log release failure so it does not replace original error
+      try {
+        await releaseLock(docClient, tableName);
+        console.log("Lock released");
+      } catch (releaseError) {
+        console.error("Failed to release lock:", releaseError);
+      }
     }
   }
-}
-
-/**
- * Run all pending migrations
- *
- * Process:
- * 1. Validate environment
- * 2. Load all migrations from index.ts
- * 3. Execute migrations via executeMigrations
- *
- * @param client - DynamoDB client configured for target environment
- * @returns Statistics about migration execution
- * @throws MigrationRunnerError if environment is invalid or execution fails
- */
-export async function runMigrations(
-  client: DynamoDBClient,
-): Promise<RunnerStatistics> {
-  const migrationsTableName = process.env["MIGRATIONS_TABLE_NAME"];
-
-  if (!migrationsTableName) {
-    throw new MigrationRunnerError(
-      "MIGRATIONS_TABLE_NAME environment variable not set",
-      "ENV_VAR_MISSING",
-    );
-  }
-
-  console.log("Loading migrations...");
-  const migrations = loadMigrations();
-
-  return executeMigrations(client, migrations, migrationsTableName);
 }

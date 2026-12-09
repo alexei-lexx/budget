@@ -1,4 +1,5 @@
-import { runMigrations } from "../migrations/runner";
+import { runMigrations } from "../migration-runner";
+import * as migrations from "../migrations";
 import { createDynamoDBClient } from "../utils/dynamo-client";
 
 /**
@@ -12,7 +13,7 @@ async function main(): Promise<void> {
   const client = createDynamoDBClient();
 
   try {
-    const stats = await runMigrations(client);
+    const stats = await runMigrations(migrations, client);
 
     if (stats.failed > 0) {
       console.error("\nMigrations failed");

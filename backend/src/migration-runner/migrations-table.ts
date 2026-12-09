@@ -3,7 +3,6 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
-  ScanCommand,
 } from "@aws-sdk/lib-dynamodb";
 
 // ============================================================================
@@ -53,31 +52,6 @@ export async function markExecuted(
       Item: { PK: timestamp },
     }),
   );
-}
-
-/**
- * Get all executed migration timestamps
- *
- * @param client - DynamoDB document client
- * @param tableName - Migration history table name
- * @returns Array of executed migration timestamps (sorted ascending)
- */
-export async function getExecutedMigrations(
-  client: DynamoDBDocumentClient,
-  tableName: string,
-): Promise<string[]> {
-  const result = await client.send(
-    new ScanCommand({
-      TableName: tableName,
-    }),
-  );
-
-  const timestamps = (result.Items || [])
-    .filter((item) => item["PK"] !== "LOCK")
-    .map((item) => item["PK"])
-    .sort();
-
-  return timestamps;
 }
 
 // ============================================================================
@@ -142,25 +116,4 @@ export async function releaseLock(
       Key: { PK: "LOCK" },
     }),
   );
-}
-
-/**
- * Check if lock exists (diagnostic only)
- *
- * @param client - DynamoDB document client
- * @param tableName - Migration history table name
- * @returns True if lock exists, false otherwise
- */
-export async function isLocked(
-  client: DynamoDBDocumentClient,
-  tableName: string,
-): Promise<boolean> {
-  const result = await client.send(
-    new GetCommand({
-      TableName: tableName,
-      Key: { PK: "LOCK" },
-    }),
-  );
-
-  return !!result.Item;
 }
