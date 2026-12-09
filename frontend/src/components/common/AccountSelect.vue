@@ -9,13 +9,7 @@ interface Props {
   disabled?: boolean;
   required?: boolean;
   variant?:
-    | "outlined"
-    | "filled"
-    | "underlined"
-    | "plain"
-    | "solo"
-    | "solo-inverted"
-    | "solo-filled";
+    "outlined" | "filled" | "underlined" | "plain" | "solo" | "solo-inverted" | "solo-filled";
 }
 
 const props = withDefaults(defineProps<Props>(), {
