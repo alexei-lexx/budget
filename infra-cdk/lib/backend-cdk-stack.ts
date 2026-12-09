@@ -190,7 +190,7 @@ export class BackendCdkStack extends cdk.Stack {
     });
 
     const functionConfig: Omit<lambda.FunctionProps, "handler"> = {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       code: lambda.Code.fromAsset("../backend/dist"),
       environment: {
         AUTH_CLAIM_NAMESPACE: authClaimNamespace,
