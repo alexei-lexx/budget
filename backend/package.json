@@ -71,7 +71,7 @@
   "devDependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.155",
     "@arizeai/openinference-instrumentation-langchain": "^4.2.5",
-    "@arizeai/phoenix-client": "8.0.3",
+    "@arizeai/phoenix-client": "8.1.0",
     "@arizeai/phoenix-evals": "^2.8.1",
     "@as-integrations/express5": "^1.1.2",
     "@dotenvx/dotenvx": "^2.38.2",
