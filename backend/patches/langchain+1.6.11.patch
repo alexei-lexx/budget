@@ -1,20 +1,16 @@
 diff --git a/node_modules/langchain/dist/chat_models/universal.cjs b/node_modules/langchain/dist/chat_models/universal.cjs
-index 23230ed..021bf69 100644
+index 15fdfb3..d04b0c1 100644
 --- a/node_modules/langchain/dist/chat_models/universal.cjs
 +++ b/node_modules/langchain/dist/chat_models/universal.cjs
-@@ -12,8 +12,10 @@ var universal_exports = /* @__PURE__ */ require_runtime.__exportAll({
- 	MODEL_PROVIDER_CONFIG: () => MODEL_PROVIDER_CONFIG,
- 	_inferModelProvider: () => _inferModelProvider,
- 	getChatModelByClassName: () => getChatModelByClassName,
--	initChatModel: () => initChatModel
-+	initChatModel: () => initChatModel,
-+	registerProviderForBundling: () => registerProviderForBundling
- });
+@@ -6,6 +6,7 @@ let _langchain_core_language_models_stream = require("@langchain/core/language_m
+ let _langchain_core_utils_gateway = require("@langchain/core/utils/gateway");
+ let _langchain_core_utils_env = require("@langchain/core/utils/env");
+ // src/chat_models/universal.ts
 +globalThis.lc_chat_model_provider_registry ??= new Map();
  function getLangSmithChatModelParams({ apiKey, configuration = {} }) {
  	const gatewayConfig = (0, _langchain_core_utils_gateway.resolveLangSmithGatewayConfig)({
  		baseURL: configuration.baseURL,
-@@ -131,6 +133,8 @@ async function getChatModelByClassName(className, modelProvider) {
+@@ -123,6 +124,8 @@ async function getChatModelByClassName(className, modelProvider) {
  		config = providerEntry ? providerEntry[1] : void 0;
  	}
  	if (!config) return;
@@ -23,7 +19,7 @@ index 23230ed..021bf69 100644
  	try {
  		return (await import(config.package))[config.className];
  	} catch (e) {
-@@ -168,6 +172,9 @@ async function _initChatModelHelper(model, modelProvider, params = {}) {
+@@ -160,6 +163,9 @@ async function _initChatModelHelper(model, modelProvider, params = {}) {
  * _inferModelProvider("claude-2"); // returns "anthropic"
  * _inferModelProvider("unknown-model"); // returns undefined
  */
@@ -33,14 +29,14 @@ index 23230ed..021bf69 100644
  function _inferModelProvider(modelName) {
  	if (modelName.startsWith("gpt-3") || modelName.startsWith("gpt-4") || modelName.startsWith("gpt-5") || modelName.startsWith("o1") || modelName.startsWith("o3") || modelName.startsWith("o4")) return "openai";
  	else if (modelName.startsWith("claude")) return "anthropic";
-@@ -642,6 +649,7 @@ exports.MODEL_PROVIDER_CONFIG = MODEL_PROVIDER_CONFIG;
+@@ -634,5 +640,6 @@ exports.MODEL_PROVIDER_CONFIG = MODEL_PROVIDER_CONFIG;
  exports._inferModelProvider = _inferModelProvider;
  exports.getChatModelByClassName = getChatModelByClassName;
  exports.initChatModel = initChatModel;
 +exports.registerProviderForBundling = registerProviderForBundling;
- Object.defineProperty(exports, "universal_exports", {
- 	enumerable: true,
- 	get: function() {
+ 
+ //# sourceMappingURL=universal.cjs.map
+\ No newline at end of file
 diff --git a/node_modules/langchain/dist/chat_models/universal.d.cts b/node_modules/langchain/dist/chat_models/universal.d.cts
 index 661f4f9..f73d272 100644
 --- a/node_modules/langchain/dist/chat_models/universal.d.cts
@@ -108,22 +104,18 @@ index 9594018..7b5dfbc 100644
    defaultConfig?: Record<string, any>;
    /**
 diff --git a/node_modules/langchain/dist/chat_models/universal.js b/node_modules/langchain/dist/chat_models/universal.js
-index e1e3881..4a04f82 100644
+index d86bb22..253217a 100644
 --- a/node_modules/langchain/dist/chat_models/universal.js
 +++ b/node_modules/langchain/dist/chat_models/universal.js
-@@ -11,8 +11,10 @@ var universal_exports = /* @__PURE__ */ __exportAll({
- 	MODEL_PROVIDER_CONFIG: () => MODEL_PROVIDER_CONFIG,
- 	_inferModelProvider: () => _inferModelProvider,
- 	getChatModelByClassName: () => getChatModelByClassName,
--	initChatModel: () => initChatModel
-+	initChatModel: () => initChatModel,
-+	registerProviderForBundling: () => registerProviderForBundling
- });
+@@ -5,6 +5,7 @@ import { ChatModelStream } from "@langchain/core/language_models/stream";
+ import { DEFAULT_LANGSMITH_GATEWAY, resolveLangSmithGatewayConfig } from "@langchain/core/utils/gateway";
+ import { getEnvironmentVariable } from "@langchain/core/utils/env";
+ // src/chat_models/universal.ts
 +globalThis.lc_chat_model_provider_registry ??= new Map();
  function getLangSmithChatModelParams({ apiKey, configuration = {} }) {
  	const gatewayConfig = resolveLangSmithGatewayConfig({
  		baseURL: configuration.baseURL,
-@@ -130,6 +132,8 @@ async function getChatModelByClassName(className, modelProvider) {
+@@ -122,6 +123,8 @@ async function getChatModelByClassName(className, modelProvider) {
  		config = providerEntry ? providerEntry[1] : void 0;
  	}
  	if (!config) return;
@@ -132,7 +124,7 @@ index e1e3881..4a04f82 100644
  	try {
  		return (await import(config.package))[config.className];
  	} catch (e) {
-@@ -167,6 +171,9 @@ async function _initChatModelHelper(model, modelProvider, params = {}) {
+@@ -159,6 +162,9 @@ async function _initChatModelHelper(model, modelProvider, params = {}) {
  * _inferModelProvider("claude-2"); // returns "anthropic"
  * _inferModelProvider("unknown-model"); // returns undefined
  */
@@ -142,12 +134,12 @@ index e1e3881..4a04f82 100644
  function _inferModelProvider(modelName) {
  	if (modelName.startsWith("gpt-3") || modelName.startsWith("gpt-4") || modelName.startsWith("gpt-5") || modelName.startsWith("o1") || modelName.startsWith("o3") || modelName.startsWith("o4")) return "openai";
  	else if (modelName.startsWith("claude")) return "anthropic";
-@@ -636,6 +643,6 @@ async function initChatModel(model, fields) {
+@@ -628,6 +634,6 @@ async function initChatModel(model, fields) {
  	await configurableModel._getModelInstance();
  	return configurableModel;
  }
--export { ConfigurableModel, MODEL_PROVIDER_CONFIG, _inferModelProvider, getChatModelByClassName, initChatModel, universal_exports };
-+export { ConfigurableModel, MODEL_PROVIDER_CONFIG, _inferModelProvider, getChatModelByClassName, initChatModel, registerProviderForBundling, universal_exports };
+-export { ConfigurableModel, MODEL_PROVIDER_CONFIG, _inferModelProvider, getChatModelByClassName, initChatModel };
++export { ConfigurableModel, MODEL_PROVIDER_CONFIG, _inferModelProvider, getChatModelByClassName, initChatModel, registerProviderForBundling };
  
  //# sourceMappingURL=universal.js.map
 \ No newline at end of file
