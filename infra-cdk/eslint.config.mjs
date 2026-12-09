@@ -3,7 +3,7 @@
 // See https://typescript-eslint.io/getting-started/
 
 import eslint from "@eslint/js";
-import importPlugin from "eslint-plugin-import";
+import importPlugin from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -25,7 +25,7 @@ export default tseslint.config(
       importPlugin.flatConfigs.typescript,
     ],
     rules: {
-      "import/order": [
+      "import-x/order": [
         "error",
         {
           alphabetize: {
@@ -37,7 +37,7 @@ export default tseslint.config(
       "sort-imports": [
         "error",
         {
-          ignoreDeclarationSort: true, // Let import/order handle this
+          ignoreDeclarationSort: true, // Let import-x/order handle this
           ignoreMemberSort: false, // Sort members alphabetically
         },
       ],
