@@ -1,5 +1,5 @@
 [tools]
-node = "24"
+node = "26"
 aws-cli = "2"
 jq = "1"
 "npm:prettier" = "3"
