@@ -23,16 +23,11 @@ export interface MigrationModule {
  */
 export interface Migration {
   /**
-   * Timestamp extracted from filename (YYYYMMDDHHMMSS format)
+   * Timestamp from the migration filename (YYYYMMDDHHMMSS format)
+   * Read from the export name in migrations/index.ts, which must match the filename
    * Example: "20231203120000"
    */
   timestamp: string;
-
-  /**
-   * Human-readable description extracted from filename
-   * Example: "backfill-category-icons"
-   */
-  description: string;
 
   /**
    * The migration function to execute
