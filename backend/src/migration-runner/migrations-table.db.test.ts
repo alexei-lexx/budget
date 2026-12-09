@@ -18,113 +18,128 @@ describe("Migrations Table Operations", () => {
   });
 
   beforeEach(async () => {
-    // Clean up the migrations table before each test
+    // Clean up migrations table before each test
     await truncateTable(client, tableName, { partitionKey: "PK" });
   });
 
-  // ==========================================================================
-  // Migration History Tests
-  // ==========================================================================
+  describe("isExecuted", () => {
+    // Happy path
 
-  describe("Migration History Operations", () => {
-    describe("isExecuted", () => {
-      it("returns false when migration has not been executed", async () => {
-        const executed = await isExecuted(client, tableName, "20231203120000");
-        expect(executed).toBe(false);
-      });
+    it("returns false when migration has not been executed", async () => {
+      // Act
+      const executed = await isExecuted(client, tableName, "20231203120000");
 
-      it("returns true when migration has been executed", async () => {
-        await markExecuted(client, tableName, "20231203120000");
-
-        const executed = await isExecuted(client, tableName, "20231203120000");
-        expect(executed).toBe(true);
-      });
+      // Assert
+      expect(executed).toBe(false);
     });
 
-    describe("markExecuted", () => {
-      it("creates migration history record", async () => {
-        await markExecuted(client, tableName, "20231203120000");
+    it("returns true when migration has been executed", async () => {
+      // Arrange
+      await markExecuted(client, tableName, "20231203120000");
 
-        const executed = await isExecuted(client, tableName, "20231203120000");
-        expect(executed).toBe(true);
-      });
+      // Act
+      const executed = await isExecuted(client, tableName, "20231203120000");
 
-      it("handles marking same migration multiple times", async () => {
-        await markExecuted(client, tableName, "20231203120000");
-        await markExecuted(client, tableName, "20231203120000");
-
-        const executed = await isExecuted(client, tableName, "20231203120000");
-        expect(executed).toBe(true);
-      });
-
-      it("creates records for multiple migrations", async () => {
-        await markExecuted(client, tableName, "20231203120000");
-        await markExecuted(client, tableName, "20231203130000");
-        await markExecuted(client, tableName, "20231204090000");
-
-        expect(await isExecuted(client, tableName, "20231203120000")).toBe(
-          true,
-        );
-        expect(await isExecuted(client, tableName, "20231203130000")).toBe(
-          true,
-        );
-        expect(await isExecuted(client, tableName, "20231204090000")).toBe(
-          true,
-        );
-      });
+      // Assert
+      expect(executed).toBe(true);
     });
   });
 
-  // ==========================================================================
-  // Migration Lock Tests
-  // ==========================================================================
+  describe("markExecuted", () => {
+    // Happy path
 
-  describe("Migration Lock Operations", () => {
-    describe("acquireLock", () => {
-      it("acquires lock when none exists", async () => {
-        await acquireLock(client, tableName);
+    it("creates migration history record", async () => {
+      // Act
+      await markExecuted(client, tableName, "20231203120000");
 
-        const result = await client.send(
-          new GetCommand({ TableName: tableName, Key: { PK: "LOCK" } }),
-        );
-        expect(result.Item).toEqual({
-          PK: "LOCK",
-          acquiredAt: expect.any(String),
-        });
-      });
+      // Assert
+      const executed = await isExecuted(client, tableName, "20231203120000");
+      expect(executed).toBe(true);
+    });
 
-      it("acquires lock again after release", async () => {
-        // Arrange
-        await acquireLock(client, tableName);
-        await releaseLock(client, tableName);
+    it("handles marking same migration multiple times", async () => {
+      // Arrange
+      await markExecuted(client, tableName, "20231203120000");
 
-        // Act & Assert
-        await expect(acquireLock(client, tableName)).resolves.not.toThrow();
-      });
+      // Act
+      await markExecuted(client, tableName, "20231203120000");
 
-      it("throws error when lock already exists", async () => {
-        await acquireLock(client, tableName);
+      // Assert
+      const executed = await isExecuted(client, tableName, "20231203120000");
+      expect(executed).toBe(true);
+    });
 
-        await expect(acquireLock(client, tableName)).rejects.toThrow(
-          "Migration lock already held",
-        );
+    it("creates records for multiple migrations", async () => {
+      // Act
+      await markExecuted(client, tableName, "20231203120000");
+      await markExecuted(client, tableName, "20231203130000");
+      await markExecuted(client, tableName, "20231204090000");
+
+      // Assert
+      expect(await isExecuted(client, tableName, "20231203120000")).toBe(true);
+      expect(await isExecuted(client, tableName, "20231203130000")).toBe(true);
+      expect(await isExecuted(client, tableName, "20231204090000")).toBe(true);
+    });
+  });
+
+  describe("acquireLock", () => {
+    // Happy path
+
+    it("acquires lock when none exists", async () => {
+      // Act
+      await acquireLock(client, tableName);
+
+      // Assert
+      const result = await client.send(
+        new GetCommand({ TableName: tableName, Key: { PK: "LOCK" } }),
+      );
+      expect(result.Item).toEqual({
+        PK: "LOCK",
+        acquiredAt: expect.any(String),
       });
     });
 
-    describe("releaseLock", () => {
-      it("releases existing lock", async () => {
-        await acquireLock(client, tableName);
-        await releaseLock(client, tableName);
+    it("acquires lock again after release", async () => {
+      // Arrange
+      await acquireLock(client, tableName);
+      await releaseLock(client, tableName);
 
-        const result = await client.send(
-          new GetCommand({ TableName: tableName, Key: { PK: "LOCK" } }),
-        );
-        expect(result.Item).toBeUndefined();
-      });
+      // Act & Assert
+      await expect(acquireLock(client, tableName)).resolves.not.toThrow();
+    });
 
-      it("does not throw error when releasing non-existent lock", async () => {
-        await expect(releaseLock(client, tableName)).resolves.not.toThrow();
-      });
+    // Validation failures
+
+    it("fails when lock already held", async () => {
+      // Arrange
+      await acquireLock(client, tableName);
+
+      // Act & Assert
+      await expect(acquireLock(client, tableName)).rejects.toThrow(
+        "Migration lock already held",
+      );
+    });
+  });
+
+  describe("releaseLock", () => {
+    // Happy path
+
+    it("releases existing lock", async () => {
+      // Arrange
+      await acquireLock(client, tableName);
+
+      // Act
+      await releaseLock(client, tableName);
+
+      // Assert
+      const result = await client.send(
+        new GetCommand({ TableName: tableName, Key: { PK: "LOCK" } }),
+      );
+      expect(result.Item).toBeUndefined();
+    });
+
+    it("succeeds when lock does not exist", async () => {
+      await expect(releaseLock(client, tableName)).resolves.not.toThrow();
     });
   });
 });
