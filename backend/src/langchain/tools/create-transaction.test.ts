@@ -1,11 +1,11 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { toDateString } from "../../types/date-string";
 import {
-  CREATE_TRANSACTION_TOOL_NAME,
   CreateTransactionInput,
   createCreateTransactionTool,
 } from "./create-transaction";

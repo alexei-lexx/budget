@@ -5,6 +5,7 @@ import {
   dynamicSystemPromptMiddleware,
   toolCallLimitMiddleware,
 } from "langchain";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import { Logger } from "../../ports/logger";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import { AccountService } from "../../services/account-service";
@@ -13,10 +14,7 @@ import { CategoryService } from "../../services/category-service";
 import { TransactionService } from "../../services/transaction-service";
 import { createToolUserFacingErrorMiddleware } from "../tool-error-middleware";
 import { createAggregateTransactionsTool } from "../tools/aggregate-transactions";
-import {
-  CREATE_TRANSACTION_TOOL_NAME,
-  createCreateTransactionTool,
-} from "../tools/create-transaction";
+import { createCreateTransactionTool } from "../tools/create-transaction";
 import { createGetAccountsTool } from "../tools/get-accounts";
 import { createGetCategoriesTool } from "../tools/get-categories";
 import { createGetTransactionsTool } from "../tools/get-transactions";

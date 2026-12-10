@@ -1,3 +1,5 @@
+export const CREATE_TRANSACTION_TOOL_NAME = "create_transaction";
+
 export interface AgentMessage {
   role: "system" | "user" | "assistant";
   content: string;
