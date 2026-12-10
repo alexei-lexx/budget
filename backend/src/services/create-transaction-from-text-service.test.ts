@@ -1,8 +1,11 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../langchain/tools/create-transaction";
-import { Agent, AgentTraceMessage } from "../ports/agent-types";
+import {
+  Agent,
+  AgentTraceMessage,
+  CREATE_TRANSACTION_TOOL_NAME,
+} from "../ports/agent-types";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";

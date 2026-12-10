@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { TransactionType } from "../../models/transaction";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import {
   CreateTransactionServiceInput,
   TransactionService,
@@ -36,8 +37,6 @@ const schema = z.object({
 });
 
 export type CreateTransactionInput = z.infer<typeof schema>;
-
-export const CREATE_TRANSACTION_TOOL_NAME = "create_transaction";
 
 export const createCreateTransactionTool = ({
   transactionService,

@@ -15,6 +15,7 @@ import {
   resolveUserRepository,
 } from "../../dependencies";
 import { TransactionType } from "../../models/transaction";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import {
   agentModelId,
   experimentName,
@@ -29,7 +30,6 @@ import { fakeUser } from "../../test-utils/models/user-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { DateString, toDateString } from "../../types/date-string";
 import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../tools/create-transaction";
 import { createCreateTransactionAgent } from "./create-transaction-agent";
 
 px.describe(

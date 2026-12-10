@@ -19,10 +19,10 @@ import {
 } from "../dependencies";
 import { agentContextSchema } from "../langchain/agents/agent-context";
 import { DEFAULT_LANGCHAIN_MODEL_ID } from "../langchain/settings";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../langchain/tools/create-transaction";
 import { AccountData } from "../models/account";
 import { CategoryData } from "../models/category";
 import { TransactionData } from "../models/transaction";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../ports/agent-types";
 import { requireEnv } from "../utils/require-env";
 import { fakeAccount } from "./models/account-fakes";
 import { fakeCategory } from "./models/category-fakes";

@@ -1,9 +1,12 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../langchain/tools/create-transaction";
 import { Transaction } from "../models/transaction";
-import { Agent, AgentTraceMessage } from "../ports/agent-types";
+import {
+  Agent,
+  AgentTraceMessage,
+  CREATE_TRANSACTION_TOOL_NAME,
+} from "../ports/agent-types";
 import { Logger } from "../ports/logger";
 import { TransactionService } from "./transaction-service";
 
