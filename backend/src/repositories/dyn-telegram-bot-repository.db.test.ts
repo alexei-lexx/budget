@@ -1,16 +1,16 @@
 import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { TelegramBot } from "../models/telegram-bot";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
-import { requireEnv } from "../utils/require-env";
-import { truncateTable } from "../utils/test-utils/dynamodb-helpers";
+import { truncateTable } from "../test-utils/dynamodb-helpers";
 import {
   fakeConnectedTelegramBot,
   fakeCreateTelegramBotInput,
   fakeDeletingTelegramBot,
   fakePendingTelegramBot,
-} from "../utils/test-utils/models/telegram-bot-fakes";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
+} from "../test-utils/models/telegram-bot-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { requireEnv } from "../utils/require-env";
 import { DynTelegramBotRepository } from "./dyn-telegram-bot-repository";
 
 describe("DynTelegramBotRepository", () => {

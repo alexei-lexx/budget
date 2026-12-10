@@ -1,9 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toDateString } from "../types/date-string";
-import { toDateTimeString } from "../types/date-time-string";
-import { fakeAccount } from "../utils/test-utils/models/account-fakes";
-import { fakeCategory } from "../utils/test-utils/models/category-fakes";
+import { fakeAccount } from "../test-utils/models/account-fakes";
+import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
   fakeCreateTransactionInput,
   fakeExpense,
@@ -12,7 +10,9 @@ import {
   fakeTransaction,
   fakeTransferIn,
   fakeTransferOut,
-} from "../utils/test-utils/models/transaction-fakes";
+} from "../test-utils/models/transaction-fakes";
+import { toDateString } from "../types/date-string";
+import { toDateTimeString } from "../types/date-time-string";
 import { ModelError } from "./model-error";
 import {
   DESCRIPTION_MAX_LENGTH,

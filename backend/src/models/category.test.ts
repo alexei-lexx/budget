@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toDateTimeString } from "../types/date-time-string";
 import {
   fakeCategory,
   fakeCreateCategoryInput,
-} from "../utils/test-utils/models/category-fakes";
+} from "../test-utils/models/category-fakes";
+import { toDateTimeString } from "../types/date-time-string";
 import { Category, NAME_MAX_LENGTH } from "./category";
 import { ModelError } from "./model-error";
 

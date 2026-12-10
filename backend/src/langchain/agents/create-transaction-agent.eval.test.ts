@@ -15,8 +15,6 @@ import {
   resolveUserRepository,
 } from "../../dependencies";
 import { TransactionType } from "../../models/transaction";
-import { DateString, toDateString } from "../../types/date-string";
-import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
 import {
   agentModelId,
   experimentName,
@@ -25,10 +23,12 @@ import {
   testAgentToolCalls,
   testAgentWithJudge,
   testId,
-} from "../../utils/test-utils/agent-evals";
-import { truncateAllTables } from "../../utils/test-utils/dynamodb-helpers";
-import { fakeUser } from "../../utils/test-utils/models/user-fakes";
-import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
+} from "../../test-utils/agent-evals";
+import { truncateAllTables } from "../../test-utils/dynamodb-helpers";
+import { fakeUser } from "../../test-utils/models/user-fakes";
+import { createMockLogger } from "../../test-utils/providers/logger-mocks";
+import { DateString, toDateString } from "../../types/date-string";
+import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../tools/create-transaction";
 import { createCreateTransactionAgent } from "./create-transaction-agent";
 

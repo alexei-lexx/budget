@@ -3,11 +3,11 @@ import { faker } from "@faker-js/faker";
 import { monotonicFactory } from "ulidx";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ChatMessage } from "../models/chat-message";
+import { truncateTable } from "../test-utils/dynamodb-helpers";
+import { fakeCreateChatMessageInput } from "../test-utils/models/chat-message-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
 import { requireEnv } from "../utils/require-env";
-import { truncateTable } from "../utils/test-utils/dynamodb-helpers";
-import { fakeCreateChatMessageInput } from "../utils/test-utils/models/chat-message-fakes";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { DynChatMessageRepository } from "./dyn-chat-message-repository";
 
 const ulid = monotonicFactory();

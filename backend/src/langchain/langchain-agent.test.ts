@@ -12,7 +12,7 @@ import {
 } from "langchain";
 import { type Mock, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { LangChainAgent } from "./langchain-agent";
 import {
   TOOL_ERROR_EVENT_NAME,

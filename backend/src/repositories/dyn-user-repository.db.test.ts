@@ -1,14 +1,11 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { User } from "../models/user";
+import { truncateTable } from "../test-utils/dynamodb-helpers";
+import { fakeCreateUserInput, fakeUser } from "../test-utils/models/user-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
 import { requireEnv } from "../utils/require-env";
-import { truncateTable } from "../utils/test-utils/dynamodb-helpers";
-import {
-  fakeCreateUserInput,
-  fakeUser,
-} from "../utils/test-utils/models/user-fakes";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { DynUserRepository } from "./dyn-user-repository";
 
 describe("DynUserRepository", () => {

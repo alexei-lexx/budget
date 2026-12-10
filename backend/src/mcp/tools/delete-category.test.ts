@@ -11,9 +11,9 @@ import {
 } from "vitest";
 import { toCategoryDto } from "../../langchain/tools/category-dto";
 import { CategoryService } from "../../services/category-service";
+import { fakeCategory } from "../../test-utils/models/category-fakes";
+import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
-import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
-import { createMockCategoryService } from "../../utils/test-utils/services/category-service-mocks";
 import { deleteCategory } from "./delete-category";
 import { GUIDES } from "./guides";
 

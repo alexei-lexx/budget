@@ -62,14 +62,14 @@ Apply all rules to both the interface and the implementation.
 - Co-locate: `repository.db.test.ts` next to `repository.ts`
 - `describe` blocks mirror the method order of the source class
 - Test data factories are split by purpose:
-  - **Model fakes** — full entity objects: `backend/src/utils/test-utils/models/<entity>-fakes.ts`
+  - **Model fakes** — full entity objects: `backend/src/test-utils/models/<entity>-fakes.ts`
     ```typescript
     export const fakeWidget = (overrides: Partial<Widget> = {}): Widget => ({
       // ... all required fields with faker defaults
       ...overrides,
     });
     ```
-  - **Input fakes** — write operation inputs: `backend/src/utils/test-utils/repositories/<entity>-repository-fakes.ts`
+  - **Input fakes** — write operation inputs: `backend/src/test-utils/repositories/<entity>-repository-fakes.ts`
     ```typescript
     export const fakeCreateWidgetInput = (
       overrides: Partial<CreateWidgetInput> = {},
@@ -78,7 +78,7 @@ Apply all rules to both the interface and the implementation.
       ...overrides,
     });
     ```
-  - **Repository mocks** — Vitest-mocked repository interfaces for service tests: `backend/src/utils/test-utils/repositories/<entity>-repository-mocks.ts`
+  - **Repository mocks** — Vitest-mocked repository interfaces for service tests: `backend/src/test-utils/repositories/<entity>-repository-mocks.ts`
     ```typescript
     import { vi, type Mocked } from "vitest";
 

@@ -1,12 +1,12 @@
 import { faker } from "@faker-js/faker";
 import { AIMessage, HumanMessage, fakeModel } from "langchain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
-import { createMockTransactionRepository } from "../../utils/test-utils/repositories/transaction-repository-mocks";
-import { createMockAccountService } from "../../utils/test-utils/services/account-service-mocks";
-import { createMockAggregateTransactionsService } from "../../utils/test-utils/services/aggregate-transactions-service-mocks";
-import { createMockCategoryService } from "../../utils/test-utils/services/category-service-mocks";
-import { createMockTransactionService } from "../../utils/test-utils/services/transaction-service-mocks";
+import { createMockLogger } from "../../test-utils/providers/logger-mocks";
+import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
+import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
+import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
+import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
+import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { VOICE_INPUT_SUBPROMPT } from "../agents/create-transaction-agent";
 import { createCreateTransactionSubagentTool } from "./create-transaction-subagent";
 

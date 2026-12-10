@@ -148,7 +148,7 @@ const config: IConfiguration = {
         path: "^(src)",
         pathNot: [
           "[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
-          "^src/utils/test-utils/", // test helpers, not deployed
+          "^src/test-utils/", // test helpers, not deployed
           "^src/dev[.]ts$", // local Express dev server, not deployed
         ],
       },

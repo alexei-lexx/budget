@@ -5,15 +5,15 @@ import { TransactionType } from "../models/transaction";
 import { AccountRepository } from "../ports/account-repository";
 import { AtomicWriter } from "../ports/atomic-writer";
 import { TransactionRepository } from "../ports/transaction-repository";
-import { toDateString } from "../types/date-string";
-import { fakeAccount } from "../utils/test-utils/models/account-fakes";
+import { fakeAccount } from "../test-utils/models/account-fakes";
 import {
   fakeTransferIn,
   fakeTransferOut,
-} from "../utils/test-utils/models/transaction-fakes";
-import { createMockAccountRepository } from "../utils/test-utils/repositories/account-repository-mocks";
-import { createMockAtomicWriter } from "../utils/test-utils/repositories/atomic-writer-mocks";
-import { createMockTransactionRepository } from "../utils/test-utils/repositories/transaction-repository-mocks";
+} from "../test-utils/models/transaction-fakes";
+import { createMockAccountRepository } from "../test-utils/repositories/account-repository-mocks";
+import { createMockAtomicWriter } from "../test-utils/repositories/atomic-writer-mocks";
+import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
+import { toDateString } from "../types/date-string";
 import { TransferService } from "./transfer-service";
 
 describe("TransferService", () => {

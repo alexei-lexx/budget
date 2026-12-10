@@ -7,9 +7,9 @@ import { TransactionRepository } from "../ports/transaction-repository";
 import {
   fakeAccount,
   fakeCreateAccountInput,
-} from "../utils/test-utils/models/account-fakes";
-import { createMockAccountRepository } from "../utils/test-utils/repositories/account-repository-mocks";
-import { createMockTransactionRepository } from "../utils/test-utils/repositories/transaction-repository-mocks";
+} from "../test-utils/models/account-fakes";
+import { createMockAccountRepository } from "../test-utils/repositories/account-repository-mocks";
+import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { AccountServiceImpl } from "./account-service";
 
 describe("AccountService", () => {

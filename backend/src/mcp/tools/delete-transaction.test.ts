@@ -11,9 +11,9 @@ import {
 } from "vitest";
 import { toTransactionDto } from "../../langchain/tools/transaction-dto";
 import { TransactionService } from "../../services/transaction-service";
+import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
+import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
-import { fakeTransaction } from "../../utils/test-utils/models/transaction-fakes";
-import { createMockTransactionService } from "../../utils/test-utils/services/transaction-service-mocks";
 import { deleteTransaction } from "./delete-transaction";
 import { GUIDES } from "./guides";
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCreateTrendPresetInput,
   fakeTrendPreset,
-} from "../utils/test-utils/models/trend-preset-fakes";
+} from "../test-utils/models/trend-preset-fakes";
 import { ModelError } from "./model-error";
 import { TrendPreset } from "./trend-preset";
 

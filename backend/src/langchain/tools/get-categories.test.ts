@@ -4,10 +4,10 @@ import { Temporal } from "temporal-polyfill";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import { CategoryService } from "../../services/category-service";
-import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
-import { fakeTransaction } from "../../utils/test-utils/models/transaction-fakes";
-import { createMockTransactionRepository } from "../../utils/test-utils/repositories/transaction-repository-mocks";
-import { createMockCategoryService } from "../../utils/test-utils/services/category-service-mocks";
+import { fakeCategory } from "../../test-utils/models/category-fakes";
+import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
+import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
+import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import {
   CATEGORY_HISTORY_LOOKBACK_DAYS,
   CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY,

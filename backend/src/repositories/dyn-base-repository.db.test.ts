@@ -4,7 +4,7 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { describe, expect, it, vi } from "vitest";
 import { ZodError, z } from "zod";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { DynBaseRepository, QueryResult } from "./dyn-base-repository";
 
 const testSchema = z.object({

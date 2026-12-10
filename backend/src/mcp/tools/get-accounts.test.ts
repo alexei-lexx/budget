@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
-import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
-import { createMockAccountService } from "../../utils/test-utils/services/account-service-mocks";
+import { fakeAccount } from "../../test-utils/models/account-fakes";
+import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { getAccounts } from "./get-accounts";
 import { GUIDES } from "./guides";
 

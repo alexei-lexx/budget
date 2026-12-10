@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
-import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
-import { createMockCategoryService } from "../../utils/test-utils/services/category-service-mocks";
+import { fakeCategory } from "../../test-utils/models/category-fakes";
+import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { getCategories } from "./get-categories";
 import { GUIDES } from "./guides";
 

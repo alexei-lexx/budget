@@ -3,13 +3,13 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
-import { toDateString } from "../../types/date-string";
 import {
   fakeExpense,
   fakeIncome,
   fakeTransaction,
-} from "../../utils/test-utils/models/transaction-fakes";
-import { createMockTransactionRepository } from "../../utils/test-utils/repositories/transaction-repository-mocks";
+} from "../../test-utils/models/transaction-fakes";
+import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
+import { toDateString } from "../../types/date-string";
 import { MAX_PERIOD_DAYS, createGetTransactionsTool } from "./get-transactions";
 
 describe("createGetTransactionsTool", () => {

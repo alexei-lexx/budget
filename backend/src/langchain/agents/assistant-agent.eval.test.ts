@@ -12,18 +12,18 @@ import {
   resolveTransactionService,
   resolveUserRepository,
 } from "../../dependencies";
-import { toDateString } from "../../types/date-string";
-import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
 import {
   agentModelId,
   experimentName,
   judgeModelId,
   testAgentToolCalls,
   testId,
-} from "../../utils/test-utils/agent-evals";
-import { truncateAllTables } from "../../utils/test-utils/dynamodb-helpers";
-import { fakeUser } from "../../utils/test-utils/models/user-fakes";
-import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
+} from "../../test-utils/agent-evals";
+import { truncateAllTables } from "../../test-utils/dynamodb-helpers";
+import { fakeUser } from "../../test-utils/models/user-fakes";
+import { createMockLogger } from "../../test-utils/providers/logger-mocks";
+import { toDateString } from "../../types/date-string";
+import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
 import { createAssistantAgent } from "./assistant-agent";
 
 px.describe(

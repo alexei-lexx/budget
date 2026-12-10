@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { UserRepository } from "../ports/user-repository";
-import { fakeUser } from "../utils/test-utils/models/user-fakes";
-import { createMockUserRepository } from "../utils/test-utils/repositories/user-repository-mocks";
+import { fakeUser } from "../test-utils/models/user-fakes";
+import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
 import {
   DEFAULT_TRANSACTION_PATTERNS_LIMIT,
   MAX_TRANSACTION_PATTERNS_LIMIT,

@@ -1,11 +1,11 @@
 import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { TrendPreset } from "../models/trend-preset";
+import { truncateTable } from "../test-utils/dynamodb-helpers";
+import { fakeCreateTrendPresetInput } from "../test-utils/models/trend-preset-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
 import { requireEnv } from "../utils/require-env";
-import { truncateTable } from "../utils/test-utils/dynamodb-helpers";
-import { fakeCreateTrendPresetInput } from "../utils/test-utils/models/trend-preset-fakes";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { DynTrendPresetRepository } from "./dyn-trend-preset-repository";
 
 describe("DynTrendPresetRepository", () => {

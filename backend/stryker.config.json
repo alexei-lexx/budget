@@ -14,6 +14,6 @@
     "src/**/!(*.test).ts",
     "!src/migrations/**",
     "!src/repositories/**",
-    "!src/utils/test-utils/**"
+    "!src/test-utils/**"
   ]
 }
