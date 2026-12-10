@@ -9,7 +9,7 @@ import {
   resolveTransactionService,
   resolveUserRepository,
 } from "../dependencies";
-import { isUserFacingError } from "../utils/errors";
+import { isUserFacingError } from "../services/user-facing-error";
 import { authenticateMcpToken } from "./auth";
 import { createAggregateTransactionsTool } from "./tools/aggregate-transactions";
 import { createCreateAccountTool } from "./tools/create-account";

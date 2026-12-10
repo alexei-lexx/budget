@@ -31,9 +31,9 @@ import { createAccountLoader } from "./graphql/dataloaders/account-loader";
 import { createCategoryLoader } from "./graphql/dataloaders/category-loader";
 import { resolvers } from "./graphql/resolvers";
 import { getAuthenticatedUser } from "./graphql/resolvers/shared";
+import { isUserFacingError } from "./services/user-facing-error";
 import { InvalidDateStringError } from "./types/date-string";
 import { InvalidDateTimeStringError } from "./types/date-time-string";
-import { isUserFacingError } from "./utils/errors";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 
