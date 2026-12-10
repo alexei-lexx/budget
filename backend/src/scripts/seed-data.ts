@@ -170,9 +170,6 @@ function pickRandom<T>(items: readonly T[]): T {
   return item;
 }
 
-/**
- * Create transactions for each month (2 income, 18 expense)
- */
 async function createTransactions(
   userId: string,
   accountIds: string[],
