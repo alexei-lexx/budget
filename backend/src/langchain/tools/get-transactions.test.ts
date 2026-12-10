@@ -3,6 +3,7 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
+import { MAX_DATE_RANGE_DAYS } from "../../services/date-range-policy";
 import {
   fakeExpense,
   fakeIncome,
@@ -10,7 +11,7 @@ import {
 } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../../types/date-string";
-import { MAX_PERIOD_DAYS, createGetTransactionsTool } from "./get-transactions";
+import { createGetTransactionsTool } from "./get-transactions";
 
 describe("createGetTransactionsTool", () => {
   let mockTransactionRepository: Mocked<TransactionRepository>;
@@ -67,7 +68,7 @@ describe("createGetTransactionsTool", () => {
 
     expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
     expect(result).toEqual(
-      Result.fail(`Date range must not exceed ${MAX_PERIOD_DAYS} days`),
+      Result.fail(`Date range must not exceed ${MAX_DATE_RANGE_DAYS} days`),
     );
   });
 
