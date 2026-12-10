@@ -2,7 +2,21 @@ import type { IConfiguration } from "dependency-cruiser";
 
 const config: IConfiguration = {
   forbidden: [
-    // Project rules. TBD.
+    // Project rules.
+
+    {
+      name: "not-to-test-utils",
+      comment:
+        "This module depends on a test util. Production code must not use test utils. " +
+        "Only test files and other test utils can import from src/test-utils.",
+      severity: "error",
+      from: {
+        pathNot: ["[.]test[.]ts$", "^src/test-utils/"],
+      },
+      to: {
+        path: "^src/test-utils/",
+      },
+    },
 
     // General hygiene rules (from depcruise --init, adjusted).
 
