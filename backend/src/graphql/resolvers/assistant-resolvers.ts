@@ -1,5 +1,5 @@
 import { Result } from "effect";
-import { MutationAskAssistantArgs } from "../../__generated__/resolvers-types";
+import { MutationAskAssistantArgs } from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser } from "./shared";
 

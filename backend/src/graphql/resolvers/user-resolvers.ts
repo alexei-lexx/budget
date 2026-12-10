@@ -1,6 +1,6 @@
-import { MutationUpdateUserSettingsArgs } from "../../__generated__/resolvers-types";
 import { User } from "../../models/user";
 import { SUPPORTED_INTERFACE_LANGUAGES } from "../../types/language";
+import { MutationUpdateUserSettingsArgs } from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import {
   getAuthenticatedUser,

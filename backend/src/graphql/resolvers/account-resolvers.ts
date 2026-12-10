@@ -3,7 +3,7 @@ import {
   MutationCreateAccountArgs,
   MutationDeleteAccountArgs,
   MutationUpdateAccountArgs,
-} from "../../__generated__/resolvers-types";
+} from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 

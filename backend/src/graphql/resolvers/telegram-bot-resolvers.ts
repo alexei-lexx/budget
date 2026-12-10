@@ -1,4 +1,4 @@
-import { MutationConnectTelegramBotArgs } from "../../__generated__/resolvers-types";
+import { MutationConnectTelegramBotArgs } from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 

@@ -1,11 +1,11 @@
+import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
 import {
   MutationCreateTransferArgs,
   MutationDeleteTransferArgs,
   MutationUpdateTransferArgs,
   QueryTransferArgs,
-} from "../../__generated__/resolvers-types";
+} from "../__generated__/resolvers-types";
 
-import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 

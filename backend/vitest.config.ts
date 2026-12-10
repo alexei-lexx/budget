@@ -34,7 +34,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov", "html"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.d.ts", "src/__generated__/**"],
+      exclude: ["src/**/*.d.ts", "src/graphql/__generated__/**"],
       reportsDirectory: "coverage",
     },
   },
