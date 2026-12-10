@@ -1,4 +1,4 @@
-import { QueryByCategoryReportArgs } from "../../__generated__/resolvers-types";
+import { QueryByCategoryReportArgs } from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";

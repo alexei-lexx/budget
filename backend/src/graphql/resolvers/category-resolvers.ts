@@ -4,7 +4,7 @@ import {
   MutationDeleteCategoryArgs,
   MutationUpdateCategoryArgs,
   QueryCategoriesArgs,
-} from "../../__generated__/resolvers-types";
+} from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
 

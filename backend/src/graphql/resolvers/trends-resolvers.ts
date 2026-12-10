@@ -1,9 +1,9 @@
+import { toDateString } from "../../types/date-string";
 import {
   MutationCreateTrendPresetArgs,
   MutationDeleteTrendPresetArgs,
   QueryExpenseTrendArgs,
-} from "../../__generated__/resolvers-types";
-import { toDateString } from "../../types/date-string";
+} from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
