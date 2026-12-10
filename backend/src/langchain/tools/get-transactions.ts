@@ -1,14 +1,15 @@
 import { Result } from "effect";
 import { tool } from "langchain";
-import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
+import {
+  MAX_DATE_RANGE_DAYS,
+  validateDateRange,
+} from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
 import { agentContextSchema } from "../agents/agent-context";
 import { toTransactionDto } from "./transaction-dto";
-
-export const MAX_PERIOD_DAYS = 365;
 
 const schema = z.object({
   startDate: z.iso
@@ -47,18 +48,13 @@ export const createGetTransactionsTool = ({
       const userId = agentContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
-      if (startDate > endDate) {
-        return Result.fail("startDate must not be after endDate");
-      }
 
-      const startPlainDate = Temporal.PlainDate.from(startDate);
-      const endPlainDate = Temporal.PlainDate.from(endDate);
-      const daysBetween = startPlainDate.until(endPlainDate).days;
-
-      if (daysBetween > MAX_PERIOD_DAYS) {
-        return Result.fail(
-          `Date range must not exceed ${MAX_PERIOD_DAYS} days`,
-        );
+      const validateDateRangeResult = validateDateRange(
+        toDateString(startDate),
+        toDateString(endDate),
+      );
+      if (Result.isFailure(validateDateRangeResult)) {
+        return Result.fail(validateDateRangeResult.failure);
       }
 
       const transactions = await transactionRepository.findManyByUserId(
@@ -76,7 +72,7 @@ export const createGetTransactionsTool = ({
     },
     {
       name: "get_transactions",
-      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. The date range must not exceed ${MAX_PERIOD_DAYS} days.`,
+      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. The date range must not exceed ${MAX_DATE_RANGE_DAYS} days.`,
       schema,
     },
   );

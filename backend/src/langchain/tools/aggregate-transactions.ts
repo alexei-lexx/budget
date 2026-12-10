@@ -5,9 +5,9 @@ import {
   AGGREGATE_GROUP_BY,
   AggregateTransactionsService,
 } from "../../services/aggregate-transactions-service";
+import { MAX_DATE_RANGE_DAYS } from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
 import { agentContextSchema } from "../agents/agent-context";
-import { MAX_PERIOD_DAYS } from "./get-transactions";
 
 const schema = z.object({
   startDate: z.iso
@@ -50,7 +50,7 @@ Compute sum, count, min, and max over transactions that match a filter, without 
 Results are split by transaction type and currency; one result never mixes types or currencies.
 sum, min, and max use unsigned amounts.
 groupBy splits each result further by account, category, or month.
-The date range must not exceed ${MAX_PERIOD_DAYS} days.
+The date range must not exceed ${MAX_DATE_RANGE_DAYS} days.
 `.trim();
 
 export const createAggregateTransactionsTool = ({

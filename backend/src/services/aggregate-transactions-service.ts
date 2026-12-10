@@ -1,10 +1,10 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { MAX_PERIOD_DAYS } from "../langchain/tools/get-transactions";
 import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { DateString } from "../types/date-string";
+import { validateDateRange } from "./date-range-policy";
 
 export const AGGREGATE_GROUP_BY = ["ACCOUNT", "CATEGORY", "MONTH"] as const;
 export type AggregateGroupBy = (typeof AGGREGATE_GROUP_BY)[number];
@@ -64,16 +64,9 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
     includeTransactionsExcludedFromReports,
     groupBy,
   }: AggregateTransactionsInput): Promise<AggregateTransactionsOutput> {
-    if (startDate > endDate) {
-      return Result.fail("startDate must not be after endDate");
-    }
-
-    const startPlainDate = Temporal.PlainDate.from(startDate);
-    const endPlainDate = Temporal.PlainDate.from(endDate);
-    const daysBetween = startPlainDate.until(endPlainDate).days;
-
-    if (daysBetween > MAX_PERIOD_DAYS) {
-      return Result.fail(`Date range must not exceed ${MAX_PERIOD_DAYS} days`);
+    const validateDateRangeResult = validateDateRange(startDate, endDate);
+    if (Result.isFailure(validateDateRangeResult)) {
+      return Result.fail(validateDateRangeResult.failure);
     }
 
     const excludedCategoryIds = includeTransactionsExcludedFromReports
