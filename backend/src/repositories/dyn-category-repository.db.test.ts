@@ -5,11 +5,11 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repository-error";
+import { truncateTable } from "../test-utils/dynamodb-helpers";
+import { fakeCategory } from "../test-utils/models/category-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
 import { requireEnv } from "../utils/require-env";
-import { truncateTable } from "../utils/test-utils/dynamodb-helpers";
-import { fakeCategory } from "../utils/test-utils/models/category-fakes";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
 import { DynCategoryRepository } from "./dyn-category-repository";
 
 describe("DynCategoryRepository", () => {

@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { HttpTelegramApiClient } from "./http-telegram-api-client";
 
 const mockFetch = vi.fn<typeof fetch>();

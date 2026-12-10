@@ -3,9 +3,9 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toTransactionDto } from "../../langchain/tools/transaction-dto";
 import { TransactionService } from "../../services/transaction-service";
-import { fakeTransaction } from "../../utils/test-utils/models/transaction-fakes";
-import { fakeCreateCompoundTransactionServiceInput } from "../../utils/test-utils/services/transaction-service-fakes";
-import { createMockTransactionService } from "../../utils/test-utils/services/transaction-service-mocks";
+import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
+import { fakeCreateCompoundTransactionServiceInput } from "../../test-utils/services/transaction-service-fakes";
+import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { createCompoundTransaction } from "./create-compound-transaction";
 import { GUIDES } from "./guides";
 

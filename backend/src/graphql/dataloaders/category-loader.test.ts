@@ -2,9 +2,9 @@ import DataLoader from "dataloader";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryRepository } from "../../ports/category-repository";
 import { Logger } from "../../ports/logger";
-import { fakeCategory } from "../../utils/test-utils/models/category-fakes";
-import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
-import { createMockCategoryRepository } from "../../utils/test-utils/repositories/category-repository-mocks";
+import { fakeCategory } from "../../test-utils/models/category-fakes";
+import { createMockLogger } from "../../test-utils/providers/logger-mocks";
+import { createMockCategoryRepository } from "../../test-utils/repositories/category-repository-mocks";
 import { batchLoadCategories, createCategoryLoader } from "./category-loader";
 
 describe("Category Batch Loader", () => {

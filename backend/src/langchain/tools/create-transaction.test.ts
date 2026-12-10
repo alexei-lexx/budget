@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionService } from "../../services/transaction-service";
+import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { toDateString } from "../../types/date-string";
-import { fakeTransaction } from "../../utils/test-utils/models/transaction-fakes";
 import {
   CREATE_TRANSACTION_TOOL_NAME,
   CreateTransactionInput,

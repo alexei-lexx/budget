@@ -7,9 +7,9 @@ import { TransactionRepository } from "../ports/transaction-repository";
 import {
   fakeCategory,
   fakeCreateCategoryInput,
-} from "../utils/test-utils/models/category-fakes";
-import { createMockCategoryRepository } from "../utils/test-utils/repositories/category-repository-mocks";
-import { createMockTransactionRepository } from "../utils/test-utils/repositories/transaction-repository-mocks";
+} from "../test-utils/models/category-fakes";
+import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
+import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { CategoryServiceImpl } from "./category-service";
 
 describe("CategoryService", () => {

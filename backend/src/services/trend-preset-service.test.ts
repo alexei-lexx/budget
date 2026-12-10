@@ -2,9 +2,9 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
-import { fakeTrendPreset } from "../utils/test-utils/models/trend-preset-fakes";
-import { createMockTrendPresetRepository } from "../utils/test-utils/repositories/trend-preset-repository-mocks";
-import { fakeCreateTrendPresetServiceInput } from "../utils/test-utils/services/trend-preset-service-fakes";
+import { fakeTrendPreset } from "../test-utils/models/trend-preset-fakes";
+import { createMockTrendPresetRepository } from "../test-utils/repositories/trend-preset-repository-mocks";
+import { fakeCreateTrendPresetServiceInput } from "../test-utils/services/trend-preset-service-fakes";
 import { TrendPresetService } from "./trend-preset-service";
 
 describe("TrendPresetService", () => {

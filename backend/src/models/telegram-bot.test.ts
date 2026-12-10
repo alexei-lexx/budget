@@ -5,7 +5,7 @@ import {
   fakeCreateTelegramBotInput,
   fakePendingTelegramBot,
   fakeTelegramBot,
-} from "../utils/test-utils/models/telegram-bot-fakes";
+} from "../test-utils/models/telegram-bot-fakes";
 import { ModelError } from "./model-error";
 import { TelegramBot } from "./telegram-bot";
 

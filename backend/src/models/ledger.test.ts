@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fakeAccount } from "../utils/test-utils/models/account-fakes";
+import { fakeAccount } from "../test-utils/models/account-fakes";
 import {
   fakeExpense,
   fakeIncome,
@@ -7,7 +7,7 @@ import {
   fakeTransaction,
   fakeTransferIn,
   fakeTransferOut,
-} from "../utils/test-utils/models/transaction-fakes";
+} from "../test-utils/models/transaction-fakes";
 import { Ledger } from "./ledger";
 import { ModelError } from "./model-error";
 

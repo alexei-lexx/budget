@@ -11,9 +11,9 @@ import {
 } from "vitest";
 import { toAccountDto } from "../../langchain/tools/account-dto";
 import { AccountService } from "../../services/account-service";
+import { fakeAccount } from "../../test-utils/models/account-fakes";
+import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
-import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
-import { createMockAccountService } from "../../utils/test-utils/services/account-service-mocks";
 import { deleteAccount } from "./delete-account";
 import { GUIDES } from "./guides";
 

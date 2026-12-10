@@ -12,7 +12,7 @@ import {
   vi,
 } from "vitest";
 import { Logger } from "../ports/logger";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { JwtAuthService } from "./jwt-auth";
 
 type GetSigningKeyCallback = (

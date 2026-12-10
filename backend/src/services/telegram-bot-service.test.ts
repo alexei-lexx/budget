@@ -5,11 +5,11 @@ import { TelegramBot } from "../models/telegram-bot";
 import { BackgroundJobDispatcher } from "../ports/background-job-dispatcher";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
-import { fakeConnectedTelegramBot } from "../utils/test-utils/models/telegram-bot-fakes";
-import { createMockBackgroundJobDispatcher } from "../utils/test-utils/providers/background-job-dispatcher-mocks";
-import { createMockLogger } from "../utils/test-utils/providers/logger-mocks";
-import { createMockTelegramApiClient } from "../utils/test-utils/providers/telegram-api-client-mocks";
-import { createMockTelegramBotRepository } from "../utils/test-utils/repositories/telegram-bot-repository-mocks";
+import { fakeConnectedTelegramBot } from "../test-utils/models/telegram-bot-fakes";
+import { createMockBackgroundJobDispatcher } from "../test-utils/providers/background-job-dispatcher-mocks";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
+import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
 import { TelegramBotService } from "./telegram-bot-service";
 
 describe("TelegramBotService", () => {

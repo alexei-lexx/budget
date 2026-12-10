@@ -6,8 +6,8 @@ import {
 } from "@modelcontextprotocol/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveUserRepository } from "../dependencies";
-import { fakeUser } from "../utils/test-utils/models/user-fakes";
-import { createMockUserRepository } from "../utils/test-utils/repositories/user-repository-mocks";
+import { fakeUser } from "../test-utils/models/user-fakes";
+import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
 import { createAuthenticatedMcpServer } from "./server";
 
 vi.mock("../dependencies");

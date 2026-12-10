@@ -2,9 +2,9 @@ import DataLoader from "dataloader";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountRepository } from "../../ports/account-repository";
 import { Logger } from "../../ports/logger";
-import { fakeAccount } from "../../utils/test-utils/models/account-fakes";
-import { createMockLogger } from "../../utils/test-utils/providers/logger-mocks";
-import { createMockAccountRepository } from "../../utils/test-utils/repositories/account-repository-mocks";
+import { fakeAccount } from "../../test-utils/models/account-fakes";
+import { createMockLogger } from "../../test-utils/providers/logger-mocks";
+import { createMockAccountRepository } from "../../test-utils/repositories/account-repository-mocks";
 import { batchLoadAccounts, createAccountLoader } from "./account-loader";
 
 describe("Account Batch Loader", () => {

@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toDateTimeString } from "../types/date-time-string";
 import {
   fakeAccount,
   fakeCreateAccountInput,
-} from "../utils/test-utils/models/account-fakes";
+} from "../test-utils/models/account-fakes";
+import { toDateTimeString } from "../types/date-time-string";
 import { Account, NAME_MAX_LENGTH } from "./account";
 import { ModelError } from "./model-error";
 

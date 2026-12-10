@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toDateTimeString } from "../types/date-time-string";
 import {
   fakeChatMessage,
   fakeCreateChatMessageInput,
-} from "../utils/test-utils/models/chat-message-fakes";
+} from "../test-utils/models/chat-message-fakes";
+import { toDateTimeString } from "../types/date-time-string";
 import { ChatMessage } from "./chat-message";
 import { ModelError } from "./model-error";
 

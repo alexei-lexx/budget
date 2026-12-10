@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeCreateUserInput, fakeUser } from "../test-utils/models/user-fakes";
 import { toDateTimeString } from "../types/date-time-string";
-import {
-  fakeCreateUserInput,
-  fakeUser,
-} from "../utils/test-utils/models/user-fakes";
 import { ModelError } from "./model-error";
 import { User } from "./user";
 

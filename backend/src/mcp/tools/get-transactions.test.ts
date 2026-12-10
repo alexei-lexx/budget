@@ -3,9 +3,9 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
+import { fakeExpense } from "../../test-utils/models/transaction-fakes";
+import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../../types/date-string";
-import { fakeExpense } from "../../utils/test-utils/models/transaction-fakes";
-import { createMockTransactionRepository } from "../../utils/test-utils/repositories/transaction-repository-mocks";
 import { getTransactions } from "./get-transactions";
 import { GUIDES } from "./guides";
 
