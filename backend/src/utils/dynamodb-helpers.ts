@@ -3,7 +3,7 @@ import {
   DynamoDBDocumentClient,
   ScanCommand,
 } from "@aws-sdk/lib-dynamodb";
-import { requireEnv } from "../utils/require-env";
+import { requireEnv } from "./require-env";
 
 /**
  * Truncates a DynamoDB table by scanning all items and deleting them in batches.
