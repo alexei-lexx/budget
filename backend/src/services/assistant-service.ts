@@ -1,6 +1,12 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Agent, AgentMessage, AgentTraceMessage } from "../ports/agent-types";
+import {
+  Agent,
+  AgentContext,
+  AgentMessage,
+  AgentTraceMessage,
+} from "../ports/agent-types";
+import { toDateString } from "../types/date-string";
 
 export interface AssistantInput {
   question: string;
@@ -18,13 +24,7 @@ export interface AssistantService {
 }
 
 export class AssistantServiceImpl implements AssistantService {
-  constructor(
-    private assistantAgent: Agent<{
-      isVoiceInput: boolean;
-      today: string;
-      userId: string;
-    }>,
-  ) {}
+  constructor(private assistantAgent: Agent<AgentContext>) {}
 
   async call(userId: string, input: AssistantInput): Promise<AssistantOutput> {
     if (!userId) {
@@ -51,7 +51,7 @@ export class AssistantServiceImpl implements AssistantService {
       {
         context: {
           isVoiceInput: input.isVoiceInput ?? false,
-          today: Temporal.Now.plainDateISO().toString(),
+          today: toDateString(Temporal.Now.plainDateISO().toString()),
           userId,
         },
       },

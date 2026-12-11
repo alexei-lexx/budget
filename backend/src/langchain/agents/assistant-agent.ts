@@ -1,5 +1,6 @@
 import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
+import { AgentContext } from "../../ports/agent-types";
 import { Logger } from "../../ports/logger";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import { AccountService } from "../../services/account-service";
@@ -18,7 +19,7 @@ import { avgTool, calculateTool, sumTool } from "../tools/math";
 import { createUpdateAccountTool } from "../tools/update-account";
 import { createUpdateCategoryTool } from "../tools/update-category";
 import { withModelOutput } from "../tools/with-model-output";
-import { AgentContext, agentContextSchema } from "./agent-context";
+import { agentContextSchema } from "./agent-context";
 
 const SYSTEM_PROMPT = `
 ## Role

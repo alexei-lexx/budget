@@ -1,33 +1,21 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
-import { Agent, AgentTraceMessage } from "../ports/agent-types";
+import { Agent, AgentContext, AgentTraceMessage } from "../ports/agent-types";
 import {
   type AssistantInput,
   AssistantService,
   AssistantServiceImpl,
 } from "./assistant-service";
 
-const createMockAssistantAgent = (): Mocked<
-  Agent<{
-    isVoiceInput: boolean;
-    today: string;
-    userId: string;
-  }>
-> => ({
+const createMockAssistantAgent = (): Mocked<Agent<AgentContext>> => ({
   invoke: vi.fn(),
 });
 
 describe("AssistantService", () => {
   let service: AssistantService;
   let userId: string;
-  let mockAssistantAgent: Mocked<
-    Agent<{
-      isVoiceInput: boolean;
-      today: string;
-      userId: string;
-    }>
-  >;
+  let mockAssistantAgent: Mocked<Agent<AgentContext>>;
 
   beforeEach(() => {
     mockAssistantAgent = createMockAssistantAgent();

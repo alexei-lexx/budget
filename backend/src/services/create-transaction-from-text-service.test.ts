@@ -3,6 +3,7 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Agent,
+  AgentContext,
   AgentTraceMessage,
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../ports/agent-types";
@@ -12,9 +13,7 @@ import { createMockTransactionService } from "../test-utils/services/transaction
 import { CreateTransactionFromTextService } from "./create-transaction-from-text-service";
 import { TransactionService } from "./transaction-service";
 
-const createMockCreateTransactionAgent = (): Mocked<
-  Agent<{ userId: string; isVoiceInput: boolean; today: string }>
-> => ({
+const createMockCreateTransactionAgent = (): Mocked<Agent<AgentContext>> => ({
   invoke: vi.fn(),
 });
 
@@ -22,9 +21,7 @@ describe("CreateTransactionFromTextService", () => {
   const userId = faker.string.uuid();
   const text = "coffee at starbucks for 5 euros";
 
-  let mockCreateTransactionAgent: Mocked<
-    Agent<{ userId: string; isVoiceInput: boolean; today: string }>
-  >;
+  let mockCreateTransactionAgent: Mocked<Agent<AgentContext>>;
   let mockTransactionService: Mocked<TransactionService>;
   let service: CreateTransactionFromTextService;
 
