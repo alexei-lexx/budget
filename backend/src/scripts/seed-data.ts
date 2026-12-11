@@ -1,31 +1,25 @@
 #!/usr/bin/env ts-node
 
-import { DeleteCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
-import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import {
-  resolveAccountRepository,
-  resolveCategoryRepository,
+  resolveAccountService,
+  resolveCategoryService,
   resolveTransactionService,
-  resolveUserRepository,
   resolveUserService,
 } from "../dependencies";
-import { Account } from "../models/account";
-import { Category } from "../models/category";
 import { toDateString } from "../types/date-string";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { truncateTable } from "../utils/dynamodb-helpers";
 import { normalizeAndValidateEmail } from "../utils/email";
 import { requireEnv } from "../utils/require-env";
+import { unwrapResultOrThrowAs } from "../utils/result";
 
 // Initialize DynamoDB client
 const dynamoClient = createDynamoDBDocumentClient();
 
-// Initialize repositories
-const accountRepository = resolveAccountRepository();
-const categoryRepository = resolveCategoryRepository();
-const userRepository = resolveUserRepository();
-
 // Initialize services
+const accountService = resolveAccountService();
+const categoryService = resolveCategoryService();
 const transactionService = resolveTransactionService();
 const userService = resolveUserService();
 
@@ -35,43 +29,20 @@ const userService = resolveUserService();
 async function truncateTables(): Promise<void> {
   console.log("Clearing existing data...\n");
 
-  const tables = [
-    requireEnv("ACCOUNTS_TABLE_NAME"),
-    requireEnv("CATEGORIES_TABLE_NAME"),
-    requireEnv("TRANSACTIONS_TABLE_NAME"),
-  ];
+  await truncateTable(dynamoClient, requireEnv("ACCOUNTS_TABLE_NAME"), {
+    partitionKey: "userId",
+    sortKey: "id",
+  });
 
-  for (const tableName of tables) {
-    if (!tableName) continue;
+  await truncateTable(dynamoClient, requireEnv("CATEGORIES_TABLE_NAME"), {
+    partitionKey: "userId",
+    sortKey: "id",
+  });
 
-    try {
-      const scanCommand = new ScanCommand({ TableName: tableName });
-      const result = await dynamoClient.send(scanCommand);
-
-      if (result.Items && result.Items.length > 0) {
-        for (const item of result.Items) {
-          // Get primary keys from item based on table structure
-          let deleteCommand;
-          if (tableName === process.env["USERS_TABLE_NAME"]) {
-            deleteCommand = new DeleteCommand({
-              TableName: tableName,
-              Key: { id: item["id"] },
-            });
-          } else {
-            // Accounts, Categories, Transactions all use userId + id
-            deleteCommand = new DeleteCommand({
-              TableName: tableName,
-              Key: { userId: item["userId"], id: item["id"] },
-            });
-          }
-          await dynamoClient.send(deleteCommand);
-        }
-        console.log(`✓ Cleared ${tableName}`);
-      }
-    } catch (error) {
-      console.error(`Failed to clear ${tableName}:`, error);
-    }
-  }
+  await truncateTable(dynamoClient, requireEnv("TRANSACTIONS_TABLE_NAME"), {
+    partitionKey: "userId",
+    sortKey: "id",
+  });
 
   console.log();
 }
@@ -97,13 +68,15 @@ async function createAccounts(userId: string): Promise<string[]> {
 
   const accountIds: string[] = [];
   for (const config of accountsConfig) {
-    const account = Account.create({
-      userId,
-      name: config.name,
-      currency: config.currency,
-      initialBalance: config.initialBalance,
-    });
-    await accountRepository.create(account);
+    const account = unwrapResultOrThrowAs(
+      await accountService.createAccount({
+        userId,
+        name: config.name,
+        currency: config.currency,
+        initialBalance: config.initialBalance,
+      }),
+      Error,
+    );
     accountIds.push(account.id);
     console.log(`✓ Created account: ${account.name} (${account.currency})`);
   }
@@ -130,26 +103,30 @@ async function createCategories(userId: string): Promise<{
 
   // Create income categories
   for (const name of incomeNames) {
-    const category = Category.create({
-      userId,
-      name,
-      type: "INCOME",
-      excludeFromReports: false,
-    });
-    await categoryRepository.create(category);
+    const category = unwrapResultOrThrowAs(
+      await categoryService.createCategory({
+        userId,
+        name,
+        type: "INCOME",
+        excludeFromReports: false,
+      }),
+      Error,
+    );
     categoryIds.income.push(category.id);
     console.log(`✓ Created income category: ${name}`);
   }
 
   // Create expense categories
   for (const name of expenseNames) {
-    const category = Category.create({
-      userId,
-      name,
-      type: "EXPENSE",
-      excludeFromReports: false,
-    });
-    await categoryRepository.create(category);
+    const category = unwrapResultOrThrowAs(
+      await categoryService.createCategory({
+        userId,
+        name,
+        type: "EXPENSE",
+        excludeFromReports: false,
+      }),
+      Error,
+    );
     categoryIds.expense.push(category.id);
     console.log(`✓ Created expense category: ${name}`);
   }
@@ -246,7 +223,7 @@ async function createTransactions(
         userId,
       );
 
-      Result.getOrThrowWith(result, (error) => new Error(error));
+      unwrapResultOrThrowAs(result, Error);
     }
 
     // Create 30 expense transactions
@@ -287,7 +264,7 @@ async function createTransactions(
         userId,
       );
 
-      Result.getOrThrowWith(result, (error) => new Error(error));
+      unwrapResultOrThrowAs(result, Error);
     }
 
     console.log(
@@ -324,15 +301,15 @@ async function main() {
     const devUserEmail = process.env["DEV_USER_EMAIL"]?.trim();
     if (devUserEmail) {
       console.log("Creating the dev user from DEV_USER_EMAIL...\n");
-      Result.getOrThrowWith(
+      unwrapResultOrThrowAs(
         await userService.ensureUser(normalizeAndValidateEmail(devUserEmail)),
-        (error) => new Error(error),
+        Error,
       );
     }
 
     // Get existing users
     console.log("Fetching existing users from database...\n");
-    const users = await userRepository.findMany();
+    const users = unwrapResultOrThrowAs(await userService.getUsers(), Error);
 
     if (users.length === 0) {
       console.warn("⚠️  No users found in the database");

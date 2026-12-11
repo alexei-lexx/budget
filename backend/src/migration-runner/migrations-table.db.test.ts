@@ -1,7 +1,7 @@
 import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { truncateTable } from "../test-utils/dynamodb-helpers";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { truncateTable } from "../utils/dynamodb-helpers";
 import {
   acquireLock,
   isExecuted,

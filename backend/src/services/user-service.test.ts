@@ -99,6 +99,24 @@ describe("UserService", () => {
     });
   });
 
+  describe("getUsers", () => {
+    // Happy path
+
+    it("returns all users", async () => {
+      // Arrange
+      const users = [fakeUser(), fakeUser()];
+      // Returns stored users
+      mockUserRepository.findMany.mockResolvedValue(users);
+
+      // Act
+      const result = await service.getUsers();
+
+      // Assert
+      expect(result).toEqual(Result.succeed(users));
+      expect(mockUserRepository.findMany).toHaveBeenCalledWith();
+    });
+  });
+
   describe("ensureUser", () => {
     // Happy path
 

@@ -6,7 +6,6 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repository-error";
-import { truncateTable } from "../test-utils/dynamodb-helpers";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
@@ -20,6 +19,7 @@ import {
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toDateString } from "../types/date-string";
 import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTransactionRepository } from "./dyn-transaction-repository";
 

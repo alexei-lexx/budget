@@ -59,6 +59,10 @@ export class UserService {
     return Result.succeed(this.buildSettingsData(user));
   }
 
+  async getUsers(): Promise<Result.Result<User[], string>> {
+    return Result.succeed(await this.userRepository.findMany());
+  }
+
   async updateSettings({
     userId,
     interfaceLanguage,
