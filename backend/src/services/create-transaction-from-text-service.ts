@@ -4,10 +4,12 @@ import { z } from "zod";
 import { Transaction } from "../models/transaction";
 import {
   Agent,
+  AgentContext,
   AgentTraceMessage,
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../ports/agent-types";
 import { Logger } from "../ports/logger";
+import { toDateString } from "../types/date-string";
 import { TransactionService } from "./transaction-service";
 
 const createdTransactionSchema = z.discriminatedUnion("success", [
@@ -35,11 +37,7 @@ type CreateTransactionFromTextOutput = Result.Result<
 >;
 
 export class CreateTransactionFromTextService {
-  private createTransactionAgent: Agent<{
-    isVoiceInput: boolean;
-    today: string;
-    userId: string;
-  }>;
+  private createTransactionAgent: Agent<AgentContext>;
   private logger: Logger;
   private transactionService: TransactionService;
 
@@ -48,11 +46,7 @@ export class CreateTransactionFromTextService {
     logger,
     transactionService,
   }: {
-    createTransactionAgent: Agent<{
-      isVoiceInput: boolean;
-      today: string;
-      userId: string;
-    }>;
+    createTransactionAgent: Agent<AgentContext>;
     logger: Logger;
     transactionService: TransactionService;
   }) {
@@ -81,7 +75,7 @@ export class CreateTransactionFromTextService {
         context: {
           userId,
           isVoiceInput,
-          today: Temporal.Now.plainDateISO().toString(),
+          today: toDateString(Temporal.Now.plainDateISO().toString()),
         },
       },
     );

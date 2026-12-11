@@ -5,7 +5,10 @@ import {
   dynamicSystemPromptMiddleware,
   toolCallLimitMiddleware,
 } from "langchain";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
+import {
+  AgentContext,
+  CREATE_TRANSACTION_TOOL_NAME,
+} from "../../ports/agent-types";
 import { Logger } from "../../ports/logger";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import { AccountService } from "../../services/account-service";
@@ -20,7 +23,7 @@ import { createGetCategoriesTool } from "../tools/get-categories";
 import { createGetTransactionsTool } from "../tools/get-transactions";
 import { sumTool } from "../tools/math";
 import { withModelOutput } from "../tools/with-model-output";
-import { AgentContext, agentContextSchema } from "./agent-context";
+import { agentContextSchema } from "./agent-context";
 
 const SYSTEM_PROMPT_TEMPLATE = `
 ## Role

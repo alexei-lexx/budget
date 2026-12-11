@@ -1,3 +1,5 @@
+import { DateString } from "../types/date-string";
+
 export const CREATE_TRANSACTION_TOOL_NAME = "create_transaction";
 
 export interface AgentMessage {
@@ -52,3 +54,10 @@ export interface Agent<TContext extends Record<string, unknown>> {
     toolExecutions: ToolExecution[];
   }>;
 }
+
+/* eslint-disable-next-line "@typescript-eslint/consistent-type-definitions" */
+export type AgentContext = {
+  isVoiceInput: boolean;
+  today: DateString;
+  userId: string;
+};
