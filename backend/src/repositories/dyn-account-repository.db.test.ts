@@ -8,7 +8,7 @@ import {
 } from "../ports/repository-error";
 import { fakeCreateAccountInput } from "../test-utils/models/account-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynAccountRepository } from "./dyn-account-repository";

@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { TrendPreset } from "../models/trend-preset";
 import { fakeCreateTrendPresetInput } from "../test-utils/models/trend-preset-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTrendPresetRepository } from "./dyn-trend-preset-repository";

@@ -18,7 +18,7 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repository-error";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { buildUpdateAccountItem } from "./dyn-account-repository";
 import {
   buildCreateTransactionItem,

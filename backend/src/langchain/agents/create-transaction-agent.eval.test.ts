@@ -28,7 +28,7 @@ import {
 import { fakeUser } from "../../test-utils/models/user-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { DateString, toDateString } from "../../types/date-string";
-import { createDynamoDBDocumentClient } from "../../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../../utils/dynamodb-client";
 import { truncateAllTables } from "../../utils/dynamodb-helpers";
 import { createCreateTransactionAgent } from "./create-transaction-agent";
 

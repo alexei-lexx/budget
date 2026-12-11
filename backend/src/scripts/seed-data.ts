@@ -8,7 +8,7 @@ import {
   resolveUserService,
 } from "../dependencies";
 import { toDateString } from "../types/date-string";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { normalizeAndValidateEmail } from "../utils/email";
 import { requireEnv } from "../utils/require-env";

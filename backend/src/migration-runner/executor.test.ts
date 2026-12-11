@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock the operations modules
 vi.mock("./migrations-table");
-vi.mock("../utils/dynamo-client");
+vi.mock("../utils/dynamodb-client");
 
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { executeMigrations } from "./executor";
 import {
   acquireLock,

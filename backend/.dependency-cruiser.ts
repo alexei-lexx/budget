@@ -17,6 +17,26 @@ const config: IConfiguration = {
         path: "^src/test-utils/",
       },
     },
+    {
+      name: "not-to-dynamodb-utils",
+      comment:
+        "This module uses a DynamoDB util. Only the data layer, scripts and tests can use DynamoDB utils. " +
+        "Other code must go through repositories.",
+      severity: "error",
+      from: {
+        pathNot: [
+          "[.]test[.]ts$",
+          "^src/dependencies[.]ts$",
+          "^src/migration-runner/",
+          "^src/migrations/",
+          "^src/repositories/dyn",
+          "^src/scripts/",
+        ],
+      },
+      to: {
+        path: "^src/utils/dynamodb",
+      },
+    },
 
     // General hygiene rules (from depcruise --init, adjusted).
 

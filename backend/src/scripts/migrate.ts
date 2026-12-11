@@ -1,6 +1,6 @@
 import { runMigrations } from "../migration-runner";
 import * as migrations from "../migrations";
-import { createDynamoDBClient } from "../utils/dynamo-client";
+import { createDynamoDBClient } from "../utils/dynamodb-client";
 
 /**
  * Local migration script
