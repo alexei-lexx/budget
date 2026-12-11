@@ -48,7 +48,7 @@ import {
   createAsyncSingleton,
   createSingleton,
 } from "./utils/dependency-injection";
-import { createDynamoDBClient } from "./utils/dynamo-client";
+import { createDynamoDBClient } from "./utils/dynamodb-client";
 import {
   requireEnv,
   requireFloatEnv,

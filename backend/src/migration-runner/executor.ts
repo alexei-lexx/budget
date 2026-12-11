@@ -1,5 +1,5 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { MigrationRunnerError } from "./migration-runner-error";
 import {
   acquireLock,

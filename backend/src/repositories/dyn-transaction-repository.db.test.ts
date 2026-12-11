@@ -18,7 +18,7 @@ import {
 } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toDateString } from "../types/date-string";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTransactionRepository } from "./dyn-transaction-repository";

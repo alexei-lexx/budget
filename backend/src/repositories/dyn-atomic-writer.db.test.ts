@@ -3,7 +3,7 @@ import { VersionConflictError } from "../ports/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { requireEnv } from "../utils/require-env";
 import { DynAccountRepository } from "./dyn-account-repository";
 import { DynAtomicWriter } from "./dyn-atomic-writer";

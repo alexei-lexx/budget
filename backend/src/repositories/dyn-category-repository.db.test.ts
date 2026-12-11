@@ -7,7 +7,7 @@ import {
 } from "../ports/repository-error";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createDynamoDBDocumentClient } from "../utils/dynamo-client";
+import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynCategoryRepository } from "./dyn-category-repository";

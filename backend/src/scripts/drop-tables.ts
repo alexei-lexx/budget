@@ -4,7 +4,7 @@ import {
   DeleteTableCommand,
   ListTablesCommand,
 } from "@aws-sdk/client-dynamodb";
-import { createDynamoDBClient } from "../utils/dynamo-client";
+import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { tableExists, tables } from "./table-definitions";
 
 const client = createDynamoDBClient();
