@@ -3,12 +3,16 @@ import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
+import {
+  resolveApolloServer,
+  resolveGraphQLContextFactory,
+} from "./dependencies";
 import { createAuthenticatedMcpServer } from "./mcp/server";
-import { server as apolloServer, createContext } from "./server";
 
 const PORT = Number(process.env["BACKEND_PORT"] || 4100);
 
 (async () => {
+  const apolloServer = resolveApolloServer();
   await apolloServer.start();
 
   const app = express();
@@ -18,7 +22,8 @@ const PORT = Number(process.env["BACKEND_PORT"] || 4100);
     cors(),
     bodyParser.json(),
     expressMiddleware(apolloServer, {
-      context: async ({ req }) => createContext({ headers: req.headers }),
+      context: ({ req }) =>
+        resolveGraphQLContextFactory()({ headers: req.headers }),
     }),
   );
 

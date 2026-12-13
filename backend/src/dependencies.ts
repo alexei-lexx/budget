@@ -4,6 +4,8 @@ import * as openai from "@langchain/openai";
 import { initChatModel } from "langchain";
 import { registerProviderForBundling } from "langchain/chat_models/universal";
 import { JwtAuthService } from "./auth/jwt-auth";
+import { createContext } from "./graphql/create-context";
+import { createApolloServer } from "./graphql/server";
 import { createAssistantAgent } from "./langchain/agents/assistant-agent";
 import { createCreateTransactionAgent } from "./langchain/agents/create-transaction-agent";
 import { LangChainAgent } from "./langchain/langchain-agent";
@@ -60,6 +62,36 @@ registerProviderForBundling("openai", openai);
 
 // Logging
 export const resolveLogger = createSingleton(() => new ConsoleLogger());
+
+// Apollo GraphQL
+export const resolveApolloServer = createSingleton(() =>
+  createApolloServer(resolveLogger()),
+);
+
+export const resolveGraphQLContextFactory = createSingleton(
+  () =>
+    async (req: { headers: Record<string, string | string[] | undefined> }) =>
+      createContext(req, {
+        accountRepository: resolveAccountRepository(),
+        accountService: resolveAccountService(),
+        assistantChatService: await resolveAssistantChatService(),
+        byCategoryReportService: resolveByCategoryReportService(),
+        categoryRepository: resolveCategoryRepository(),
+        categoryService: resolveCategoryService(),
+        createTransactionFromTextService:
+          await resolveCreateTransactionFromTextService(),
+        currencyService: resolveCurrencyService(),
+        expenseTrendService: resolveExpenseTrendService(),
+        jwtAuthService: resolveJwtAuthService(),
+        logger: resolveLogger(),
+        telegramBotService: resolveTelegramBotService(),
+        transactionService: resolveTransactionService(),
+        transferService: resolveTransferService(),
+        trendPresetService: resolveTrendPresetService(),
+        userRepository: resolveUserRepository(),
+        userService: resolveUserService(),
+      }),
+);
 
 // Auth
 export const resolveJwtAuthService = createSingleton(

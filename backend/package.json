@@ -8,7 +8,7 @@
     "build:bundle:web": "esbuild src/lambdas/web.ts --bundle --platform=node --format=esm --external:@aws-sdk/* --outfile=dist/web-lambda.mjs --banner:js=\"$(cat src/lambdas/esm-banner.ts)\"",
     "build:bundle": "npm run build:bundle:web && npm run build:bundle:background-job && npm run build:bundle:migrate",
     "build:clean": "rm -rf dist",
-    "build:schema": "mkdir -p dist/graphql && cp src/graphql/schema.graphql dist/graphql/",
+    "build:schema": "mkdir -p dist && cp src/graphql/schema.graphql dist/",
     "build": "npm run codegen && npm run typecheck && npm run build:clean && npm run build:bundle && npm run build:schema",
     "codegen": "graphql-codegen --config codegen.ts",
     "db:create": "dotenvx run --verbose -- tsx src/scripts/create-tables.ts",
