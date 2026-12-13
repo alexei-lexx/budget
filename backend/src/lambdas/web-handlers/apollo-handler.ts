@@ -1,24 +1,33 @@
+import { ApolloServerErrorCode } from "@apollo/server/errors";
 import {
   handlers,
   startServerAndCreateLambdaHandler,
 } from "@as-integrations/aws-lambda";
-import { resolveLogger } from "../../dependencies";
-import { createContext, server } from "../../server";
+import { GraphQLError } from "graphql";
+import {
+  resolveApolloServer,
+  resolveGraphQLContextFactory,
+  resolveLogger,
+} from "../../dependencies";
 
 export const apolloHandler = startServerAndCreateLambdaHandler(
-  server,
+  resolveApolloServer(),
   handlers.createAPIGatewayProxyEventV2RequestHandler(),
   {
     context: async ({ event }) => {
       try {
-        return await createContext({
+        return await resolveGraphQLContextFactory()({
           headers: event.headers || {},
         });
       } catch (error) {
         // Apollo swallows context errors into GraphQL responses without logging them.
         // Log explicitly so they appear in CloudWatch.
         resolveLogger().error("Context creation failed:", error);
-        throw error;
+        // Apollo sends the message of a non-GraphQLError to the client.
+        // Throw a GraphQLError so the client does not see internal details.
+        throw new GraphQLError("Internal server error", {
+          extensions: { code: ApolloServerErrorCode.INTERNAL_SERVER_ERROR },
+        });
       }
     },
   },
