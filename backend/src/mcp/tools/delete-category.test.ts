@@ -9,7 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { toCategoryDto } from "../../langchain/tools/category-dto";
+import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";

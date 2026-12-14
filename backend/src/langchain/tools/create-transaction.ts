@@ -1,6 +1,7 @@
 import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
+import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import {
@@ -9,7 +10,6 @@ import {
 } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { agentContextSchema } from "../agents/agent-context";
-import { toTransactionDto } from "./transaction-dto";
 
 const schema = z.object({
   accountId: z.uuid().describe("Account ID to associate the transaction with"),

@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   TransactionDto,
   toTransactionDto,
-} from "../../langchain/tools/transaction-dto";
+} from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
 import {
   CreateCompoundTransactionServiceInput,

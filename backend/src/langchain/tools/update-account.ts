@@ -1,10 +1,10 @@
 import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
+import { toAccountDto } from "../../agent-dtos/account-dto";
 import { UpdateAccountInput as UpdateAccountServiceInput } from "../../models/account";
 import { AccountService } from "../../services/account-service";
 import { agentContextSchema } from "../agents/agent-context";
-import { toAccountDto } from "./account-dto";
 
 const schema = z
   .object({

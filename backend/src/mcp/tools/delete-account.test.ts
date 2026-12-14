@@ -9,7 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { toAccountDto } from "../../langchain/tools/account-dto";
+import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";

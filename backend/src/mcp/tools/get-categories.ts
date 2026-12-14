@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { z } from "zod";
-import { CategoryDto, toCategoryDto } from "../../langchain/tools/category-dto";
+import { CategoryDto, toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
 import { ENTITY_SCOPES, EntityScope } from "../../types/entity-scope";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
