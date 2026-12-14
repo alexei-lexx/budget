@@ -53,13 +53,13 @@ const initializeRequestBody = JSON.stringify({
 });
 
 describe("mcpHandler", () => {
-  const mockCreateMcpServer =
-    vi.fn<(token: string | null) => Promise<McpServer | null>>();
+  const mockMcpServerFactory =
+    vi.fn<ReturnType<typeof resolveMcpServerFactory>>();
 
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(resolveMcpServerFactory).mockReturnValue(mockCreateMcpServer);
+    vi.mocked(resolveMcpServerFactory).mockReturnValue(mockMcpServerFactory);
   });
 
   // Happy path
@@ -75,7 +75,7 @@ describe("mcpHandler", () => {
     async ({ isBase64Encoded, body }) => {
       // Arrange
       // Authenticated server returned for valid token
-      mockCreateMcpServer.mockResolvedValue(
+      mockMcpServerFactory.mockResolvedValue(
         new McpServer({ name: "test-mcp-server", version: "0.0.0" }),
       );
 
@@ -95,7 +95,7 @@ describe("mcpHandler", () => {
         name: "test-mcp-server",
         version: "0.0.0",
       });
-      expect(mockCreateMcpServer).toHaveBeenCalledWith("valid-token");
+      expect(mockMcpServerFactory).toHaveBeenCalledWith("valid-token");
     },
   );
 
@@ -103,7 +103,8 @@ describe("mcpHandler", () => {
 
   it("returns 401 when no authenticated server is returned", async () => {
     // Arrange
-    mockCreateMcpServer.mockResolvedValue(null);
+    // No authenticated server returned for missing token
+    mockMcpServerFactory.mockResolvedValue(null);
 
     const event = buildEvent({ body: initializeRequestBody });
 
@@ -112,6 +113,6 @@ describe("mcpHandler", () => {
 
     // Assert
     expect(result).toEqual({ statusCode: 401, body: "Unauthorized" });
-    expect(mockCreateMcpServer).toHaveBeenCalledWith(null);
+    expect(mockMcpServerFactory).toHaveBeenCalledWith(null);
   });
 });

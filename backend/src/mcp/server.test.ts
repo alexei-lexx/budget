@@ -4,7 +4,8 @@ import {
   McpServer,
   Tool,
 } from "@modelcontextprotocol/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { UserRepository } from "../ports/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
@@ -44,20 +45,23 @@ async function listToolNames(server: McpServer): Promise<string[]> {
 }
 
 describe("createAuthenticatedMcpServer", () => {
-  const mockUserRepository = createMockUserRepository();
-
-  const deps = {
-    accountService: createMockAccountService(),
-    aggregateTransactionsService: createMockAggregateTransactionsService(),
-    categoryService: createMockCategoryService(),
-    logger: createMockLogger(),
-    transactionRepository: createMockTransactionRepository(),
-    transactionService: createMockTransactionService(),
-    userRepository: mockUserRepository,
-  };
+  let deps: Parameters<typeof createAuthenticatedMcpServer>[1];
+  let mockUserRepository: Mocked<UserRepository>;
 
   beforeEach(() => {
     vi.clearAllMocks();
+
+    mockUserRepository = createMockUserRepository();
+
+    deps = {
+      accountService: createMockAccountService(),
+      aggregateTransactionsService: createMockAggregateTransactionsService(),
+      categoryService: createMockCategoryService(),
+      logger: createMockLogger(),
+      transactionRepository: createMockTransactionRepository(),
+      transactionService: createMockTransactionService(),
+      userRepository: mockUserRepository,
+    };
   });
 
   // Happy path
