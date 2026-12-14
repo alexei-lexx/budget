@@ -9,7 +9,7 @@ The **Repository Pattern** abstracts data storage behind a collection-like inter
 
 **Structure**: define the interface first, then implement it.
 
-- Interface: `backend/src/services/ports/` — e.g., `AccountRepository` in `account-repository.ts`
+- Interface: `backend/src/ports/` — e.g., `AccountRepository` in `account-repository.ts`
 - Implementation: `backend/src/repositories/` — e.g., `DynAccountRepository` in `dyn-account-repository.ts`
 
 ## Rules
