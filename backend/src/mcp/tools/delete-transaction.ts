@@ -33,7 +33,7 @@ export async function deleteTransaction(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const lookup = await transactionService.getTransactionById(id, userId);
+  const lookup = await transactionService.getById(id, userId);
   if (Result.isFailure(lookup)) return lookup;
 
   if (!isRecentlyCreated(lookup.success.createdAt)) {
@@ -42,7 +42,7 @@ export async function deleteTransaction(
     );
   }
 
-  const result = await transactionService.deleteTransaction(id, userId);
+  const result = await transactionService.delete(id, userId);
 
   return Result.map(result, toTransactionDto);
 }

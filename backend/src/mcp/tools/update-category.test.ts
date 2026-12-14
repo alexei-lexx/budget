@@ -30,9 +30,7 @@ describe("updateCategory", () => {
       isArchived: false,
     });
     // Persists and returns updated category
-    mockCategoryService.updateCategory.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockCategoryService.update.mockResolvedValue(Result.succeed(updated));
 
     // Act
     const result = await updateCategory(
@@ -56,7 +54,7 @@ describe("updateCategory", () => {
         isArchived: false,
       }),
     );
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       updated.id,
       userId,
       {
@@ -71,7 +69,7 @@ describe("updateCategory", () => {
     // Arrange
     const categoryId = faker.string.uuid();
     // Persists and returns updated category
-    mockCategoryService.updateCategory.mockResolvedValue(
+    mockCategoryService.update.mockResolvedValue(
       Result.succeed(fakeCategory()),
     );
 
@@ -82,7 +80,7 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       categoryId,
       userId,
       { name: "Renamed Only" },
@@ -104,7 +102,7 @@ describe("updateCategory", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockCategoryService.updateCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.update).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -125,7 +123,7 @@ describe("updateCategory", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Category name already exists
-    mockCategoryService.updateCategory.mockResolvedValue(
+    mockCategoryService.update.mockResolvedValue(
       Result.fail('Category "Groceries" already exists'),
     );
 
@@ -147,9 +145,7 @@ describe("updateCategory", () => {
     // Arrange
     // Category service rejects
     const errorMessage = faker.lorem.sentence();
-    mockCategoryService.updateCategory.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockCategoryService.update.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = updateCategory(

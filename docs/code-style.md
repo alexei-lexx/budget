@@ -38,8 +38,9 @@ Finder method names MUST show cardinality and error behavior.
 **Prefixes**:
 
 - `findOne` — returns one instance, or `null` if not found
-- `findMany` — returns an array of instances (empty if nothing matches, never `null`)
-- `get` — returns one instance and throws if not found (use when absence is a program error)
+- `findMany` — returns an array or an array-like object (empty if nothing matches)
+- `get` — returns one instance, or fails explicitly if not found (throws an error or returns a failure result)
+  - Use when absence is a program error
 
 ## Method Ordering
 

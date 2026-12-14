@@ -18,7 +18,7 @@ describe("CurrencyService", () => {
     userId = faker.string.uuid();
   });
 
-  describe("getSupportedCurrencies", () => {
+  describe("computeSupportedCurrencies", () => {
     // Happy path
 
     it("returns full alphabetical list when user has no accounts", async () => {
@@ -28,7 +28,7 @@ describe("CurrencyService", () => {
       mockAccountRepository.findManyByUserId.mockResolvedValue([]);
 
       // Act
-      const result = await service.getSupportedCurrencies({ userId });
+      const result = await service.computeSupportedCurrencies({ userId });
 
       // Assert
       expect(result).toEqual(Result.succeed([...SUPPORTED_CURRENCIES]));
@@ -48,7 +48,7 @@ describe("CurrencyService", () => {
       ]);
 
       // Act
-      const result = await service.getSupportedCurrencies({ userId });
+      const result = await service.computeSupportedCurrencies({ userId });
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
@@ -79,9 +79,9 @@ describe("CurrencyService", () => {
       );
 
       // Act & Assert
-      await expect(service.getSupportedCurrencies({ userId })).rejects.toThrow(
-        "db down",
-      );
+      await expect(
+        service.computeSupportedCurrencies({ userId }),
+      ).rejects.toThrow("db down");
     });
   });
 });

@@ -34,7 +34,7 @@ export async function createCategory(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await categoryService.createCategory({
+  const result = await categoryService.create({
     userId,
     name,
     type,

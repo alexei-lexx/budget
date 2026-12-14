@@ -22,7 +22,9 @@ export interface UserSettingsData {
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async ensureUser(email: string): Promise<Result.Result<User, string>> {
+  async findOrCreateByEmail(
+    email: string,
+  ): Promise<Result.Result<User, string>> {
     const existing = await this.userRepository.findOneByEmail(email);
 
     if (existing) {
@@ -59,7 +61,7 @@ export class UserService {
     return Result.succeed(this.buildSettingsData(user));
   }
 
-  async getUsers(): Promise<Result.Result<User[], string>> {
+  async findMany(): Promise<Result.Result<User[], string>> {
     return Result.succeed(await this.userRepository.findMany());
   }
 

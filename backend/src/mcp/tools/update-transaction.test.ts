@@ -27,9 +27,7 @@ describe("updateTransaction", () => {
   it("updates transaction and returns updated fields", async () => {
     // Arrange
     const updated = fakeTransaction();
-    mockTransactionService.updateTransaction.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockTransactionService.update.mockResolvedValue(Result.succeed(updated));
 
     // Act
     const result = await updateTransaction(
@@ -48,7 +46,7 @@ describe("updateTransaction", () => {
 
     // Assert
     expect(result).toEqual(Result.succeed(toTransactionDto(updated)));
-    expect(mockTransactionService.updateTransaction).toHaveBeenCalledWith(
+    expect(mockTransactionService.update).toHaveBeenCalledWith(
       "transaction-id-123",
       userId,
       {
@@ -65,7 +63,7 @@ describe("updateTransaction", () => {
   it("passes only supplied fields to service", async () => {
     // Arrange
     const transactionId = faker.string.uuid();
-    mockTransactionService.updateTransaction.mockResolvedValue(
+    mockTransactionService.update.mockResolvedValue(
       Result.succeed(fakeTransaction()),
     );
 
@@ -76,7 +74,7 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(mockTransactionService.updateTransaction).toHaveBeenCalledWith(
+    expect(mockTransactionService.update).toHaveBeenCalledWith(
       transactionId,
       userId,
       { amount: 20 },
@@ -86,7 +84,7 @@ describe("updateTransaction", () => {
   it("passes explicit null through for categoryId and description to clear them", async () => {
     // Arrange
     const transactionId = faker.string.uuid();
-    mockTransactionService.updateTransaction.mockResolvedValue(
+    mockTransactionService.update.mockResolvedValue(
       Result.succeed(fakeTransaction()),
     );
 
@@ -102,7 +100,7 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(mockTransactionService.updateTransaction).toHaveBeenCalledWith(
+    expect(mockTransactionService.update).toHaveBeenCalledWith(
       transactionId,
       userId,
       { categoryId: null, description: null },
@@ -124,7 +122,7 @@ describe("updateTransaction", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockTransactionService.updateTransaction).not.toHaveBeenCalled();
+    expect(mockTransactionService.update).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -145,9 +143,7 @@ describe("updateTransaction", () => {
   it("propagates error when service throws", async () => {
     // Arrange
     const errorMessage = faker.lorem.sentence();
-    mockTransactionService.updateTransaction.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockTransactionService.update.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = updateTransaction(

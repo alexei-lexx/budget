@@ -23,16 +23,13 @@ describe("getAccounts", () => {
 
   it("scopes lookup to given userId and scope", async () => {
     // Arrange
-    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
 
     // Act
     await getAccounts({ scope: "ALL", guideTokens: [validGuideToken] }, deps);
 
     // Assert
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledWith(
-      userId,
-      "ALL",
-    );
+    expect(mockAccountService.findMany).toHaveBeenCalledWith(userId, "ALL");
   });
 
   it("returns account details", async () => {
@@ -42,9 +39,7 @@ describe("getAccounts", () => {
       currency: "USD",
       isArchived: false,
     });
-    mockAccountService.getAccountsByUser.mockResolvedValue(
-      Result.succeed([account]),
-    );
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([account]));
 
     // Act
     const result = await getAccounts(
@@ -77,7 +72,7 @@ describe("getAccounts", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockAccountService.getAccountsByUser).not.toHaveBeenCalled();
+    expect(mockAccountService.findMany).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -95,9 +90,7 @@ describe("getAccounts", () => {
   it("propagates error when service throws", async () => {
     // Arrange
     const errorMessage = faker.lorem.sentence();
-    mockAccountService.getAccountsByUser.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockAccountService.findMany.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = getAccounts(

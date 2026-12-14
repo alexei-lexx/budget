@@ -33,7 +33,7 @@ export async function createAccount(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await accountService.createAccount({
+  const result = await accountService.create({
     userId,
     name,
     currency,

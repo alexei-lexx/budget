@@ -18,7 +18,7 @@ describe("TrendPresetService", () => {
     service = new TrendPresetService(trendPresetRepository);
   });
 
-  describe("getTrendPresetsByUser", () => {
+  describe("findMany", () => {
     // Happy path
 
     it("returns user's trend presets", async () => {
@@ -30,7 +30,7 @@ describe("TrendPresetService", () => {
       trendPresetRepository.findManyByUserId.mockResolvedValue(trendPresets);
 
       // Act
-      const result = await service.getTrendPresetsByUser(userId);
+      const result = await service.findMany(userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(trendPresets));
@@ -40,7 +40,7 @@ describe("TrendPresetService", () => {
     });
   });
 
-  describe("createTrendPreset", () => {
+  describe("create", () => {
     // Happy path
 
     it("creates and returns new trend preset", async () => {
@@ -53,7 +53,7 @@ describe("TrendPresetService", () => {
       });
 
       // Act
-      const result = await service.createTrendPreset(userId, input);
+      const result = await service.create(userId, input);
 
       // Assert
       expect(result).toEqual(
@@ -85,7 +85,7 @@ describe("TrendPresetService", () => {
       const input = fakeCreateTrendPresetServiceInput({ lookback: 25 });
 
       // Act
-      const result = await service.createTrendPreset(userId, input);
+      const result = await service.create(userId, input);
 
       // Assert
       expect(result).toEqual(
@@ -104,13 +104,11 @@ describe("TrendPresetService", () => {
       trendPresetRepository.create.mockRejectedValue(error);
 
       // Act & Assert
-      await expect(service.createTrendPreset(userId, input)).rejects.toThrow(
-        error,
-      );
+      await expect(service.create(userId, input)).rejects.toThrow(error);
     });
   });
 
-  describe("deleteTrendPreset", () => {
+  describe("delete", () => {
     // Happy path
 
     it("deletes trend preset", async () => {
@@ -118,7 +116,7 @@ describe("TrendPresetService", () => {
       const id = faker.string.uuid();
 
       // Act
-      const result = await service.deleteTrendPreset(userId, id);
+      const result = await service.delete(userId, id);
 
       // Assert
       expect(result).toEqual(Result.succeed(true));

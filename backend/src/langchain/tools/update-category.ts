@@ -58,7 +58,7 @@ export const createUpdateCategoryTool = ({
         ...(input.type !== undefined && { type: input.type }),
       };
 
-      const result = await categoryService.updateCategory(
+      const result = await categoryService.update(
         input.id,
         userId,
         serviceInput,

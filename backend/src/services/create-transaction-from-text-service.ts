@@ -151,7 +151,7 @@ export class CreateTransactionFromTextService {
 
     const transactionId = parsedTransactionData.data.data.id;
 
-    const transactionResult = await this.transactionService.getTransactionById(
+    const transactionResult = await this.transactionService.getById(
       transactionId,
       userId,
     );

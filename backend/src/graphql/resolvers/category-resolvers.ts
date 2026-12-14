@@ -16,13 +16,10 @@ export const categoryResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.categoryService.getCategoriesByUser(
-        user.id,
-        {
-          scope: "ACTIVE",
-          type: args.type ?? undefined,
-        },
-      );
+      const result = await context.categoryService.findMany(user.id, {
+        scope: "ACTIVE",
+        type: args.type ?? undefined,
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -35,7 +32,7 @@ export const categoryResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.categoryService.createCategory({
+      const result = await context.categoryService.create({
         userId: user.id,
         name: args.input.name,
         type: args.input.type,
@@ -52,7 +49,7 @@ export const categoryResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.categoryService.updateCategory(id, user.id, {
+      const result = await context.categoryService.update(id, user.id, {
         ...updateData,
         excludeFromReports: updateData.excludeFromReports ?? undefined,
         name: updateData.name ?? undefined,
@@ -74,7 +71,7 @@ export const categoryResolvers = {
       }
 
       const user = await getAuthenticatedUser(context);
-      const result = await context.categoryService.deleteCategory(id, user.id);
+      const result = await context.categoryService.delete(id, user.id);
 
       return getOrThrowBadRequest(result);
     },

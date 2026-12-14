@@ -32,9 +32,7 @@ describe("createCreateCategoryTool", () => {
     const created = fakeCategory();
 
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockCategoryService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateCategoryTool({
       categoryService: mockCategoryService,
@@ -51,7 +49,7 @@ describe("createCreateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(created)));
 
-    expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
+    expect(mockCategoryService.create).toHaveBeenCalledWith({
       userId,
       name: "Groceries",
       type: "EXPENSE",
@@ -64,9 +62,7 @@ describe("createCreateCategoryTool", () => {
     const created = fakeCategory();
 
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockCategoryService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateCategoryTool({
       categoryService: mockCategoryService,
@@ -84,7 +80,7 @@ describe("createCreateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(created)));
 
-    expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
+    expect(mockCategoryService.create).toHaveBeenCalledWith({
       userId,
       name: "Internal Transfers",
       type: "EXPENSE",
@@ -110,7 +106,7 @@ describe("createCreateCategoryTool", () => {
       createTool.invoke(input, { context: { userId: "not-a-uuid" } }),
     ).rejects.toThrow();
 
-    expect(mockCategoryService.createCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.create).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -118,7 +114,7 @@ describe("createCreateCategoryTool", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Category name already exists
-    mockCategoryService.createCategory.mockResolvedValue(
+    mockCategoryService.create.mockResolvedValue(
       Result.fail('Category "Groceries" already exists'),
     );
 

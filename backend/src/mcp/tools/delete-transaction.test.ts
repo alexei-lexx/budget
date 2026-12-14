@@ -44,14 +44,12 @@ describe("deleteTransaction", () => {
       createdAt: toDateTimeString("2000-01-02T09:30:00.000Z"),
     });
     // Finds user's transaction
-    mockTransactionService.getTransactionById.mockResolvedValue(
+    mockTransactionService.getById.mockResolvedValue(
       Result.succeed(transaction),
     );
     // Archives and returns transaction
     const archived = transaction.archive();
-    mockTransactionService.deleteTransaction.mockResolvedValue(
-      Result.succeed(archived),
-    );
+    mockTransactionService.delete.mockResolvedValue(Result.succeed(archived));
 
     // Act
     const result = await deleteTransaction(
@@ -62,12 +60,12 @@ describe("deleteTransaction", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toTransactionDto(archived)));
 
-    expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
+    expect(mockTransactionService.getById).toHaveBeenCalledWith(
       transaction.id,
       userId,
     );
 
-    expect(mockTransactionService.deleteTransaction).toHaveBeenCalledWith(
+    expect(mockTransactionService.delete).toHaveBeenCalledWith(
       transaction.id,
       userId,
     );
@@ -88,14 +86,14 @@ describe("deleteTransaction", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
-    expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
+    expect(mockTransactionService.getById).not.toHaveBeenCalled();
+    expect(mockTransactionService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when transaction is not found", async () => {
     // Arrange
     // Transaction does not exist or belongs to another user
-    mockTransactionService.getTransactionById.mockResolvedValue(
+    mockTransactionService.getById.mockResolvedValue(
       Result.fail("Transaction not found or doesn't belong to user"),
     );
 
@@ -109,7 +107,7 @@ describe("deleteTransaction", () => {
     expect(result).toEqual(
       Result.fail("Transaction not found or doesn't belong to user"),
     );
-    expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
+    expect(mockTransactionService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when transaction was created more than one hour ago", async () => {
@@ -118,7 +116,7 @@ describe("deleteTransaction", () => {
       createdAt: toDateTimeString("2000-01-02T08:00:00.000Z"),
     });
     // Finds user's old transaction
-    mockTransactionService.getTransactionById.mockResolvedValue(
+    mockTransactionService.getById.mockResolvedValue(
       Result.succeed(transaction),
     );
 
@@ -134,7 +132,7 @@ describe("deleteTransaction", () => {
         "Only transactions created within the last 1 hour can be deleted by an agent. Delete older transactions in the app.",
       ),
     );
-    expect(mockTransactionService.deleteTransaction).not.toHaveBeenCalled();
+    expect(mockTransactionService.delete).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -143,11 +141,11 @@ describe("deleteTransaction", () => {
     // Arrange
     const transaction = fakeTransaction();
     // Finds user's transaction
-    mockTransactionService.getTransactionById.mockResolvedValue(
+    mockTransactionService.getById.mockResolvedValue(
       Result.succeed(transaction),
     );
     // Rejects deletion due to some service error
-    mockTransactionService.deleteTransaction.mockResolvedValue(
+    mockTransactionService.delete.mockResolvedValue(
       Result.fail("Something went wrong"),
     );
 

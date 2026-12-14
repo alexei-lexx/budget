@@ -34,10 +34,7 @@ export async function createCompoundTransaction(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await transactionService.createCompoundTransaction(
-    input,
-    userId,
-  );
+  const result = await transactionService.createCompound(input, userId);
 
   return Result.map(result, (transactions) =>
     transactions.map(toTransactionDto),

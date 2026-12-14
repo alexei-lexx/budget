@@ -30,7 +30,7 @@ export async function deleteAccount(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const lookup = await accountService.getAccountsByUser(userId, "ACTIVE");
+  const lookup = await accountService.findMany(userId, "ACTIVE");
   if (Result.isFailure(lookup)) return Result.fail(lookup.failure);
 
   const account = lookup.success.find((candidate) => candidate.id === id);
@@ -42,7 +42,7 @@ export async function deleteAccount(
     );
   }
 
-  const result = await accountService.deleteAccount(id, userId);
+  const result = await accountService.delete(id, userId);
 
   return Result.map(result, toAccountDto);
 }

@@ -23,18 +23,15 @@ describe("getCategories", () => {
 
   it("scopes lookup to given userId and scope", async () => {
     // Arrange
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([]));
 
     // Act
     await getCategories({ scope: "ALL", guideTokens: [validGuideToken] }, deps);
 
     // Assert
-    expect(mockCategoryService.getCategoriesByUser).toHaveBeenCalledWith(
-      userId,
-      { scope: "ALL" },
-    );
+    expect(mockCategoryService.findMany).toHaveBeenCalledWith(userId, {
+      scope: "ALL",
+    });
   });
 
   it("returns category details", async () => {
@@ -44,9 +41,7 @@ describe("getCategories", () => {
       excludeFromReports: false,
       isArchived: false,
     });
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([category]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([category]));
 
     // Act
     const result = await getCategories(
@@ -80,7 +75,7 @@ describe("getCategories", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockCategoryService.getCategoriesByUser).not.toHaveBeenCalled();
+    expect(mockCategoryService.findMany).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -98,9 +93,7 @@ describe("getCategories", () => {
   it("propagates error when service throws", async () => {
     // Arrange
     const errorMessage = faker.lorem.sentence();
-    mockCategoryService.getCategoriesByUser.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockCategoryService.findMany.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = getCategories(

@@ -43,7 +43,7 @@ export class TelegramBotService {
     this.telegramBotRepository = deps.telegramBotRepository;
   }
 
-  async findOneConnectedByUserId(
+  async findOneConnected(
     userId: string,
   ): Promise<Result.Result<MaskedTelegramBot | null, string>> {
     if (!userId) {

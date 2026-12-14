@@ -14,7 +14,7 @@ export type CreateTrendPresetServiceInput = Omit<
 export class TrendPresetService {
   constructor(private trendPresetRepository: TrendPresetRepository) {}
 
-  async getTrendPresetsByUser(
+  async findMany(
     userId: string,
   ): Promise<Result.Result<TrendPreset[], string>> {
     const trendPresets =
@@ -23,7 +23,7 @@ export class TrendPresetService {
     return Result.succeed(trendPresets);
   }
 
-  async createTrendPreset(
+  async create(
     userId: string,
     input: CreateTrendPresetServiceInput,
   ): Promise<Result.Result<TrendPreset, string>> {
@@ -41,7 +41,7 @@ export class TrendPresetService {
     return Result.succeed(trendPreset);
   }
 
-  async deleteTrendPreset(
+  async delete(
     userId: string,
     id: string,
   ): Promise<Result.Result<boolean, string>> {

@@ -10,22 +10,17 @@ import { TransactionRepository } from "../ports/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
 
 export interface AccountService {
-  getAccountsByUser(
+  findMany(
     userId: string,
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>>;
-  createAccount(
-    input: CreateAccountInput,
-  ): Promise<Result.Result<Account, string>>;
-  updateAccount(
+  create(input: CreateAccountInput): Promise<Result.Result<Account, string>>;
+  update(
     id: string,
     userId: string,
     input: UpdateAccountInput,
   ): Promise<Result.Result<Account, string>>;
-  deleteAccount(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Account, string>>;
+  delete(id: string, userId: string): Promise<Result.Result<Account, string>>;
 }
 
 /**
@@ -44,7 +39,7 @@ export class AccountServiceImpl implements AccountService {
    * @param scope - Which accounts to include (active, archived, or all)
    * @returns List of accounts matching the scope
    */
-  async getAccountsByUser(
+  async findMany(
     userId: string,
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>> {
@@ -69,7 +64,7 @@ export class AccountServiceImpl implements AccountService {
    * @param input - Account creation input
    * @returns The created account, or a failure reason
    */
-  async createAccount(
+  async create(
     input: CreateAccountInput,
   ): Promise<Result.Result<Account, string>> {
     const accountResult = Result.try({
@@ -99,7 +94,7 @@ export class AccountServiceImpl implements AccountService {
    * @param input - Account update input
    * @returns The updated account, or a failure reason
    */
-  async updateAccount(
+  async update(
     id: string,
     userId: string,
     input: UpdateAccountInput,
@@ -157,7 +152,7 @@ export class AccountServiceImpl implements AccountService {
    * @param userId - User ID for authorization
    * @returns The archived account, or a failure reason
    */
-  async deleteAccount(
+  async delete(
     id: string,
     userId: string,
   ): Promise<Result.Result<Account, string>> {

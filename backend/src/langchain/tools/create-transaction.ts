@@ -50,10 +50,7 @@ export const createCreateTransactionTool = ({
       );
 
       const serviceInput: CreateTransactionServiceInput = { ...input };
-      const result = await transactionService.createTransaction(
-        serviceInput,
-        userId,
-      );
+      const result = await transactionService.create(serviceInput, userId);
 
       return Result.map(result, toTransactionDto);
     },

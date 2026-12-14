@@ -33,9 +33,7 @@ describe("createUpdateCategoryTool", () => {
     const updated = fakeCategory();
 
     // Updates and returns category
-    mockCategoryService.updateCategory.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockCategoryService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateCategoryTool({
       categoryService: mockCategoryService,
@@ -52,7 +50,7 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       categoryId,
       userId,
       { excludeFromReports: input.excludeFromReports },
@@ -65,9 +63,7 @@ describe("createUpdateCategoryTool", () => {
     const updated = fakeCategory();
 
     // Updates and returns category
-    mockCategoryService.updateCategory.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockCategoryService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateCategoryTool({
       categoryService: mockCategoryService,
@@ -84,7 +80,7 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       categoryId,
       userId,
       { name: "Renamed" },
@@ -97,9 +93,7 @@ describe("createUpdateCategoryTool", () => {
     const updated = fakeCategory();
 
     // Updates and returns category
-    mockCategoryService.updateCategory.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockCategoryService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateCategoryTool({
       categoryService: mockCategoryService,
@@ -116,7 +110,7 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       categoryId,
       userId,
       { type: "INCOME" },
@@ -129,9 +123,7 @@ describe("createUpdateCategoryTool", () => {
     const updated = fakeCategory();
 
     // Updates and returns category
-    mockCategoryService.updateCategory.mockResolvedValue(
-      Result.succeed(updated),
-    );
+    mockCategoryService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateCategoryTool({
       categoryService: mockCategoryService,
@@ -150,7 +142,7 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.update).toHaveBeenCalledWith(
       categoryId,
       userId,
       {
@@ -179,7 +171,7 @@ describe("createUpdateCategoryTool", () => {
       updateTool.invoke(input, { context: { userId: "not-a-uuid" } }),
     ).rejects.toThrow();
 
-    expect(mockCategoryService.updateCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.update).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -187,7 +179,7 @@ describe("createUpdateCategoryTool", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Category name already exists
-    mockCategoryService.updateCategory.mockResolvedValue(
+    mockCategoryService.update.mockResolvedValue(
       Result.fail('Category "Groceries" already exists'),
     );
 

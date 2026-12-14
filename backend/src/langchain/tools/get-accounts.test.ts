@@ -32,12 +32,12 @@ describe("createGetAccountsTool", () => {
   });
 
   it("calls service", async () => {
-    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
 
     const accountsTool = createGetAccountsTool(mockAccountService);
     await accountsTool.invoke({ scope: "ARCHIVED" }, { context: { userId } });
 
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledWith(
+    expect(mockAccountService.findMany).toHaveBeenCalledWith(
       userId,
       "ARCHIVED",
     );
@@ -58,9 +58,7 @@ describe("createGetAccountsTool", () => {
         isArchived: true,
       }),
     ];
-    mockAccountService.getAccountsByUser.mockResolvedValue(
-      Result.succeed(mockAccounts),
-    );
+    mockAccountService.findMany.mockResolvedValue(Result.succeed(mockAccounts));
 
     const accountsTool = createGetAccountsTool(mockAccountService);
     const result = await accountsTool.invoke(
@@ -87,7 +85,7 @@ describe("createGetAccountsTool", () => {
   });
 
   it("returns empty array when user has no accounts", async () => {
-    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
 
     const accountsTool = createGetAccountsTool(mockAccountService);
     const result = await accountsTool.invoke(

@@ -24,7 +24,7 @@ export async function getAccounts(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await accountService.getAccountsByUser(userId, scope);
+  const result = await accountService.findMany(userId, scope);
 
   return Result.map(result, (accounts) => accounts.map(toAccountDto));
 }

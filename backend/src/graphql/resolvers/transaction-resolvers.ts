@@ -42,7 +42,7 @@ export const transactionResolvers = {
       const { filters, pagination } = args;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.getTransactionsByUser(
+      const result = await context.transactionService.findManyPaginated(
         user.id,
         (pagination ?? undefined) && {
           ...pagination,
@@ -69,7 +69,7 @@ export const transactionResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.getTransactionPatterns(
+      const result = await context.transactionService.computePatterns(
         user.id,
         args.type,
         user.transactionPatternsLimit,
@@ -91,7 +91,7 @@ export const transactionResolvers = {
 
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.getDescriptionSuggestions(
+      const result = await context.transactionService.searchDescriptions(
         user.id,
         searchText,
       );
@@ -108,7 +108,7 @@ export const transactionResolvers = {
       const { type, ...rest } = args.input;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.createTransaction(
+      const result = await context.transactionService.create(
         {
           ...rest,
           categoryId: rest.categoryId ?? undefined,
@@ -129,22 +129,18 @@ export const transactionResolvers = {
       const { id, type, ...rest } = args.input;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.updateTransaction(
-        id,
-        user.id,
-        {
-          // categoryId and description pass null through intentionally:
-          // null means "clear this field"; undefined means "leave unchanged"
-          ...rest,
-          accountId: rest.accountId ?? undefined,
-          amount: rest.amount ?? undefined,
-          date: toDateStringOrUndefined(rest.date),
-          type:
-            type !== undefined && type !== null
-              ? parseNonTransferType(type)
-              : undefined,
-        },
-      );
+      const result = await context.transactionService.update(id, user.id, {
+        // categoryId and description pass null through intentionally:
+        // null means "clear this field"; undefined means "leave unchanged"
+        ...rest,
+        accountId: rest.accountId ?? undefined,
+        amount: rest.amount ?? undefined,
+        date: toDateStringOrUndefined(rest.date),
+        type:
+          type !== undefined && type !== null
+            ? parseNonTransferType(type)
+            : undefined,
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -161,10 +157,7 @@ export const transactionResolvers = {
       }
 
       const user = await getAuthenticatedUser(context);
-      const result = await context.transactionService.deleteTransaction(
-        id,
-        user.id,
-      );
+      const result = await context.transactionService.delete(id, user.id);
 
       return getOrThrowBadRequest(result);
     },

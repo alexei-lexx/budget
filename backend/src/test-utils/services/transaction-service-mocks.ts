@@ -2,12 +2,12 @@ import { type Mocked, vi } from "vitest";
 import { TransactionService } from "../../services/transaction-service";
 
 export const createMockTransactionService = (): Mocked<TransactionService> => ({
-  getTransactionById: vi.fn(),
-  getTransactionsByUser: vi.fn(),
-  getTransactionPatterns: vi.fn(),
-  getDescriptionSuggestions: vi.fn(),
-  createTransaction: vi.fn(),
-  createCompoundTransaction: vi.fn(),
-  updateTransaction: vi.fn(),
-  deleteTransaction: vi.fn(),
+  getById: vi.fn(),
+  findManyPaginated: vi.fn(),
+  computePatterns: vi.fn(),
+  searchDescriptions: vi.fn(),
+  create: vi.fn(),
+  createCompound: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
 });

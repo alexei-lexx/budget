@@ -32,7 +32,7 @@ describe("createCompoundTransaction", () => {
     const createdTransactions = Array.from({ length: legCount }, () =>
       fakeTransaction(),
     );
-    mockTransactionService.createCompoundTransaction.mockResolvedValue(
+    mockTransactionService.createCompound.mockResolvedValue(
       Result.succeed(createdTransactions),
     );
 
@@ -51,9 +51,10 @@ describe("createCompoundTransaction", () => {
     expect(result).toEqual(
       Result.succeed(createdTransactions.map(toTransactionDto)),
     );
-    expect(
-      mockTransactionService.createCompoundTransaction,
-    ).toHaveBeenCalledWith(input, userId);
+    expect(mockTransactionService.createCompound).toHaveBeenCalledWith(
+      input,
+      userId,
+    );
   });
 
   // Validation failures
@@ -74,9 +75,7 @@ describe("createCompoundTransaction", () => {
         "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
       ),
     );
-    expect(
-      mockTransactionService.createCompoundTransaction,
-    ).not.toHaveBeenCalled();
+    expect(mockTransactionService.createCompound).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide tokens in rejection message", async () => {
@@ -104,7 +103,7 @@ describe("createCompoundTransaction", () => {
   it("propagates error when service throws", async () => {
     // Arrange
     const errorMessage = faker.lorem.sentence();
-    mockTransactionService.createCompoundTransaction.mockRejectedValue(
+    mockTransactionService.createCompound.mockRejectedValue(
       new Error(errorMessage),
     );
 

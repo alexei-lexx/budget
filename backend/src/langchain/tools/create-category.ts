@@ -43,7 +43,7 @@ export const createCreateCategoryTool = ({
         config?.context?.userId,
       );
 
-      const result = await categoryService.createCategory({
+      const result = await categoryService.create({
         userId,
         name: input.name,
         type: input.type,

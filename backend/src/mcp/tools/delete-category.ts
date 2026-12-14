@@ -30,7 +30,7 @@ export async function deleteCategory(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const lookup = await categoryService.getCategoriesByUser(userId, {
+  const lookup = await categoryService.findMany(userId, {
     scope: "ACTIVE",
   });
   if (Result.isFailure(lookup)) return Result.fail(lookup.failure);
@@ -44,7 +44,7 @@ export async function deleteCategory(
     );
   }
 
-  const result = await categoryService.deleteCategory(id, userId);
+  const result = await categoryService.delete(id, userId);
 
   return Result.map(result, toCategoryDto);
 }

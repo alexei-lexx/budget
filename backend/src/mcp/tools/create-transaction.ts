@@ -34,7 +34,7 @@ export async function createTransaction(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await transactionService.createTransaction(input, userId);
+  const result = await transactionService.create(input, userId);
 
   return Result.map(result, toTransactionDto);
 }

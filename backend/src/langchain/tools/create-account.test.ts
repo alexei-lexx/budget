@@ -36,7 +36,7 @@ describe("createCreateAccountTool", () => {
     });
 
     // Service returns the created account
-    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
+    mockAccountService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateAccountTool({
       accountService: mockAccountService,
@@ -58,7 +58,7 @@ describe("createCreateAccountTool", () => {
       }),
     );
 
-    expect(mockAccountService.createAccount).toHaveBeenCalledWith({
+    expect(mockAccountService.create).toHaveBeenCalledWith({
       userId,
       name: "Savings",
       currency: "USD",
@@ -71,7 +71,7 @@ describe("createCreateAccountTool", () => {
     const created = fakeAccount({ initialBalance: 500 });
 
     // Service returns the created account
-    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
+    mockAccountService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateAccountTool({
       accountService: mockAccountService,
@@ -87,7 +87,7 @@ describe("createCreateAccountTool", () => {
     await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(mockAccountService.createAccount).toHaveBeenCalledWith(
+    expect(mockAccountService.create).toHaveBeenCalledWith(
       expect.objectContaining({
         initialBalance: 500,
       }),
@@ -112,7 +112,7 @@ describe("createCreateAccountTool", () => {
       createTool.invoke(input, { context: { userId: "not-a-uuid" } }),
     ).rejects.toThrow();
 
-    expect(mockAccountService.createAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.create).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -120,7 +120,7 @@ describe("createCreateAccountTool", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Account name already exists
-    mockAccountService.createAccount.mockResolvedValue(
+    mockAccountService.create.mockResolvedValue(
       Result.fail('Account "Savings" already exists'),
     );
 
