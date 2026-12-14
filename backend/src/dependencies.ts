@@ -15,6 +15,7 @@ import {
   DEFAULT_LANGCHAIN_TEMPERATURE,
   DEFAULT_LANGCHAIN_TIMEOUT,
 } from "./langchain/settings";
+import { createAuthenticatedMcpServer } from "./mcp/server";
 import {
   DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
   DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
@@ -91,6 +92,20 @@ export const resolveGraphQLContextFactory = createSingleton(
         userRepository: resolveUserRepository(),
         userService: resolveUserService(),
       }),
+);
+
+// MCP
+export const resolveMcpServerFactory = createSingleton(
+  () => (token: string | null) =>
+    createAuthenticatedMcpServer(token, {
+      accountService: resolveAccountService(),
+      aggregateTransactionsService: resolveAggregateTransactionsService(),
+      categoryService: resolveCategoryService(),
+      logger: resolveLogger(),
+      transactionRepository: resolveTransactionRepository(),
+      transactionService: resolveTransactionService(),
+      userRepository: resolveUserRepository(),
+    }),
 );
 
 // Auth

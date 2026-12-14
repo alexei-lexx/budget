@@ -1,14 +1,12 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { Result } from "effect";
-import {
-  resolveAccountService,
-  resolveAggregateTransactionsService,
-  resolveCategoryService,
-  resolveLogger,
-  resolveTransactionRepository,
-  resolveTransactionService,
-  resolveUserRepository,
-} from "../dependencies";
+import { Logger } from "../ports/logger";
+import { TransactionRepository } from "../ports/transaction-repository";
+import { UserRepository } from "../ports/user-repository";
+import { AccountService } from "../services/account-service";
+import { AggregateTransactionsService } from "../services/aggregate-transactions-service";
+import { CategoryService } from "../services/category-service";
+import { TransactionService } from "../services/transaction-service";
 import { isUserFacingError } from "../services/user-facing-error";
 import { authenticateMcpToken } from "./auth";
 import { createAggregateTransactionsTool } from "./tools/aggregate-transactions";
@@ -29,21 +27,33 @@ import { createUpdateAccountTool } from "./tools/update-account";
 import { createUpdateCategoryTool } from "./tools/update-category";
 import { createUpdateTransactionTool } from "./tools/update-transaction";
 
+interface McpServerDependencies {
+  accountService: AccountService;
+  aggregateTransactionsService: AggregateTransactionsService;
+  categoryService: CategoryService;
+  logger: Logger;
+  transactionRepository: TransactionRepository;
+  transactionService: TransactionService;
+  userRepository: UserRepository;
+}
+
 export async function createAuthenticatedMcpServer(
   token: string | null,
+  {
+    accountService,
+    aggregateTransactionsService,
+    categoryService,
+    logger,
+    transactionRepository,
+    transactionService,
+    userRepository,
+  }: McpServerDependencies,
 ): Promise<McpServer | null> {
-  const user = await authenticateMcpToken(token, resolveUserRepository());
+  const user = await authenticateMcpToken(token, userRepository);
 
   if (!user) return null;
 
   const server = new McpServer({ name: "budget-mcp-server", version: "1.0.0" });
-
-  const accountService = resolveAccountService();
-  const aggregateTransactionsService = resolveAggregateTransactionsService();
-  const categoryService = resolveCategoryService();
-  const logger = resolveLogger();
-  const transactionRepository = resolveTransactionRepository();
-  const transactionService = resolveTransactionService();
 
   const userId = user.id;
 

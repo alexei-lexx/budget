@@ -1,10 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createAuthenticatedMcpServer } from "../../mcp/server";
+import { resolveMcpServerFactory } from "../../dependencies";
 import { mcpHandler } from "./mcp-handler";
 
-vi.mock("../../mcp/server");
+vi.mock("../../dependencies");
 
 function buildEvent(
   overrides: Partial<APIGatewayProxyEventV2> = {},
@@ -53,8 +53,13 @@ const initializeRequestBody = JSON.stringify({
 });
 
 describe("mcpHandler", () => {
+  const mockCreateMcpServer =
+    vi.fn<(token: string | null) => Promise<McpServer | null>>();
+
   beforeEach(() => {
     vi.clearAllMocks();
+
+    vi.mocked(resolveMcpServerFactory).mockReturnValue(mockCreateMcpServer);
   });
 
   // Happy path
@@ -70,7 +75,7 @@ describe("mcpHandler", () => {
     async ({ isBase64Encoded, body }) => {
       // Arrange
       // Authenticated server returned for valid token
-      vi.mocked(createAuthenticatedMcpServer).mockResolvedValue(
+      mockCreateMcpServer.mockResolvedValue(
         new McpServer({ name: "test-mcp-server", version: "0.0.0" }),
       );
 
@@ -90,7 +95,7 @@ describe("mcpHandler", () => {
         name: "test-mcp-server",
         version: "0.0.0",
       });
-      expect(createAuthenticatedMcpServer).toHaveBeenCalledWith("valid-token");
+      expect(mockCreateMcpServer).toHaveBeenCalledWith("valid-token");
     },
   );
 
@@ -98,7 +103,7 @@ describe("mcpHandler", () => {
 
   it("returns 401 when no authenticated server is returned", async () => {
     // Arrange
-    vi.mocked(createAuthenticatedMcpServer).mockResolvedValue(null);
+    mockCreateMcpServer.mockResolvedValue(null);
 
     const event = buildEvent({ body: initializeRequestBody });
 
@@ -107,6 +112,6 @@ describe("mcpHandler", () => {
 
     // Assert
     expect(result).toEqual({ statusCode: 401, body: "Unauthorized" });
-    expect(createAuthenticatedMcpServer).toHaveBeenCalledWith(null);
+    expect(mockCreateMcpServer).toHaveBeenCalledWith(null);
   });
 });
