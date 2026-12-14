@@ -99,7 +99,7 @@ describe("UserService", () => {
     });
   });
 
-  describe("getUsers", () => {
+  describe("findMany", () => {
     // Happy path
 
     it("returns all users", async () => {
@@ -109,7 +109,7 @@ describe("UserService", () => {
       mockUserRepository.findMany.mockResolvedValue(users);
 
       // Act
-      const result = await service.getUsers();
+      const result = await service.findMany();
 
       // Assert
       expect(result).toEqual(Result.succeed(users));
@@ -117,7 +117,7 @@ describe("UserService", () => {
     });
   });
 
-  describe("ensureUser", () => {
+  describe("findOrCreateByEmail", () => {
     // Happy path
 
     it("returns existing user when email exists", async () => {
@@ -126,7 +126,7 @@ describe("UserService", () => {
       mockUserRepository.findOneByEmail.mockResolvedValue(user);
 
       // Act
-      const result = await service.ensureUser("user@example.com");
+      const result = await service.findOrCreateByEmail("user@example.com");
 
       // Assert
       expect(result).toEqual(Result.succeed(user));
@@ -142,7 +142,7 @@ describe("UserService", () => {
       mockUserRepository.create.mockResolvedValue(undefined);
 
       // Act
-      const result = await service.ensureUser("new@example.com");
+      const result = await service.findOrCreateByEmail("new@example.com");
 
       // Assert
       expect(result).toEqual(

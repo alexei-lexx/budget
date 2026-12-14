@@ -29,7 +29,7 @@ describe("updateAccount", () => {
       isArchived: false,
     });
     // Persists and returns updated account
-    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
+    mockAccountService.update.mockResolvedValue(Result.succeed(updated));
 
     // Act
     const result = await updateAccount(
@@ -51,20 +51,17 @@ describe("updateAccount", () => {
         isArchived: false,
       }),
     );
-    expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
-      updated.id,
-      userId,
-      { name: "Renamed Account", currency: "EUR" },
-    );
+    expect(mockAccountService.update).toHaveBeenCalledWith(updated.id, userId, {
+      name: "Renamed Account",
+      currency: "EUR",
+    });
   });
 
   it("passes only supplied fields to service", async () => {
     // Arrange
     const accountId = faker.string.uuid();
     // Persists and returns updated account
-    mockAccountService.updateAccount.mockResolvedValue(
-      Result.succeed(fakeAccount()),
-    );
+    mockAccountService.update.mockResolvedValue(Result.succeed(fakeAccount()));
 
     // Act
     await updateAccount(
@@ -73,11 +70,9 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
-      accountId,
-      userId,
-      { name: "Renamed Only" },
-    );
+    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
+      name: "Renamed Only",
+    });
   });
 
   // Validation failures
@@ -95,7 +90,7 @@ describe("updateAccount", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockAccountService.updateAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.update).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -116,7 +111,7 @@ describe("updateAccount", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Service fails with domain error
-    mockAccountService.updateAccount.mockResolvedValue(
+    mockAccountService.update.mockResolvedValue(
       Result.fail("Account not found"),
     );
 
@@ -138,7 +133,7 @@ describe("updateAccount", () => {
     // Arrange
     // Account service rejects
     const errorMessage = faker.lorem.sentence();
-    mockAccountService.updateAccount.mockRejectedValue(new Error(errorMessage));
+    mockAccountService.update.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = updateAccount(

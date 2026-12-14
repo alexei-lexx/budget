@@ -44,14 +44,12 @@ describe("deleteCategory", () => {
       createdAt: toDateTimeString("2000-01-02T09:30:00.000Z"),
     });
     // Finds category among user's active categories
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
+    mockCategoryService.findMany.mockResolvedValue(
       Result.succeed([fakeCategory(), category, fakeCategory()]),
     );
     // Archives and returns category
     const archived = category.archive();
-    mockCategoryService.deleteCategory.mockResolvedValue(
-      Result.succeed(archived),
-    );
+    mockCategoryService.delete.mockResolvedValue(Result.succeed(archived));
 
     // Act
     const result = await deleteCategory(
@@ -62,12 +60,11 @@ describe("deleteCategory", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(archived)));
 
-    expect(mockCategoryService.getCategoriesByUser).toHaveBeenCalledWith(
-      userId,
-      { scope: "ACTIVE" },
-    );
+    expect(mockCategoryService.findMany).toHaveBeenCalledWith(userId, {
+      scope: "ACTIVE",
+    });
 
-    expect(mockCategoryService.deleteCategory).toHaveBeenCalledWith(
+    expect(mockCategoryService.delete).toHaveBeenCalledWith(
       category.id,
       userId,
     );
@@ -88,14 +85,14 @@ describe("deleteCategory", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockCategoryService.getCategoriesByUser).not.toHaveBeenCalled();
-    expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.findMany).not.toHaveBeenCalled();
+    expect(mockCategoryService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when category is not among user's active categories", async () => {
     // Arrange
     // User has no matching active category
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
+    mockCategoryService.findMany.mockResolvedValue(
       Result.succeed([fakeCategory()]),
     );
 
@@ -107,7 +104,7 @@ describe("deleteCategory", () => {
 
     // Assert
     expect(result).toEqual(Result.fail("Category not found"));
-    expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when category was created more than one hour ago", async () => {
@@ -116,9 +113,7 @@ describe("deleteCategory", () => {
       createdAt: toDateTimeString("2000-01-02T08:00:00.000Z"),
     });
     // Finds user's old category
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([category]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([category]));
 
     // Act
     const result = await deleteCategory(
@@ -132,7 +127,7 @@ describe("deleteCategory", () => {
         "Only categories created within the last 1 hour can be deleted by an agent. Delete older categories in the app.",
       ),
     );
-    expect(mockCategoryService.deleteCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.delete).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -141,11 +136,9 @@ describe("deleteCategory", () => {
     // Arrange
     const category = fakeCategory();
     // Finds user's recent category
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([category]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([category]));
     // Rejects deletion
-    mockCategoryService.deleteCategory.mockResolvedValue(
+    mockCategoryService.delete.mockResolvedValue(
       Result.fail("Something went wrong"),
     );
 

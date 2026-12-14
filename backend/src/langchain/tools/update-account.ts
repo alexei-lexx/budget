@@ -50,7 +50,7 @@ export const createUpdateAccountTool = ({
         ...(input.currency !== undefined && { currency: input.currency }),
       };
 
-      const result = await accountService.updateAccount(
+      const result = await accountService.update(
         input.id,
         userId,
         serviceInput,

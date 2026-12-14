@@ -30,7 +30,7 @@ describe("createAccount", () => {
       initialBalance: 500,
     });
     // Persists and returns new account
-    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
+    mockAccountService.create.mockResolvedValue(Result.succeed(created));
 
     // Act
     const result = await createAccount(
@@ -53,7 +53,7 @@ describe("createAccount", () => {
         initialBalance: 500,
       }),
     );
-    expect(mockAccountService.createAccount).toHaveBeenCalledWith({
+    expect(mockAccountService.create).toHaveBeenCalledWith({
       userId,
       name: "Checking Account",
       currency: "USD",
@@ -65,7 +65,7 @@ describe("createAccount", () => {
     // Arrange
     const created = fakeAccount({ initialBalance: 0 });
     // Persists and returns new account
-    mockAccountService.createAccount.mockResolvedValue(Result.succeed(created));
+    mockAccountService.create.mockResolvedValue(Result.succeed(created));
 
     // Act
     await createAccount(
@@ -74,7 +74,7 @@ describe("createAccount", () => {
     );
 
     // Assert
-    expect(mockAccountService.createAccount).toHaveBeenCalledWith({
+    expect(mockAccountService.create).toHaveBeenCalledWith({
       userId,
       name: "Savings",
       currency: "EUR",
@@ -97,7 +97,7 @@ describe("createAccount", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockAccountService.createAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.create).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -118,7 +118,7 @@ describe("createAccount", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Service fails with domain error
-    mockAccountService.createAccount.mockResolvedValue(
+    mockAccountService.create.mockResolvedValue(
       Result.fail('Account "Savings" already exists'),
     );
 
@@ -136,7 +136,7 @@ describe("createAccount", () => {
     // Arrange
     // Account service rejects
     const errorMessage = faker.lorem.sentence();
-    mockAccountService.createAccount.mockRejectedValue(new Error(errorMessage));
+    mockAccountService.create.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = createAccount(

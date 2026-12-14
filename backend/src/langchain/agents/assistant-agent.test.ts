@@ -110,7 +110,7 @@ describe("createAssistantAgent", () => {
     // Arrange
 
     // Returns empty account list for get_accounts tool
-    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
 
     // Model calls get_accounts tool
     mockModel.respondWithTools([
@@ -135,14 +135,14 @@ describe("createAssistantAgent", () => {
         message instanceof ToolMessage && message.name === "get_accounts",
     );
     expect(toolMessages).toHaveLength(1);
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
+    expect(mockAccountService.findMany).toHaveBeenCalledTimes(1);
   });
 
   it("sends tool result to model", async () => {
     // Arrange
 
     // Returns empty account list for get_accounts tool
-    mockAccountService.getAccountsByUser.mockResolvedValue(Result.succeed([]));
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
 
     // Model calls get_accounts tool, then emits final text after tool result
     mockModel
@@ -165,7 +165,7 @@ describe("createAssistantAgent", () => {
     expect(toolMessage?.content).toBe(
       JSON.stringify({ data: [], success: true }),
     );
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
+    expect(mockAccountService.findMany).toHaveBeenCalledTimes(1);
   });
 
   // Dependency failures
@@ -174,7 +174,7 @@ describe("createAssistantAgent", () => {
     // Arrange
 
     // Fails due to duplicate account name
-    mockAccountService.createAccount.mockResolvedValue(
+    mockAccountService.create.mockResolvedValue(
       Result.fail('Account "Cash" already exists'),
     );
 
@@ -202,13 +202,13 @@ describe("createAssistantAgent", () => {
         success: false,
       }),
     );
-    expect(mockAccountService.createAccount).toHaveBeenCalledTimes(1);
+    expect(mockAccountService.create).toHaveBeenCalledTimes(1);
   });
 
   it("exposes original error when tool fails with user-facing error", async () => {
     // Arrange
     // Fails due to domain invariant violation
-    mockAccountService.getAccountsByUser.mockRejectedValue(
+    mockAccountService.findMany.mockRejectedValue(
       new ModelError("Accounts are temporarily unavailable"),
     );
 
@@ -231,13 +231,13 @@ describe("createAssistantAgent", () => {
         message instanceof ToolMessage && message.name === "get_accounts",
     );
     expect(toolMessage?.content).toBe("Accounts are temporarily unavailable");
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
+    expect(mockAccountService.findMany).toHaveBeenCalledTimes(1);
   });
 
   it("hides internal error details when tool fails unexpectedly", async () => {
     // Arrange
     // Fails due to unexpected infrastructure error
-    mockAccountService.getAccountsByUser.mockRejectedValue(
+    mockAccountService.findMany.mockRejectedValue(
       new Error("Database timeout"),
     );
 
@@ -263,6 +263,6 @@ describe("createAssistantAgent", () => {
     expect(toolMessage?.content).toBe(
       "Tool 'get_accounts' failed unexpectedly.",
     );
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledTimes(1);
+    expect(mockAccountService.findMany).toHaveBeenCalledTimes(1);
   });
 });

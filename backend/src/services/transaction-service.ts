@@ -79,42 +79,42 @@ export interface EnrichedTransactionPattern extends TransactionPattern {
 }
 
 export interface TransactionService {
-  getTransactionById(
+  getById(
     id: string,
     userId: string,
   ): Promise<Result.Result<Transaction, string>>;
-  getTransactionsByUser(
+  findManyPaginated(
     userId: string,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
   ): Promise<Result.Result<TransactionConnection, string>>;
-  getTransactionPatterns(
+  computePatterns(
     userId: string,
     type: TransactionPatternType,
     limit?: number | null,
     sampleSize?: number,
   ): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
-  getDescriptionSuggestions(
+  searchDescriptions(
     userId: string,
     searchText: string,
     limit?: number | null,
     sampleSize?: number,
   ): Promise<Result.Result<string[], string>>;
-  createTransaction(
+  create(
     input: CreateTransactionServiceInput,
     userId: string,
   ): Promise<Result.Result<Transaction, string>>;
-  createCompoundTransaction(
+  createCompound(
     input: CreateCompoundTransactionServiceInput,
     userId: string,
   ): Promise<Result.Result<Transaction[], string>>;
 
-  updateTransaction(
+  update(
     id: string,
     userId: string,
     input: UpdateTransactionServiceInput,
   ): Promise<Result.Result<Transaction, string>>;
-  deleteTransaction(
+  delete(
     id: string,
     userId: string,
   ): Promise<Result.Result<Transaction, string>>;
@@ -148,7 +148,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param userId - The user ID to validate ownership
    * @returns The retrieved transaction, or a failure reason
    */
-  async getTransactionById(
+  async getById(
     id: string,
     userId: string,
   ): Promise<Result.Result<Transaction, string>> {
@@ -168,7 +168,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param userId - The user ID creating the transaction
    * @returns The created transaction, or a failure reason
    */
-  async createTransaction(
+  async create(
     input: CreateTransactionServiceInput,
     userId: string,
   ): Promise<Result.Result<Transaction, string>> {
@@ -235,7 +235,7 @@ export class TransactionServiceImpl implements TransactionService {
    * sharing one account, one date, and one type,
    * stamped with a shared compound transaction id and total amount
    */
-  async createCompoundTransaction(
+  async createCompound(
     input: CreateCompoundTransactionServiceInput,
     userId: string,
   ): Promise<Result.Result<Transaction[], string>> {
@@ -323,7 +323,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param filters - Optional filter criteria (account, category, date, type)
    * @returns Paginated transaction results with cursor information, or a failure reason
    */
-  async getTransactionsByUser(
+  async findManyPaginated(
     userId: string,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
@@ -362,7 +362,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param input - Partial update input (currency automatically updated when account changes)
    * @returns The updated transaction, or a failure reason
    */
-  async updateTransaction(
+  async update(
     id: string,
     userId: string,
     input: UpdateTransactionServiceInput,
@@ -469,7 +469,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param userId - User ID owning the transaction
    * @returns The archived transaction, or a failure reason
    */
-  async deleteTransaction(
+  async delete(
     id: string,
     userId: string,
   ): Promise<Result.Result<Transaction, string>> {
@@ -535,7 +535,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param sampleSize - Number of transactions to analyze (default: 100)
    * @returns Validated patterns with full account and category objects, or a failure reason
    */
-  async getTransactionPatterns(
+  async computePatterns(
     userId: string,
     type: TransactionPatternType,
     limit?: number | null,
@@ -604,7 +604,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @param sampleSize - Number of transactions to analyze for suggestions
    * @returns Descriptions ordered by frequency (most frequent first), or a failure reason
    */
-  async getDescriptionSuggestions(
+  async searchDescriptions(
     userId: string,
     searchText: string,
     limit?: number | null,

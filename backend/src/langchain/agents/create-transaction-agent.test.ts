@@ -77,7 +77,7 @@ describe("createCreateTransactionAgent", () => {
     const createdTransaction = fakeTransaction();
 
     // Persists and returns created transaction
-    mockTransactionService.createTransaction.mockResolvedValue(
+    mockTransactionService.create.mockResolvedValue(
       Result.succeed(createdTransaction),
     );
 
@@ -103,7 +103,7 @@ describe("createCreateTransactionAgent", () => {
     // Assert
     const lastMessage = result.messages.at(-1);
     expect(lastMessage?.content).toContain("Transaction created successfully");
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+    expect(mockTransactionService.create).toHaveBeenCalledTimes(1);
   });
 
   it("sends tool result to model", async () => {
@@ -111,7 +111,7 @@ describe("createCreateTransactionAgent", () => {
     const createdTransaction = fakeTransaction();
 
     // Persists and returns created transaction
-    mockTransactionService.createTransaction.mockResolvedValue(
+    mockTransactionService.create.mockResolvedValue(
       Result.succeed(createdTransaction),
     );
 
@@ -146,7 +146,7 @@ describe("createCreateTransactionAgent", () => {
         success: true,
       }),
     );
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+    expect(mockTransactionService.create).toHaveBeenCalledTimes(1);
   });
 
   it("includes today's date in system prompt", async () => {
@@ -250,7 +250,7 @@ describe("createCreateTransactionAgent", () => {
     };
 
     // Persists and returns created transaction for first allowed call
-    mockTransactionService.createTransaction.mockResolvedValue(
+    mockTransactionService.create.mockResolvedValue(
       Result.succeed(createdTransaction),
     );
 
@@ -278,7 +278,7 @@ describe("createCreateTransactionAgent", () => {
       ]),
     );
 
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+    expect(mockTransactionService.create).toHaveBeenCalledTimes(1);
   });
 
   // Dependency failures
@@ -296,7 +296,7 @@ describe("createCreateTransactionAgent", () => {
     };
 
     // Fails due to business rule violation
-    mockTransactionService.createTransaction.mockResolvedValue(
+    mockTransactionService.create.mockResolvedValue(
       Result.fail("Account not found"),
     );
 
@@ -318,7 +318,7 @@ describe("createCreateTransactionAgent", () => {
     expect(toolMessage?.content).toBe(
       JSON.stringify({ error: "Account not found", success: false }),
     );
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+    expect(mockTransactionService.create).toHaveBeenCalledTimes(1);
   });
 
   it("hides internal error details when tool fails unexpectedly", async () => {
@@ -334,7 +334,7 @@ describe("createCreateTransactionAgent", () => {
     };
 
     // Fails due to unexpected infrastructure error
-    mockTransactionService.createTransaction.mockRejectedValue(
+    mockTransactionService.create.mockRejectedValue(
       new Error("Database timeout"),
     );
 
@@ -356,6 +356,6 @@ describe("createCreateTransactionAgent", () => {
     expect(toolMessage?.content).toBe(
       `Tool '${CREATE_TRANSACTION_TOOL_NAME}' failed unexpectedly.`,
     );
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledTimes(1);
+    expect(mockTransactionService.create).toHaveBeenCalledTimes(1);
   });
 });

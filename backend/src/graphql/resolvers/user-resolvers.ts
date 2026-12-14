@@ -13,7 +13,7 @@ import {
  */
 async function ensureAuthenticatedUser(context: GraphQLContext): Promise<User> {
   const authUser = requireAuthentication(context);
-  const result = await context.userService.ensureUser(authUser.email);
+  const result = await context.userService.findOrCreateByEmail(authUser.email);
 
   return getOrThrowBadRequest(result);
 }

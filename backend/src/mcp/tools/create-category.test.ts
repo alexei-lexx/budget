@@ -30,9 +30,7 @@ describe("createCategory", () => {
       isArchived: false,
     });
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockCategoryService.create.mockResolvedValue(Result.succeed(created));
 
     // Act
     const result = await createCategory(
@@ -55,7 +53,7 @@ describe("createCategory", () => {
         isArchived: false,
       }),
     );
-    expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
+    expect(mockCategoryService.create).toHaveBeenCalledWith({
       userId,
       name: "Groceries",
       type: "EXPENSE",
@@ -67,9 +65,7 @@ describe("createCategory", () => {
     // Arrange
     const created = fakeCategory({ excludeFromReports: false });
     // Persists and returns new category
-    mockCategoryService.createCategory.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockCategoryService.create.mockResolvedValue(Result.succeed(created));
 
     // Act
     await createCategory(
@@ -82,7 +78,7 @@ describe("createCategory", () => {
     );
 
     // Assert
-    expect(mockCategoryService.createCategory).toHaveBeenCalledWith({
+    expect(mockCategoryService.create).toHaveBeenCalledWith({
       userId,
       name: "Salary",
       type: "INCOME",
@@ -105,7 +101,7 @@ describe("createCategory", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockCategoryService.createCategory).not.toHaveBeenCalled();
+    expect(mockCategoryService.create).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -126,7 +122,7 @@ describe("createCategory", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Category name already exists
-    mockCategoryService.createCategory.mockResolvedValue(
+    mockCategoryService.create.mockResolvedValue(
       Result.fail('Category "Groceries" already exists'),
     );
 
@@ -148,9 +144,7 @@ describe("createCategory", () => {
     // Arrange
     // Category service rejects
     const errorMessage = faker.lorem.sentence();
-    mockCategoryService.createCategory.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockCategoryService.create.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = createCategory(

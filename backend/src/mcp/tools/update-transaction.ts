@@ -61,7 +61,7 @@ export async function updateTransaction(
     ...(type !== undefined && { type }),
   };
 
-  const result = await transactionService.updateTransaction(id, userId, input);
+  const result = await transactionService.update(id, userId, input);
 
   return Result.map(result, toTransactionDto);
 }

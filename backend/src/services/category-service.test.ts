@@ -35,7 +35,7 @@ describe("CategoryService", () => {
     );
   });
 
-  describe("getCategoriesByUser", () => {
+  describe("findMany", () => {
     // Happy path
 
     it("returns active categories when no type provided", async () => {
@@ -45,7 +45,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findManyByUserId.mockResolvedValue(categories);
 
       // Act
-      const result = await service.getCategoriesByUser(userId, {
+      const result = await service.findMany(userId, {
         scope: "ACTIVE",
       });
 
@@ -65,7 +65,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findManyByUserId.mockResolvedValue(categories);
 
       // Act
-      const result = await service.getCategoriesByUser(userId, {
+      const result = await service.findMany(userId, {
         scope: "ACTIVE",
         type,
       });
@@ -89,7 +89,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.getCategoriesByUser(userId, {
+      const result = await service.findMany(userId, {
         scope: "ALL",
       });
 
@@ -111,7 +111,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.getCategoriesByUser(userId, {
+      const result = await service.findMany(userId, {
         scope: "ARCHIVED",
       });
 
@@ -136,7 +136,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.getCategoriesByUser(userId, {
+      const result = await service.findMany(userId, {
         scope: "ALL",
         type: matchingType,
       });
@@ -146,7 +146,7 @@ describe("CategoryService", () => {
     });
   });
 
-  describe("createCategory", () => {
+  describe("create", () => {
     // Happy path
 
     it("creates and returns new category", async () => {
@@ -154,7 +154,7 @@ describe("CategoryService", () => {
       const input = fakeCreateCategoryInput({ userId });
 
       // Act
-      const result = await service.createCategory(input);
+      const result = await service.create(input);
 
       // Assert
       expect(result).toEqual(
@@ -185,7 +185,7 @@ describe("CategoryService", () => {
       const input = fakeCreateCategoryInput({ name: "  Groceries  " });
 
       // Act
-      await service.createCategory(input);
+      await service.create(input);
 
       // Assert
       expect(mockCategoryRepository.create).toHaveBeenCalledWith(
@@ -201,7 +201,7 @@ describe("CategoryService", () => {
       const input = fakeCreateCategoryInput({ name: "" });
 
       // Act
-      const result = await service.createCategory(input);
+      const result = await service.create(input);
 
       // Assert
       expect(result).toEqual(
@@ -221,7 +221,7 @@ describe("CategoryService", () => {
       const input = fakeCreateCategoryInput({ userId, name: "groceries" });
 
       // Act
-      const result = await service.createCategory(input);
+      const result = await service.create(input);
 
       // Assert
       expect(result).toEqual(
@@ -231,7 +231,7 @@ describe("CategoryService", () => {
     });
   });
 
-  describe("updateCategory", () => {
+  describe("update", () => {
     // Happy path
 
     it("returns updated category", async () => {
@@ -250,7 +250,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "New Name",
         type: "INCOME",
       });
@@ -286,7 +286,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      await service.updateCategory(categoryId, userId, {
+      await service.update(categoryId, userId, {
         name: "  Groceries  ",
       });
 
@@ -311,7 +311,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "Groceries",
       });
 
@@ -345,7 +345,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         type: "INCOME",
       });
 
@@ -383,7 +383,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "New Name",
         type: "EXPENSE",
         excludeFromReports: true,
@@ -414,7 +414,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "New Name",
       });
 
@@ -432,7 +432,7 @@ describe("CategoryService", () => {
       const input = { name: "" };
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, input);
+      const result = await service.update(categoryId, userId, input);
 
       // Assert
       expect(result).toEqual(
@@ -455,7 +455,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(currentCategory);
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "New Name",
       });
 
@@ -482,7 +482,7 @@ describe("CategoryService", () => {
       ]);
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         name: "Groceries",
       });
 
@@ -510,7 +510,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.updateCategory(categoryId, userId, {
+      const result = await service.update(categoryId, userId, {
         type: "INCOME",
       });
 
@@ -525,7 +525,7 @@ describe("CategoryService", () => {
     });
   });
 
-  describe("deleteCategory", () => {
+  describe("delete", () => {
     // Happy path
 
     it("returns archived category", async () => {
@@ -543,7 +543,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.deleteCategory(categoryId, userId);
+      const result = await service.delete(categoryId, userId);
 
       // Assert
       expect(result).toEqual(
@@ -563,7 +563,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.deleteCategory(categoryId, userId);
+      const result = await service.delete(categoryId, userId);
 
       // Assert
       expect(result).toEqual(Result.fail("Category not found"));
@@ -583,7 +583,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(currentCategory);
 
       // Act
-      const result = await service.deleteCategory(categoryId, userId);
+      const result = await service.delete(categoryId, userId);
 
       // Assert
       expect(result).toEqual(Result.fail("Cannot archive archived category"));

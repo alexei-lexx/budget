@@ -34,7 +34,7 @@ describe("TelegramBotService", () => {
     vi.clearAllMocks();
   });
 
-  describe("findOneConnectedByUserId", () => {
+  describe("findOneConnected", () => {
     // Happy path
 
     it("returns null when no bot is connected", async () => {
@@ -44,7 +44,7 @@ describe("TelegramBotService", () => {
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(null);
 
       // Act
-      const result = await service.findOneConnectedByUserId(userId);
+      const result = await service.findOneConnected(userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(null));
@@ -58,7 +58,7 @@ describe("TelegramBotService", () => {
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
 
       // Act
-      const result = await service.findOneConnectedByUserId(userId);
+      const result = await service.findOneConnected(userId);
 
       // Assert
       expect(result).toEqual(

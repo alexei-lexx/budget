@@ -3,7 +3,7 @@ import { AccountRepository } from "../ports/account-repository";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
 
 export interface CurrencyService {
-  getSupportedCurrencies(params: {
+  computeSupportedCurrencies(params: {
     userId: string;
   }): Promise<Result.Result<string[], string>>;
 }
@@ -11,7 +11,7 @@ export interface CurrencyService {
 export class CurrencyServiceImpl implements CurrencyService {
   constructor(private accountRepository: AccountRepository) {}
 
-  async getSupportedCurrencies({
+  async computeSupportedCurrencies({
     userId,
   }: {
     userId: string;

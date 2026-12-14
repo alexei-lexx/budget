@@ -16,7 +16,7 @@ describe("createCreateTransactionTool", () => {
 
   beforeEach(() => {
     mockTransactionService = {
-      createTransaction: vi.fn(),
+      create: vi.fn(),
     } as unknown as Mocked<TransactionService>;
   });
 
@@ -45,11 +45,9 @@ describe("createCreateTransactionTool", () => {
     ).rejects.toThrow();
   });
 
-  it("calls createTransaction with correct input and returns created transaction", async () => {
+  it("calls create with correct input and returns created transaction", async () => {
     const created = fakeTransaction();
-    mockTransactionService.createTransaction.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockTransactionService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateTransactionTool({
       transactionService: mockTransactionService,
@@ -66,10 +64,7 @@ describe("createCreateTransactionTool", () => {
 
     const result = await createTool.invoke(input, { context: { userId } });
 
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledWith(
-      input,
-      userId,
-    );
+    expect(mockTransactionService.create).toHaveBeenCalledWith(input, userId);
     expect(result).toEqual(
       Result.succeed({
         id: created.id,

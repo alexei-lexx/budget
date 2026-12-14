@@ -63,7 +63,7 @@ describe("CreateTransactionFromTextService", () => {
       });
 
       // Fetching created transaction succeeds
-      mockTransactionService.getTransactionById.mockResolvedValue(
+      mockTransactionService.getById.mockResolvedValue(
         Result.succeed(createdTransaction),
       );
 
@@ -74,7 +74,7 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.succeed({ transaction: createdTransaction }),
       );
-      expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
+      expect(mockTransactionService.getById).toHaveBeenCalledWith(
         transactionId,
         userId,
       );
@@ -104,7 +104,7 @@ describe("CreateTransactionFromTextService", () => {
       });
 
       // Fetching created transaction succeeds
-      mockTransactionService.getTransactionById.mockResolvedValue(
+      mockTransactionService.getById.mockResolvedValue(
         Result.succeed(fakeTransaction()),
       );
 
@@ -152,7 +152,7 @@ describe("CreateTransactionFromTextService", () => {
       });
 
       // Fetching created transaction succeeds
-      mockTransactionService.getTransactionById.mockResolvedValue(
+      mockTransactionService.getById.mockResolvedValue(
         Result.succeed(createdTransaction),
       );
 
@@ -163,7 +163,7 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.succeed({ transaction: createdTransaction }),
       );
-      expect(mockTransactionService.getTransactionById).toHaveBeenCalledWith(
+      expect(mockTransactionService.getById).toHaveBeenCalledWith(
         lastTransactionId,
         userId,
       );
@@ -188,7 +188,7 @@ describe("CreateTransactionFromTextService", () => {
         });
 
         // Fetching created transaction succeeds
-        mockTransactionService.getTransactionById.mockResolvedValue(
+        mockTransactionService.getById.mockResolvedValue(
           Result.succeed(fakeTransaction()),
         );
       });
@@ -304,7 +304,7 @@ describe("CreateTransactionFromTextService", () => {
       await expect(service.call({ userId, text })).rejects.toThrow(
         "Agent unavailable",
       );
-      expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
+      expect(mockTransactionService.getById).not.toHaveBeenCalled();
     });
 
     it("returns failure when agent does not attempt to create transaction", async () => {
@@ -327,7 +327,7 @@ describe("CreateTransactionFromTextService", () => {
             "Agent did not attempt to create a transaction\nI need more information.",
         }),
       );
-      expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
+      expect(mockTransactionService.getById).not.toHaveBeenCalled();
     });
 
     it("returns failure when tool output is not valid JSON", async () => {
@@ -353,7 +353,7 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.fail({ message: "Response from agent is not valid JSON" }),
       );
-      expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
+      expect(mockTransactionService.getById).not.toHaveBeenCalled();
     });
 
     it("returns failure when tool output does not match expected schema", async () => {
@@ -384,7 +384,7 @@ describe("CreateTransactionFromTextService", () => {
           message: "Response from agent does not match expected format",
         }),
       );
-      expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
+      expect(mockTransactionService.getById).not.toHaveBeenCalled();
     });
 
     it("returns failure when tool reports transaction creation failed", async () => {
@@ -413,7 +413,7 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.fail({ message: "Agent failed to create transaction" }),
       );
-      expect(mockTransactionService.getTransactionById).not.toHaveBeenCalled();
+      expect(mockTransactionService.getById).not.toHaveBeenCalled();
     });
 
     it("fails when created transaction cannot be fetched", async () => {
@@ -437,7 +437,7 @@ describe("CreateTransactionFromTextService", () => {
       });
 
       // Fetching created transaction fails
-      mockTransactionService.getTransactionById.mockResolvedValue(
+      mockTransactionService.getById.mockResolvedValue(
         Result.fail("Transaction not found or doesn't belong to user"),
       );
 

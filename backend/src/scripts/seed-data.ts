@@ -69,7 +69,7 @@ async function createAccounts(userId: string): Promise<string[]> {
   const accountIds: string[] = [];
   for (const config of accountsConfig) {
     const account = unwrapResultOrThrowAs(
-      await accountService.createAccount({
+      await accountService.create({
         userId,
         name: config.name,
         currency: config.currency,
@@ -104,7 +104,7 @@ async function createCategories(userId: string): Promise<{
   // Create income categories
   for (const name of incomeNames) {
     const category = unwrapResultOrThrowAs(
-      await categoryService.createCategory({
+      await categoryService.create({
         userId,
         name,
         type: "INCOME",
@@ -119,7 +119,7 @@ async function createCategories(userId: string): Promise<{
   // Create expense categories
   for (const name of expenseNames) {
     const category = unwrapResultOrThrowAs(
-      await categoryService.createCategory({
+      await categoryService.create({
         userId,
         name,
         type: "EXPENSE",
@@ -212,7 +212,7 @@ async function createTransactions(
       // Generate random income amount
       const amount = Math.round((Math.random() * 4000 + 500) * 100) / 100; // €500-€4500
 
-      const result = await transactionService.createTransaction(
+      const result = await transactionService.create(
         {
           accountId,
           categoryId,
@@ -252,7 +252,7 @@ async function createTransactions(
             ]
           : undefined;
 
-      const result = await transactionService.createTransaction(
+      const result = await transactionService.create(
         {
           accountId,
           categoryId,
@@ -302,14 +302,16 @@ async function main() {
     if (devUserEmail) {
       console.log("Creating the dev user from DEV_USER_EMAIL...\n");
       unwrapResultOrThrowAs(
-        await userService.ensureUser(normalizeAndValidateEmail(devUserEmail)),
+        await userService.findOrCreateByEmail(
+          normalizeAndValidateEmail(devUserEmail),
+        ),
         Error,
       );
     }
 
     // Get existing users
     console.log("Fetching existing users from database...\n");
-    const users = unwrapResultOrThrowAs(await userService.getUsers(), Error);
+    const users = unwrapResultOrThrowAs(await userService.findMany(), Error);
 
     if (users.length === 0) {
       console.warn("⚠️  No users found in the database");

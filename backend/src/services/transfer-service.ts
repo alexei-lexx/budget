@@ -75,13 +75,52 @@ export class TransferService {
    * Get a transfer by ID with its paired transactions
    * @param transferId - The transfer ID to retrieve
    * @param userId - The user ID owning the transfer
-   * @returns The transfer result (undefined if not found), or a failure reason
+   * @returns The transfer result, or a failure reason if not found or invalid
    */
-  async getTransfer(
+  async getById(
     transferId: string,
     userId: string,
-  ): Promise<Result.Result<TransferResult | undefined, string>> {
-    return this.fetchValidatedTransfer(transferId, userId);
+  ): Promise<Result.Result<TransferResult, string>> {
+    const transferTransactions =
+      await this.transactionRepository.findManyByTransferId({
+        transferId,
+        userId,
+      });
+
+    if (transferTransactions.length === 0) {
+      return Result.fail(TRANSFER_NOT_FOUND_ERROR);
+    }
+
+    if (transferTransactions.length !== 2) {
+      return Result.fail(
+        `Invalid transfer state: expected 2 transactions, found ${transferTransactions.length}`,
+      );
+    }
+
+    const outboundTransaction = transferTransactions.find(
+      (transaction) => transaction.type === "TRANSFER_OUT",
+    );
+    const inboundTransaction = transferTransactions.find(
+      (transaction) => transaction.type === "TRANSFER_IN",
+    );
+
+    if (!outboundTransaction) {
+      return Result.fail(
+        "Invalid transfer state: missing TRANSFER_OUT transaction",
+      );
+    }
+
+    if (!inboundTransaction) {
+      return Result.fail(
+        "Invalid transfer state: missing TRANSFER_IN transaction",
+      );
+    }
+
+    return Result.succeed({
+      transferId,
+      outboundTransaction,
+      inboundTransaction,
+    });
   }
 
   /**
@@ -91,7 +130,7 @@ export class TransferService {
    * @param userId - The user ID creating the transfer
    * @returns The created transfer with ID and transaction pair, or a failure reason
    */
-  async createTransfer(
+  async create(
     input: CreateTransferServiceInput,
     userId: string,
   ): Promise<Result.Result<TransferResult, string>> {
@@ -193,31 +232,18 @@ export class TransferService {
    * @param userId - The user ID requesting the deletion
    * @returns Success, or a failure reason if the transfer wasn't found or couldn't be deleted
    */
-  async deleteTransfer(
+  async delete(
     transferId: string,
     userId: string,
   ): Promise<Result.Result<void, string>> {
-    // Find the paired transactions for this transfer
-    const transferTransactions =
-      await this.transactionRepository.findManyByTransferId({
-        transferId,
-        userId,
-      });
-
-    // Validate transfer exists
-    if (transferTransactions.length === 0) {
-      return Result.fail(TRANSFER_NOT_FOUND_ERROR);
+    // Find the existing transfer
+    const existingTransferResult = await this.getById(transferId, userId);
+    if (Result.isFailure(existingTransferResult)) {
+      return Result.fail(existingTransferResult.failure);
     }
 
-    const outboundTransaction = transferTransactions.find(
-      (transaction) => transaction.type === "TRANSFER_OUT",
-    );
-    const inboundTransaction = transferTransactions.find(
-      (transaction) => transaction.type === "TRANSFER_IN",
-    );
-    if (!outboundTransaction || !inboundTransaction) {
-      return Result.fail("Invalid transfer state: missing pair");
-    }
+    const { outboundTransaction, inboundTransaction } =
+      existingTransferResult.success;
 
     const outboundTransactionToArchiveResult = Result.try({
       try: () => outboundTransaction.archive(),
@@ -273,26 +299,19 @@ export class TransferService {
    * @param input - Transfer update input
    * @returns The updated transfer with ID and transaction pair, or a failure reason
    */
-  async updateTransfer(
+  async update(
     transferId: string,
     userId: string,
     input: UpdateTransferServiceInput,
   ): Promise<Result.Result<TransferResult, string>> {
     // Find and validate the existing transfer
-    const existingTransferResult = await this.fetchValidatedTransfer(
-      transferId,
-      userId,
-    );
+    const existingTransferResult = await this.getById(transferId, userId);
     if (Result.isFailure(existingTransferResult)) {
       return Result.fail(existingTransferResult.failure);
     }
 
-    const existingTransfer = existingTransferResult.success;
-    if (!existingTransfer) {
-      return Result.fail(TRANSFER_NOT_FOUND_ERROR);
-    }
-
-    const { outboundTransaction, inboundTransaction } = existingTransfer;
+    const { outboundTransaction, inboundTransaction } =
+      existingTransferResult.success;
 
     // After change, source and destination accounts cannot be the same
     const newFromAccountId =
@@ -430,52 +449,6 @@ export class TransferService {
       transferId,
       outboundTransaction: outboundTransactionToUpdate.bumpVersion(),
       inboundTransaction: inboundTransactionToUpdate.bumpVersion(),
-    });
-  }
-
-  private async fetchValidatedTransfer(
-    transferId: string,
-    userId: string,
-  ): Promise<Result.Result<TransferResult | undefined, string>> {
-    const transferTransactions =
-      await this.transactionRepository.findManyByTransferId({
-        transferId,
-        userId,
-      });
-
-    if (transferTransactions.length === 0) {
-      return Result.succeed(undefined);
-    }
-
-    if (transferTransactions.length !== 2) {
-      return Result.fail(
-        `Invalid transfer state: expected 2 transactions, found ${transferTransactions.length}`,
-      );
-    }
-
-    const outboundTransaction = transferTransactions.find(
-      (transaction) => transaction.type === "TRANSFER_OUT",
-    );
-    const inboundTransaction = transferTransactions.find(
-      (transaction) => transaction.type === "TRANSFER_IN",
-    );
-
-    if (!outboundTransaction) {
-      return Result.fail(
-        "Invalid transfer state: missing TRANSFER_OUT transaction",
-      );
-    }
-
-    if (!inboundTransaction) {
-      return Result.fail(
-        "Invalid transfer state: missing TRANSFER_IN transaction",
-      );
-    }
-
-    return Result.succeed({
-      transferId,
-      outboundTransaction,
-      inboundTransaction,
     });
   }
 }

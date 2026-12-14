@@ -24,7 +24,7 @@ export async function getCategories(
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const result = await categoryService.getCategoriesByUser(userId, {
+  const result = await categoryService.findMany(userId, {
     scope,
   });
 

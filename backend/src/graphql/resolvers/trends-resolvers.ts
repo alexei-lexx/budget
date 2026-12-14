@@ -36,9 +36,7 @@ export const trendsResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.trendPresetService.getTrendPresetsByUser(
-        user.id,
-      );
+      const result = await context.trendPresetService.findMany(user.id);
 
       return getOrThrowBadRequest(result);
     },
@@ -51,16 +49,13 @@ export const trendsResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.trendPresetService.createTrendPreset(
-        user.id,
-        {
-          periodUnit: args.input.periodUnit,
-          lookback: args.input.lookback,
-          currency: args.input.currency,
-          categoryIds: args.input.categoryIds ?? undefined,
-          includeUncategorized: args.input.includeUncategorized || undefined,
-        },
-      );
+      const result = await context.trendPresetService.create(user.id, {
+        periodUnit: args.input.periodUnit,
+        lookback: args.input.lookback,
+        currency: args.input.currency,
+        categoryIds: args.input.categoryIds ?? undefined,
+        includeUncategorized: args.input.includeUncategorized || undefined,
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -71,10 +66,7 @@ export const trendsResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.trendPresetService.deleteTrendPreset(
-        user.id,
-        args.id,
-      );
+      const result = await context.trendPresetService.delete(user.id, args.id);
 
       getOrThrowBadRequest(result);
 

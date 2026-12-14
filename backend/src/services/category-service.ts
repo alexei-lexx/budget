@@ -11,22 +11,17 @@ import { TransactionRepository } from "../ports/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
 
 export interface CategoryService {
-  getCategoriesByUser(
+  findMany(
     userId: string,
     filters: { scope: EntityScope; type?: CategoryType },
   ): Promise<Result.Result<Category[], string>>;
-  createCategory(
-    input: CreateCategoryInput,
-  ): Promise<Result.Result<Category, string>>;
-  updateCategory(
+  create(input: CreateCategoryInput): Promise<Result.Result<Category, string>>;
+  update(
     id: string,
     userId: string,
     input: UpdateCategoryInput,
   ): Promise<Result.Result<Category, string>>;
-  deleteCategory(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Category, string>>;
+  delete(id: string, userId: string): Promise<Result.Result<Category, string>>;
 }
 
 /**
@@ -47,7 +42,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @param filters.type - Optional category type filter (INCOME or EXPENSE)
    * @returns Categories matching the scope and type
    */
-  async getCategoriesByUser(
+  async findMany(
     userId: string,
     { scope, type }: { scope: EntityScope; type?: CategoryType },
   ): Promise<Result.Result<Category[], string>> {
@@ -77,7 +72,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @param input - Category creation input
    * @returns The created category, or a failure reason
    */
-  async createCategory(
+  async create(
     input: CreateCategoryInput,
   ): Promise<Result.Result<Category, string>> {
     const categoryResult = Result.try({
@@ -106,7 +101,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @param input - Category update input
    * @returns The updated category, or a failure reason
    */
-  async updateCategory(
+  async update(
     id: string,
     userId: string,
     input: UpdateCategoryInput,
@@ -160,7 +155,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @param userId - User ID for authorization
    * @returns The archived category, or a failure reason
    */
-  async deleteCategory(
+  async delete(
     id: string,
     userId: string,
   ): Promise<Result.Result<Category, string>> {

@@ -17,16 +17,9 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.getTransfer(
-        args.id,
-        user.id,
-      );
+      const result = await context.transferService.getById(args.id, user.id);
 
       const transferResult = getOrThrowBadRequest(result);
-
-      if (!transferResult) {
-        return undefined;
-      }
 
       return {
         id: transferResult.transferId,
@@ -43,7 +36,7 @@ export const transferResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transferService.createTransfer(
+      const result = await context.transferService.create(
         {
           ...args.input,
           date: toDateString(args.input.date),
@@ -67,7 +60,7 @@ export const transferResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.transferService.updateTransfer(id, user.id, {
+      const result = await context.transferService.update(id, user.id, {
         ...updateData,
         amount: updateData.amount ?? undefined,
         date: toDateStringOrUndefined(updateData.date),
@@ -89,10 +82,7 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.deleteTransfer(
-        args.id,
-        user.id,
-      );
+      const result = await context.transferService.delete(args.id, user.id);
 
       getOrThrowBadRequest(result);
 

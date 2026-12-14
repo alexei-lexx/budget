@@ -41,7 +41,7 @@ export const createCreateAccountTool = ({
         config?.context?.userId,
       );
 
-      const result = await accountService.createAccount({
+      const result = await accountService.create({
         userId,
         name: input.name,
         currency: input.currency,

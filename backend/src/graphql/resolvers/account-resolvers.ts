@@ -15,10 +15,7 @@ export const accountResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.accountService.getAccountsByUser(
-        user.id,
-        "ACTIVE",
-      );
+      const result = await context.accountService.findMany(user.id, "ACTIVE");
 
       return getOrThrowBadRequest(result);
     },
@@ -28,7 +25,7 @@ export const accountResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.currencyService.getSupportedCurrencies({
+      const result = await context.currencyService.computeSupportedCurrencies({
         userId: user.id,
       });
 
@@ -43,7 +40,7 @@ export const accountResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.accountService.createAccount({
+      const result = await context.accountService.create({
         userId: user.id,
         name: args.input.name,
         currency: args.input.currency,
@@ -60,7 +57,7 @@ export const accountResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.accountService.updateAccount(id, user.id, {
+      const result = await context.accountService.update(id, user.id, {
         ...updateData,
         currency: updateData.currency ?? undefined,
         initialBalance: updateData.initialBalance ?? undefined,
@@ -82,7 +79,7 @@ export const accountResolvers = {
       }
 
       const user = await getAuthenticatedUser(context);
-      const result = await context.accountService.deleteAccount(id, user.id);
+      const result = await context.accountService.delete(id, user.id);
 
       getOrThrowBadRequest(result);
 

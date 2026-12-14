@@ -20,7 +20,7 @@ export const createGetAccountsTool = (accountService: AccountService) =>
       const userId = agentContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
-      const result = await accountService.getAccountsByUser(userId, scope);
+      const result = await accountService.findMany(userId, scope);
 
       return Result.map(result, (accounts) => accounts.map(toAccountDto));
     },

@@ -37,7 +37,7 @@ export const createGetCategoriesTool = ({
       const today = agentContextSchema.shape.today.parse(
         config?.context?.today,
       );
-      const result = await categoryService.getCategoriesByUser(userId, {
+      const result = await categoryService.findMany(userId, {
         scope,
       });
 

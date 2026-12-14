@@ -42,9 +42,7 @@ describe("createGetCategoriesTool", () => {
   it("calls category service with user id and scope", async () => {
     // Arrange
     // Service returns no categories
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([]));
 
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
@@ -55,10 +53,9 @@ describe("createGetCategoriesTool", () => {
     await categoriesTool.invoke({ scope: "ALL" }, { context });
 
     // Assert
-    expect(mockCategoryService.getCategoriesByUser).toHaveBeenCalledWith(
-      userId,
-      { scope: "ALL" },
-    );
+    expect(mockCategoryService.findMany).toHaveBeenCalledWith(userId, {
+      scope: "ALL",
+    });
   });
 
   it("returns required fields only", async () => {
@@ -78,7 +75,7 @@ describe("createGetCategoriesTool", () => {
       }),
     ];
     // Service returns two fully populated categories
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
+    mockCategoryService.findMany.mockResolvedValue(
       Result.succeed(mockCategories),
     );
     // No transactions to enrich keywords
@@ -118,9 +115,7 @@ describe("createGetCategoriesTool", () => {
   it("returns empty array when user has no categories", async () => {
     // Arrange
     // Service returns no categories
-    mockCategoryService.getCategoriesByUser.mockResolvedValue(
-      Result.succeed([]),
-    );
+    mockCategoryService.findMany.mockResolvedValue(Result.succeed([]));
     // No transactions exist either
     mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
@@ -177,7 +172,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
       // No transactions to enrich keywords
@@ -209,7 +204,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
       // Transactions lack categoryId so cannot contribute keywords
@@ -247,7 +242,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
       // Transactions lack description so cannot contribute keywords
@@ -284,7 +279,7 @@ describe("createGetCategoriesTool", () => {
       const archivedCategory = fakeCategory({ isArchived: true });
 
       // Service returns one active category (already scope-filtered)
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([activeCategory]),
       );
       // Transaction tied to archived category should not enrich active scope result
@@ -325,7 +320,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
 
@@ -394,7 +389,7 @@ describe("createGetCategoriesTool", () => {
       ];
 
       // Service returns two active categories
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([groceryCategory, eatingOutCategory]),
       );
       // Transactions interleave between both categories
@@ -434,7 +429,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
 
@@ -475,7 +470,7 @@ describe("createGetCategoriesTool", () => {
       // Arrange
       const category = fakeCategory({ isArchived: false });
       // Service returns single active category
-      mockCategoryService.getCategoriesByUser.mockResolvedValue(
+      mockCategoryService.findMany.mockResolvedValue(
         Result.succeed([category]),
       );
       // No transactions to enrich keywords

@@ -31,9 +31,7 @@ describe("createTransaction", () => {
   it("creates transaction and returns created fields", async () => {
     // Arrange
     const created = fakeTransaction();
-    mockTransactionService.createTransaction.mockResolvedValue(
-      Result.succeed(created),
-    );
+    mockTransactionService.create.mockResolvedValue(Result.succeed(created));
 
     const input: CreateTransactionServiceInput = {
       accountId: faker.string.uuid(),
@@ -66,10 +64,7 @@ describe("createTransaction", () => {
         description: created.description,
       }),
     );
-    expect(mockTransactionService.createTransaction).toHaveBeenCalledWith(
-      input,
-      userId,
-    );
+    expect(mockTransactionService.create).toHaveBeenCalledWith(input, userId);
   });
 
   // Validation failures
@@ -93,7 +88,7 @@ describe("createTransaction", () => {
         "Missing or invalid guide token for: basics, create-transaction. Reload the guide(s) and retry",
       ),
     );
-    expect(mockTransactionService.createTransaction).not.toHaveBeenCalled();
+    expect(mockTransactionService.create).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide tokens in rejection message", async () => {
@@ -122,9 +117,7 @@ describe("createTransaction", () => {
   it("propagates error when service throws", async () => {
     // Arrange
     const errorMessage = faker.lorem.sentence();
-    mockTransactionService.createTransaction.mockRejectedValue(
-      new Error(errorMessage),
-    );
+    mockTransactionService.create.mockRejectedValue(new Error(errorMessage));
 
     // Act
     const promise = createTransaction(

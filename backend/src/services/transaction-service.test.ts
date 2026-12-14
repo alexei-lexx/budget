@@ -71,7 +71,7 @@ describe("TransactionService", () => {
     userId = faker.string.uuid();
   });
 
-  describe("getTransactionById", () => {
+  describe("getById", () => {
     // Happy path
 
     it("returns transaction when it exists", async () => {
@@ -84,7 +84,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.getTransactionById(transactionId, userId);
+      const result = await service.getById(transactionId, userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(existingTransaction));
@@ -102,10 +102,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.getTransactionById(
-        faker.string.uuid(),
-        userId,
-      );
+      const result = await service.getById(faker.string.uuid(), userId);
 
       // Assert
       expect(result).toEqual(
@@ -114,7 +111,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("getTransactionsByUser", () => {
+  describe("findManyPaginated", () => {
     // Happy path
 
     it("passes filters and pagination to repository", async () => {
@@ -139,7 +136,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.getTransactionsByUser(
+      const result = await service.findManyPaginated(
         userId,
         pagination,
         filters,
@@ -156,7 +153,7 @@ describe("TransactionService", () => {
 
     it("fails when dateAfter is after dateBefore", async () => {
       // Act
-      const result = await service.getTransactionsByUser(userId, undefined, {
+      const result = await service.findManyPaginated(userId, undefined, {
         dateAfter: toDateString("2024-12-31"),
         dateBefore: toDateString("2024-01-01"),
       });
@@ -172,7 +169,7 @@ describe("TransactionService", () => {
 
     it("fails when pagination first is below minimum", async () => {
       // Act
-      const result = await service.getTransactionsByUser(userId, {
+      const result = await service.findManyPaginated(userId, {
         first: MIN_PAGE_SIZE - 1,
       });
 
@@ -186,7 +183,7 @@ describe("TransactionService", () => {
 
     it("fails when pagination first is above maximum", async () => {
       // Act
-      const result = await service.getTransactionsByUser(userId, {
+      const result = await service.findManyPaginated(userId, {
         first: MAX_PAGE_SIZE + 1,
       });
 
@@ -199,7 +196,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("getTransactionPatterns", () => {
+  describe("computePatterns", () => {
     // Happy path
 
     it("returns enriched patterns", async () => {
@@ -253,12 +250,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(category2);
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(
@@ -315,12 +307,7 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneById.mockResolvedValueOnce(category1);
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(
@@ -372,12 +359,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(null); // Deleted category
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(
@@ -436,12 +418,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(expenseCategory);
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(
@@ -470,12 +447,7 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null); // All categories deleted
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(Result.succeed([]));
@@ -487,12 +459,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.detectPatterns.mockResolvedValue([]);
 
       // Act
-      const result = await service.getTransactionPatterns(
-        userId,
-        "INCOME",
-        3,
-        100,
-      );
+      const result = await service.computePatterns(userId, "INCOME", 3, 100);
 
       // Assert
       expect(result).toEqual(Result.succeed([]));
@@ -505,7 +472,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.detectPatterns.mockResolvedValue([]);
 
       // Act
-      await service.getTransactionPatterns(userId, "EXPENSE", 5, 200);
+      await service.computePatterns(userId, "EXPENSE", 5, 200);
 
       // Assert
       expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith({
@@ -523,7 +490,7 @@ describe("TransactionService", () => {
 
       it("uses default limit when no limit is provided", async () => {
         // Act
-        await service.getTransactionPatterns(userId, "INCOME");
+        await service.computePatterns(userId, "INCOME");
 
         // Assert
         expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith({
@@ -536,7 +503,7 @@ describe("TransactionService", () => {
 
       it("uses default limit when limit is null", async () => {
         // Act
-        await service.getTransactionPatterns(userId, "INCOME", null);
+        await service.computePatterns(userId, "INCOME", null);
 
         // Assert
         expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith({
@@ -549,7 +516,7 @@ describe("TransactionService", () => {
 
       it("uses default limit when limit is undefined", async () => {
         // Act
-        await service.getTransactionPatterns(userId, "INCOME", undefined);
+        await service.computePatterns(userId, "INCOME", undefined);
 
         // Assert
         expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith({
@@ -570,7 +537,7 @@ describe("TransactionService", () => {
 
         for (const limit of validLimits) {
           // Act
-          await service.getTransactionPatterns(userId, "INCOME", limit);
+          await service.computePatterns(userId, "INCOME", limit);
 
           // Assert
           expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith(
@@ -592,7 +559,7 @@ describe("TransactionService", () => {
 
         for (const limit of invalidLimits) {
           // Act
-          await service.getTransactionPatterns(userId, "INCOME", limit);
+          await service.computePatterns(userId, "INCOME", limit);
 
           // Assert
           expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith(
@@ -611,7 +578,7 @@ describe("TransactionService", () => {
 
         for (const limit of nonIntegerLimits) {
           // Act
-          await service.getTransactionPatterns(userId, "INCOME", limit);
+          await service.computePatterns(userId, "INCOME", limit);
 
           // Assert
           expect(mockTransactionRepository.detectPatterns).toHaveBeenCalledWith(
@@ -627,7 +594,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("getDescriptionSuggestions", () => {
+  describe("searchDescriptions", () => {
     // Happy path
 
     it("returns suggestions ordered by frequency", async () => {
@@ -645,11 +612,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.getDescriptionSuggestions(
-        userId,
-        searchText,
-        5,
-      );
+      const result = await service.searchDescriptions(userId, searchText, 5);
 
       // Assert
       expect(result).toEqual(
@@ -677,11 +640,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.getDescriptionSuggestions(
-        userId,
-        searchText,
-        3,
-      );
+      const result = await service.searchDescriptions(userId, searchText, 3);
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
@@ -696,11 +655,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findManyByDescription.mockResolvedValue([]);
 
       // Act
-      const result = await service.getDescriptionSuggestions(
-        userId,
-        searchText,
-        5,
-      );
+      const result = await service.searchDescriptions(userId, searchText, 5);
 
       // Assert
       expect(result).toEqual(Result.succeed([]));
@@ -712,7 +667,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findManyByDescription.mockResolvedValue([]);
 
       // Act
-      await service.getDescriptionSuggestions(userId, searchText, 3);
+      await service.searchDescriptions(userId, searchText, 3);
 
       // Assert
       expect(
@@ -731,12 +686,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findManyByDescription.mockResolvedValue([]);
 
       // Act
-      await service.getDescriptionSuggestions(
-        userId,
-        searchText,
-        3,
-        customSampleSize,
-      );
+      await service.searchDescriptions(userId, searchText, 3, customSampleSize);
 
       // Assert
       expect(
@@ -750,11 +700,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findManyByDescription.mockResolvedValue([]);
 
       // Act
-      await service.getDescriptionSuggestions(
-        userId,
-        searchTextWithWhitespace,
-        5,
-      );
+      await service.searchDescriptions(userId, searchTextWithWhitespace, 5);
 
       // Assert - should pass trimmed text to repository
       expect(
@@ -770,7 +716,7 @@ describe("TransactionService", () => {
 
     it("fails when search text is empty", async () => {
       // Act
-      const result = await service.getDescriptionSuggestions(userId, "", 5);
+      const result = await service.searchDescriptions(userId, "", 5);
 
       // Assert
       expect(result).toEqual(
@@ -782,7 +728,7 @@ describe("TransactionService", () => {
 
     it("fails when search text is whitespace-only", async () => {
       // Act
-      const result = await service.getDescriptionSuggestions(userId, "   ", 5);
+      const result = await service.searchDescriptions(userId, "   ", 5);
 
       // Assert
       expect(result).toEqual(
@@ -794,7 +740,7 @@ describe("TransactionService", () => {
 
     it("fails when search text is shorter than minimum length", async () => {
       // Act
-      const result = await service.getDescriptionSuggestions(
+      const result = await service.searchDescriptions(
         userId,
         "a".repeat(MIN_SEARCH_TEXT_LENGTH - 1),
         5,
@@ -813,7 +759,7 @@ describe("TransactionService", () => {
 
     it("fails when search text becomes too short after trimming", async () => {
       // Act
-      const result = await service.getDescriptionSuggestions(
+      const result = await service.searchDescriptions(
         userId,
         `   ${"a".repeat(MIN_SEARCH_TEXT_LENGTH - 1)}   `,
         5,
@@ -831,7 +777,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("createTransaction", () => {
+  describe("create", () => {
     // Happy path
 
     it("creates and returns transaction", async () => {
@@ -861,7 +807,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createTransaction(input, userId);
+      const result = await service.create(input, userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(createdTransaction));
@@ -903,7 +849,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.createTransaction(input, userId);
+      await service.create(input, userId);
 
       // Assert
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -930,7 +876,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.createTransaction(input, userId);
+      await service.create(input, userId);
 
       // Assert
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -951,7 +897,7 @@ describe("TransactionService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.createTransaction(input, userId);
+      const result = await service.create(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -971,7 +917,7 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.createTransaction(input, userId);
+      const result = await service.create(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1000,7 +946,7 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(category);
 
       // Act
-      const result = await service.createTransaction(input, userId);
+      const result = await service.create(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1025,7 +971,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.createTransaction(input, userId);
+      const result = await service.create(input, userId);
 
       // Assert
       expect(result).toEqual(Result.fail("Amount must be positive"));
@@ -1033,7 +979,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("createCompoundTransaction", () => {
+  describe("createCompound", () => {
     beforeEach(() => {
       vi.useFakeTimers().setSystemTime(new Date("2000-02-03:00:00.000Z"));
     });
@@ -1085,7 +1031,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(createdTransactions));
@@ -1177,7 +1123,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.createCompoundTransaction(input, userId);
+      await service.createCompound(input, userId);
 
       // Assert
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -1230,7 +1176,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.createCompoundTransaction(input, userId);
+      await service.createCompound(input, userId);
 
       // Assert
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -1252,7 +1198,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1279,7 +1225,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1305,7 +1251,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1323,7 +1269,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1342,7 +1288,7 @@ describe("TransactionService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1379,7 +1325,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(null);
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1417,7 +1363,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(wrongCategory);
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(
@@ -1459,7 +1405,7 @@ describe("TransactionService", () => {
         .mockResolvedValueOnce(categoryB);
 
       // Act
-      const result = await service.createCompoundTransaction(input, userId);
+      const result = await service.createCompound(input, userId);
 
       // Assert
       expect(result).toEqual(Result.fail("Amount must be positive"));
@@ -1467,7 +1413,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("updateTransaction", () => {
+  describe("update", () => {
     // Happy path
 
     it("returns persisted transaction", async () => {
@@ -1509,18 +1455,14 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        {
-          accountId: newAccount.id,
-          amount: 200,
-          categoryId: newCategory.id,
-          date: toDateString("2000-12-31"),
-          description: "Updated transaction",
-          type: "EXPENSE",
-        },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        accountId: newAccount.id,
+        amount: 200,
+        categoryId: newCategory.id,
+        date: toDateString("2000-12-31"),
+        description: "Updated transaction",
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(Result.succeed(persistedTransaction));
@@ -1570,7 +1512,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         amount: 5,
       });
 
@@ -1605,7 +1547,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         categoryId: null,
       });
 
@@ -1640,7 +1582,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         description: "new note",
       });
 
@@ -1679,7 +1621,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         amount: 50,
       });
 
@@ -1724,7 +1666,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         accountId: newAccount.id,
       });
 
@@ -1768,7 +1710,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.updateTransaction(existingTransaction.id, userId, {
+      await service.update(existingTransaction.id, userId, {
         type: "INCOME",
       });
 
@@ -1802,11 +1744,9 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { description: "new note" },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        description: "new note",
+      });
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
@@ -1833,11 +1773,9 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { description: "new note" },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        description: "new note",
+      });
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
@@ -1854,11 +1792,9 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.updateTransaction(
-        faker.string.uuid(),
-        userId,
-        { amount: 1 },
-      );
+      const result = await service.update(faker.string.uuid(), userId, {
+        amount: 1,
+      });
 
       // Assert
       expect(result).toEqual(
@@ -1876,11 +1812,9 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { amount: 1 },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        amount: 1,
+      });
 
       // Assert
       expect(result).toEqual(
@@ -1908,11 +1842,9 @@ describe("TransactionService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { accountId: faker.string.uuid() },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        accountId: faker.string.uuid(),
+      });
 
       // Assert
       expect(result).toEqual(
@@ -1941,11 +1873,9 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(newCategory);
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { categoryId: newCategory.id },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        categoryId: newCategory.id,
+      });
 
       // Assert
       expect(result).toEqual(
@@ -1970,11 +1900,9 @@ describe("TransactionService", () => {
       mockCategoryRepository.findOneWithArchivedById.mockResolvedValue(null);
 
       // Act
-      const result = await service.updateTransaction(
-        existingTransaction.id,
-        userId,
-        { amount: 1 },
-      );
+      const result = await service.update(existingTransaction.id, userId, {
+        amount: 1,
+      });
 
       // Assert
       expect(result).toEqual(Result.fail("Current category not found"));
@@ -2000,7 +1928,7 @@ describe("TransactionService", () => {
       const input = { amount: -1 };
 
       // Act
-      const result = await service.updateTransaction(
+      const result = await service.update(
         existingTransaction.id,
         userId,
         input,
@@ -2012,7 +1940,7 @@ describe("TransactionService", () => {
     });
   });
 
-  describe("deleteTransaction", () => {
+  describe("delete", () => {
     // Happy path
 
     it("returns persisted archived transaction", async () => {
@@ -2039,10 +1967,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      const result = await service.deleteTransaction(
-        existingTransaction.id,
-        userId,
-      );
+      const result = await service.delete(existingTransaction.id, userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(persistedTransaction));
@@ -2075,7 +2000,7 @@ describe("TransactionService", () => {
       });
 
       // Act
-      await service.deleteTransaction(existingTransaction.id, userId);
+      await service.delete(existingTransaction.id, userId);
 
       // Assert
       const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
@@ -2093,10 +2018,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.deleteTransaction(
-        existingTransaction.id,
-        userId,
-      );
+      const result = await service.delete(existingTransaction.id, userId);
 
       // Assert
       expect(result).toEqual(Result.succeed(existingTransaction));
@@ -2111,10 +2033,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.deleteTransaction(
-        faker.string.uuid(),
-        userId,
-      );
+      const result = await service.delete(faker.string.uuid(), userId);
 
       // Assert
       expect(result).toEqual(
@@ -2135,10 +2054,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.deleteTransaction(
-        existingTransaction.id,
-        userId,
-      );
+      const result = await service.delete(existingTransaction.id, userId);
 
       // Assert
       expect(result).toEqual(
@@ -2156,10 +2072,7 @@ describe("TransactionService", () => {
       );
 
       // Act
-      const result = await service.deleteTransaction(
-        existingTransaction.id,
-        userId,
-      );
+      const result = await service.delete(existingTransaction.id, userId);
 
       // Assert
       expect(result).toEqual(

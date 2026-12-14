@@ -44,14 +44,12 @@ describe("deleteAccount", () => {
       createdAt: toDateTimeString("2000-01-02T09:30:00.000Z"),
     });
     // Finds account among user's active accounts
-    mockAccountService.getAccountsByUser.mockResolvedValue(
+    mockAccountService.findMany.mockResolvedValue(
       Result.succeed([fakeAccount(), account, fakeAccount()]),
     );
     // Archives and returns account
     const archived = account.archive();
-    mockAccountService.deleteAccount.mockResolvedValue(
-      Result.succeed(archived),
-    );
+    mockAccountService.delete.mockResolvedValue(Result.succeed(archived));
 
     // Act
     const result = await deleteAccount(
@@ -62,15 +60,9 @@ describe("deleteAccount", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toAccountDto(archived)));
 
-    expect(mockAccountService.getAccountsByUser).toHaveBeenCalledWith(
-      userId,
-      "ACTIVE",
-    );
+    expect(mockAccountService.findMany).toHaveBeenCalledWith(userId, "ACTIVE");
 
-    expect(mockAccountService.deleteAccount).toHaveBeenCalledWith(
-      account.id,
-      userId,
-    );
+    expect(mockAccountService.delete).toHaveBeenCalledWith(account.id, userId);
   });
 
   // Validation failures
@@ -88,14 +80,14 @@ describe("deleteAccount", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockAccountService.getAccountsByUser).not.toHaveBeenCalled();
-    expect(mockAccountService.deleteAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.findMany).not.toHaveBeenCalled();
+    expect(mockAccountService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when account is not among user's active accounts", async () => {
     // Arrange
     // User has no matching active account
-    mockAccountService.getAccountsByUser.mockResolvedValue(
+    mockAccountService.findMany.mockResolvedValue(
       Result.succeed([fakeAccount()]),
     );
 
@@ -107,7 +99,7 @@ describe("deleteAccount", () => {
 
     // Assert
     expect(result).toEqual(Result.fail("Account not found"));
-    expect(mockAccountService.deleteAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.delete).not.toHaveBeenCalled();
   });
 
   it("fails when account was created more than one hour ago", async () => {
@@ -116,9 +108,7 @@ describe("deleteAccount", () => {
       createdAt: toDateTimeString("2000-01-02T08:00:00.000Z"),
     });
     // Finds user's old account
-    mockAccountService.getAccountsByUser.mockResolvedValue(
-      Result.succeed([account]),
-    );
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([account]));
 
     // Act
     const result = await deleteAccount(
@@ -132,7 +122,7 @@ describe("deleteAccount", () => {
         "Only accounts created within the last 1 hour can be deleted by an agent. Delete older accounts in the app.",
       ),
     );
-    expect(mockAccountService.deleteAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.delete).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -141,11 +131,9 @@ describe("deleteAccount", () => {
     // Arrange
     const account = fakeAccount();
     // Finds user's recent account
-    mockAccountService.getAccountsByUser.mockResolvedValue(
-      Result.succeed([account]),
-    );
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([account]));
     // Rejects deletion
-    mockAccountService.deleteAccount.mockResolvedValue(
+    mockAccountService.delete.mockResolvedValue(
       Result.fail("Something went wrong"),
     );
 

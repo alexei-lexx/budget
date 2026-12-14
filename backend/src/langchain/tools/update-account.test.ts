@@ -33,7 +33,7 @@ describe("createUpdateAccountTool", () => {
     const updated = fakeAccount({ id: accountId, name: "Renamed" });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
+    mockAccountService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -50,11 +50,9 @@ describe("createUpdateAccountTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toAccountDto(updated)));
 
-    expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
-      accountId,
-      userId,
-      { name: "Renamed" },
-    );
+    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
+      name: "Renamed",
+    });
   });
 
   it("updates the account currency", async () => {
@@ -63,7 +61,7 @@ describe("createUpdateAccountTool", () => {
     const updated = fakeAccount({ id: accountId, currency: "EUR" });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
+    mockAccountService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -78,11 +76,9 @@ describe("createUpdateAccountTool", () => {
     await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
-      accountId,
-      userId,
-      { currency: "EUR" },
-    );
+    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
+      currency: "EUR",
+    });
   });
 
   it("updates both name and currency", async () => {
@@ -95,7 +91,7 @@ describe("createUpdateAccountTool", () => {
     });
 
     // Service returns the updated account
-    mockAccountService.updateAccount.mockResolvedValue(Result.succeed(updated));
+    mockAccountService.update.mockResolvedValue(Result.succeed(updated));
 
     const updateTool = createUpdateAccountTool({
       accountService: mockAccountService,
@@ -111,11 +107,10 @@ describe("createUpdateAccountTool", () => {
     await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(mockAccountService.updateAccount).toHaveBeenCalledWith(
-      accountId,
-      userId,
-      { name: "Renamed", currency: "EUR" },
-    );
+    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
+      name: "Renamed",
+      currency: "EUR",
+    });
   });
 
   // Validation failures
@@ -136,7 +131,7 @@ describe("createUpdateAccountTool", () => {
       updateTool.invoke(input, { context: { userId: "not-a-uuid" } }),
     ).rejects.toThrow();
 
-    expect(mockAccountService.updateAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.update).not.toHaveBeenCalled();
   });
 
   it("rejects input shapes containing initialBalance", async () => {
@@ -155,7 +150,7 @@ describe("createUpdateAccountTool", () => {
       updateTool.invoke(input, { context: { userId } }),
     ).rejects.toThrow();
 
-    expect(mockAccountService.updateAccount).not.toHaveBeenCalled();
+    expect(mockAccountService.update).not.toHaveBeenCalled();
   });
 
   // Dependency failures
@@ -163,7 +158,7 @@ describe("createUpdateAccountTool", () => {
   it("fails with service error unchanged", async () => {
     // Arrange
     // Service fails with domain error
-    mockAccountService.updateAccount.mockResolvedValue(
+    mockAccountService.update.mockResolvedValue(
       Result.fail(
         "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
       ),

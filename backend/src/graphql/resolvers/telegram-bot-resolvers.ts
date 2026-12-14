@@ -10,9 +10,7 @@ export const telegramBotResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.telegramBotService.findOneConnectedByUserId(
-        user.id,
-      );
+      const result = await context.telegramBotService.findOneConnected(user.id);
 
       return getOrThrowBadRequest(result) ?? undefined;
     },
