@@ -6,8 +6,8 @@ import express from "express";
 import {
   resolveApolloServer,
   resolveGraphQLContextFactory,
+  resolveMcpServerFactory,
 } from "./dependencies";
-import { createAuthenticatedMcpServer } from "./mcp/server";
 
 const PORT = Number(process.env["BACKEND_PORT"] || 4100);
 
@@ -30,7 +30,7 @@ const PORT = Number(process.env["BACKEND_PORT"] || 4100);
   app.all("/mcp", bodyParser.json(), async (req, res) => {
     const token =
       typeof req.query["token"] === "string" ? req.query["token"] : null;
-    const mcpServer = await createAuthenticatedMcpServer(token);
+    const mcpServer = await resolveMcpServerFactory()(token);
 
     if (!mcpServer) {
       res.status(401).send("Unauthorized");

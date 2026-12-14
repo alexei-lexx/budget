@@ -4,13 +4,17 @@ import {
   McpServer,
   Tool,
 } from "@modelcontextprotocol/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveUserRepository } from "../dependencies";
+import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { UserRepository } from "../ports/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
+import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
+import { createMockAccountService } from "../test-utils/services/account-service-mocks";
+import { createMockAggregateTransactionsService } from "../test-utils/services/aggregate-transactions-service-mocks";
+import { createMockCategoryService } from "../test-utils/services/category-service-mocks";
+import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";
 import { createAuthenticatedMcpServer } from "./server";
-
-vi.mock("../dependencies");
 
 // McpServer has no public accessor for its registered tools.
 // Ask over the real protocol instead, the same way a real client would.
@@ -41,12 +45,23 @@ async function listToolNames(server: McpServer): Promise<string[]> {
 }
 
 describe("createAuthenticatedMcpServer", () => {
-  const mockUserRepository = createMockUserRepository();
+  let deps: Parameters<typeof createAuthenticatedMcpServer>[1];
+  let mockUserRepository: Mocked<UserRepository>;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(resolveUserRepository).mockReturnValue(mockUserRepository);
+    mockUserRepository = createMockUserRepository();
+
+    deps = {
+      accountService: createMockAccountService(),
+      aggregateTransactionsService: createMockAggregateTransactionsService(),
+      categoryService: createMockCategoryService(),
+      logger: createMockLogger(),
+      transactionRepository: createMockTransactionRepository(),
+      transactionService: createMockTransactionService(),
+      userRepository: mockUserRepository,
+    };
   });
 
   // Happy path
@@ -58,7 +73,7 @@ describe("createAuthenticatedMcpServer", () => {
     mockUserRepository.findOneByMcpToken.mockResolvedValue(user);
 
     // Act
-    const server = await createAuthenticatedMcpServer(user.mcpToken);
+    const server = await createAuthenticatedMcpServer(user.mcpToken, deps);
 
     // Assert
     if (!server) throw new Error("expected server to be created");
@@ -93,7 +108,7 @@ describe("createAuthenticatedMcpServer", () => {
     mockUserRepository.findOneByMcpToken.mockResolvedValue(user);
 
     // Act
-    const server = await createAuthenticatedMcpServer(user.mcpToken);
+    const server = await createAuthenticatedMcpServer(user.mcpToken, deps);
 
     // Assert
     const destructiveHints =
@@ -109,7 +124,7 @@ describe("createAuthenticatedMcpServer", () => {
 
   it("returns null when token is missing", async () => {
     // Act
-    const server = await createAuthenticatedMcpServer(null);
+    const server = await createAuthenticatedMcpServer(null, deps);
 
     // Assert
     expect(server).toBeNull();
@@ -121,7 +136,7 @@ describe("createAuthenticatedMcpServer", () => {
     mockUserRepository.findOneByMcpToken.mockResolvedValue(null);
 
     // Act
-    const server = await createAuthenticatedMcpServer("unmatched-token");
+    const server = await createAuthenticatedMcpServer("unmatched-token", deps);
 
     // Assert
     expect(server).toBeNull();

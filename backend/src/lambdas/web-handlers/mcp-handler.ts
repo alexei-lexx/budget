@@ -3,12 +3,12 @@ import {
   APIGatewayProxyEventV2,
   APIGatewayProxyStructuredResultV2,
 } from "aws-lambda";
-import { createAuthenticatedMcpServer } from "../../mcp/server";
+import { resolveMcpServerFactory } from "../../dependencies";
 
 export async function mcpHandler(
   event: APIGatewayProxyEventV2,
 ): Promise<APIGatewayProxyStructuredResultV2> {
-  const mcpServer = await createAuthenticatedMcpServer(
+  const mcpServer = await resolveMcpServerFactory()(
     event.queryStringParameters?.["token"] ?? null,
   );
 
