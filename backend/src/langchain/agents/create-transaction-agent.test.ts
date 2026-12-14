@@ -3,6 +3,7 @@ import { RunCollectorCallbackHandler } from "@langchain/core/tracers/run_collect
 import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import { TransactionService } from "../../services/transaction-service";
@@ -13,7 +14,6 @@ import { createMockAccountService } from "../../test-utils/services/account-serv
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
-import { toTransactionDto } from "../tools/transaction-dto";
 import {
   VOICE_INPUT_SUBPROMPT,
   createCreateTransactionAgent,

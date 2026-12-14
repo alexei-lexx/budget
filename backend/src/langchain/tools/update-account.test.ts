@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
+import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
-import { toAccountDto } from "./account-dto";
 import { UpdateAccountInput, createUpdateAccountTool } from "./update-account";
 
 describe("createUpdateAccountTool", () => {

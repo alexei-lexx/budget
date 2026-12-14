@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { z } from "zod";
-import { AccountDto, toAccountDto } from "../../langchain/tools/account-dto";
+import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";

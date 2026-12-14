@@ -1,9 +1,9 @@
 import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
+import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { agentContextSchema } from "../agents/agent-context";
-import { toAccountDto } from "./account-dto";
 
 const schema = z.object({
   name: z.string().describe("Account name"),

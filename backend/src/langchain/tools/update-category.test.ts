@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
+import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
-import { toCategoryDto } from "./category-dto";
 import { createUpdateCategoryTool } from "./update-category";
 
 describe("createUpdateCategoryTool", () => {

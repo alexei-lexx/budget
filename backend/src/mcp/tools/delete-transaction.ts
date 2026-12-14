@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   TransactionDto,
   toTransactionDto,
-} from "../../langchain/tools/transaction-dto";
+} from "../../agent-dtos/transaction-dto";
 import { TransactionService } from "../../services/transaction-service";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";

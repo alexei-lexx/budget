@@ -217,6 +217,12 @@ graph TD
 - **LangChain Agents** (`src/langchain`)
   - Implement the agent port with AI models
 
+**Adapter Support**:
+
+- **Agent DTOs** (`src/agent-dtos`)
+  - Define the data that AI agents see for each domain entity
+  - Call only the domain
+
 ### Backend Request Flow
 
 ```mermaid

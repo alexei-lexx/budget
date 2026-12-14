@@ -1,6 +1,7 @@
 import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
+import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
 import { TransactionRepository } from "../../ports/transaction-repository";
 import {
@@ -9,7 +10,6 @@ import {
 } from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
 import { agentContextSchema } from "../agents/agent-context";
-import { toTransactionDto } from "./transaction-dto";
 
 const schema = z.object({
   startDate: z.iso
