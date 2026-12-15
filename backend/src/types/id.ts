@@ -1,18 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 /**
- * Error thrown when a string is not a valid ID
- */
-export class InvalidIdError extends Error {
-  constructor() {
-    super("ID must not be empty");
-    this.name = "InvalidIdError";
-  }
-}
-
-/**
  * Branded string type representing a non-empty ID.
- * Use `isId` to narrow or `toId` to construct validated values.
  */
 export type Id = string & { readonly __brand: unique symbol };
 
@@ -48,4 +37,14 @@ export function toIdOrUndefined(
  */
 export function generateId(): Id {
   return toId(randomUUID());
+}
+
+/**
+ * Error thrown when a string is not a valid ID
+ */
+export class InvalidIdError extends Error {
+  constructor() {
+    super("ID must not be empty");
+    this.name = "InvalidIdError";
+  }
 }
