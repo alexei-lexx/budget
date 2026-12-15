@@ -1,11 +1,7 @@
 import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Transaction, TransactionType } from "../models/transaction";
-import {
-  RepositoryError,
-  VersionConflictError,
-} from "../ports/repository-error";
+import { VersionConflictError } from "../ports/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
@@ -18,6 +14,7 @@ import {
 } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toDateString } from "../types/date-string";
+import { generateId, toId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -50,7 +47,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns non-archived transactions for user", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Active transactions for user
       const active1 = fakeTransaction({ userId });
@@ -63,7 +60,7 @@ describe("DynTransactionRepository", () => {
       await repository.create(archived);
 
       // Transaction belonging to another user
-      await repository.create(fakeTransaction({ userId: faker.string.uuid() }));
+      await repository.create(fakeTransaction({ userId: generateId() }));
 
       // Act
       const result = await repository.findManyByUserId(userId);
@@ -76,7 +73,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array when no transactions exist", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act
       const result = await repository.findManyByUserId(userId);
@@ -87,7 +84,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns only transactions in requested currency", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Transactions in requested currency
       const euro1 = fakeTransaction({ userId, currency: "EUR" });
@@ -111,7 +108,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns transactions in every currency when currencies filter is omitted", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       const euro = fakeTransaction({ userId, currency: "EUR" });
       await repository.create(euro);
@@ -133,7 +130,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns transactions for user without filters", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Transactions for user
       const transaction1 = fakeTransaction({ userId });
@@ -142,7 +139,7 @@ describe("DynTransactionRepository", () => {
       await repository.create(transaction2);
 
       // Transaction for another user
-      await repository.create(fakeTransaction({ userId: faker.string.uuid() }));
+      await repository.create(fakeTransaction({ userId: generateId() }));
 
       // Act
       const result = await repository.findManyByUserIdPaginated(userId);
@@ -158,9 +155,9 @@ describe("DynTransactionRepository", () => {
     describe("when filtering by account", () => {
       it("filters transactions by single account ID", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const account1 = faker.string.uuid();
-        const account2 = faker.string.uuid();
+        const userId = generateId();
+        const account1 = generateId();
+        const account2 = generateId();
 
         // Create transactions for different accounts
         await repository.create(
@@ -192,10 +189,10 @@ describe("DynTransactionRepository", () => {
 
       it("filters transactions by multiple account IDs", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const account1 = faker.string.uuid();
-        const account2 = faker.string.uuid();
-        const account3 = faker.string.uuid();
+        const userId = generateId();
+        const account1 = generateId();
+        const account2 = generateId();
+        const account3 = generateId();
 
         // Create transactions for three different accounts
         await repository.create(
@@ -231,9 +228,9 @@ describe("DynTransactionRepository", () => {
 
       it("returns empty results when filtering by non-existent account ID", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const account1 = faker.string.uuid();
-        const nonExistentAccount = faker.string.uuid();
+        const userId = generateId();
+        const account1 = generateId();
+        const nonExistentAccount = generateId();
 
         await repository.create(
           fakeTransaction({ userId, accountId: account1 }),
@@ -257,10 +254,10 @@ describe("DynTransactionRepository", () => {
     describe("when filtering by category", () => {
       it("filters transactions by single category ID", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const category2 = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
+        const category2 = generateId();
 
         // Create transactions for different categories
         await repository.create(
@@ -304,11 +301,11 @@ describe("DynTransactionRepository", () => {
 
       it("filters transactions by multiple category IDs", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const category2 = faker.string.uuid();
-        const category3 = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
+        const category2 = generateId();
+        const category3 = generateId();
 
         // Create transactions for three different categories
         await repository.create(
@@ -353,9 +350,9 @@ describe("DynTransactionRepository", () => {
 
       it("includes only uncategorized transactions when includeUncategorized is true and no categoryIds", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
 
         // Create transactions: some with categories, some without
         await repository.create(
@@ -399,10 +396,10 @@ describe("DynTransactionRepository", () => {
 
       it("includes both categorized and uncategorized transactions when both filters are provided", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const category2 = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
+        const category2 = generateId();
 
         // Create transactions: some with category1, some with category2, some uncategorized
         await repository.create(
@@ -454,10 +451,10 @@ describe("DynTransactionRepository", () => {
 
       it("returns empty results when filtering by non-existent category ID", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const nonExistentCategory = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
+        const nonExistentCategory = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -485,8 +482,8 @@ describe("DynTransactionRepository", () => {
     describe("when filtering by date", () => {
       it("filters transactions by dateAfter (inclusive)", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -528,8 +525,8 @@ describe("DynTransactionRepository", () => {
 
       it("filters transactions by dateBefore (inclusive)", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -571,8 +568,8 @@ describe("DynTransactionRepository", () => {
 
       it("filters transactions by date range (both boundaries inclusive)", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -631,8 +628,8 @@ describe("DynTransactionRepository", () => {
         // Arrange
         // DynamoDB BETWEEN operator requires lower bound <= upper bound;
         // when violated, DynamoDB throws ValidationException
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -668,8 +665,8 @@ describe("DynTransactionRepository", () => {
 
     it("filters transactions by single type", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       await repository.create(
         fakeIncome({
@@ -709,8 +706,8 @@ describe("DynTransactionRepository", () => {
 
     it("filters transactions by multiple types", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       await repository.create(
         fakeIncome({
@@ -761,9 +758,9 @@ describe("DynTransactionRepository", () => {
     describe("when filters are combined", () => {
       it("filters by account and date range", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const account1 = faker.string.uuid();
-        const account2 = faker.string.uuid();
+        const userId = generateId();
+        const account1 = generateId();
+        const account2 = generateId();
 
         await repository.create(
           fakeTransaction({
@@ -814,10 +811,10 @@ describe("DynTransactionRepository", () => {
 
       it("filters by category and type", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const accountId = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const category2 = faker.string.uuid();
+        const userId = generateId();
+        const accountId = generateId();
+        const category1 = generateId();
+        const category2 = generateId();
 
         await repository.create(
           fakeIncome({
@@ -867,11 +864,11 @@ describe("DynTransactionRepository", () => {
 
       it("filters by account, category, date range, and type", async () => {
         // Arrange
-        const userId = faker.string.uuid();
-        const account1 = faker.string.uuid();
-        const account2 = faker.string.uuid();
-        const category1 = faker.string.uuid();
-        const category2 = faker.string.uuid();
+        const userId = generateId();
+        const account1 = generateId();
+        const account2 = generateId();
+        const category1 = generateId();
+        const category2 = generateId();
 
         await repository.create(
           fakeExpense({
@@ -950,8 +947,8 @@ describe("DynTransactionRepository", () => {
       // https://github.com/alexei-lexx/budget/issues/36
 
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1043,8 +1040,8 @@ describe("DynTransactionRepository", () => {
 
     it("paginates without date filters using UserCreatedAtIndex", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1123,7 +1120,7 @@ describe("DynTransactionRepository", () => {
 
       it("throws for invalid base64 cursor format", async () => {
         // Arrange
-        const userId = faker.string.uuid();
+        const userId = generateId();
         const invalidCursor = "not-valid-base64!!!";
 
         // Act & Assert
@@ -1137,7 +1134,7 @@ describe("DynTransactionRepository", () => {
 
       it("throws for corrupted JSON in cursor", async () => {
         // Arrange
-        const userId = faker.string.uuid();
+        const userId = generateId();
         const corruptedCursor =
           Buffer.from("{ invalid json }").toString("base64");
 
@@ -1152,7 +1149,7 @@ describe("DynTransactionRepository", () => {
 
       it("throws when createdAtSortable field is missing from cursor", async () => {
         // Arrange
-        const userId = faker.string.uuid();
+        const userId = generateId();
         const cursorWithoutCreatedAtSortable = Buffer.from(
           JSON.stringify({ date: "2024-01-20", id: "abc-123" }),
         ).toString("base64");
@@ -1168,7 +1165,7 @@ describe("DynTransactionRepository", () => {
 
       it("throws when date field is missing from cursor", async () => {
         // Arrange
-        const userId = faker.string.uuid();
+        const userId = generateId();
         const cursorWithoutDate = Buffer.from(
           JSON.stringify({
             createdAtSortable: "2024-01-20T10:00:00.000Z#some-ulid",
@@ -1187,7 +1184,7 @@ describe("DynTransactionRepository", () => {
 
       it("throws when id field is missing from cursor", async () => {
         // Arrange
-        const userId = faker.string.uuid();
+        const userId = generateId();
         const cursorWithoutId = Buffer.from(
           JSON.stringify({
             createdAtSortable: "2024-01-20T10:00:00.000Z#some-ulid",
@@ -1211,8 +1208,8 @@ describe("DynTransactionRepository", () => {
 
     it("returns transactions that contain search text (case-sensitive)", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       // Create transactions individually with delays to ensure proper ordering
       await repository.create(
@@ -1268,8 +1265,8 @@ describe("DynTransactionRepository", () => {
 
     it("is case-sensitive in matching", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1312,8 +1309,8 @@ describe("DynTransactionRepository", () => {
 
     it("returns results ordered by creation time (most recent first)", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       // Create transactions with delay to ensure different creation times
       const transaction1 = fakeTransaction({
@@ -1348,8 +1345,8 @@ describe("DynTransactionRepository", () => {
 
     it("respects limit parameter", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [];
       for (let i = 1; i <= 3; i++) {
@@ -1379,8 +1376,8 @@ describe("DynTransactionRepository", () => {
 
     it("excludes transactions without descriptions", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1413,8 +1410,8 @@ describe("DynTransactionRepository", () => {
 
     it("excludes archived transactions", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1448,9 +1445,9 @@ describe("DynTransactionRepository", () => {
 
     it("isolates results by user", async () => {
       // Arrange
-      const user1 = faker.string.uuid();
-      const user2 = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const user1 = generateId();
+      const user2 = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1493,7 +1490,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array for empty search text", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       await repository.create(
         fakeTransaction({
@@ -1515,8 +1512,8 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array when no matches found", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1543,7 +1540,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array for user with no transactions", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act
       const result = await repository.findManyByDescription({
@@ -1558,8 +1555,8 @@ describe("DynTransactionRepository", () => {
 
     it("handles exact string matches", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1592,8 +1589,8 @@ describe("DynTransactionRepository", () => {
 
     it("handles substring matches", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
 
       const transactions = [
         fakeTransaction({
@@ -1628,20 +1625,9 @@ describe("DynTransactionRepository", () => {
 
     // Validation failures
 
-    it("throws when user ID is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findManyByDescription({
-          userId: "",
-          searchText: "store",
-          limit: 10,
-        }),
-      ).rejects.toThrow("User ID is required");
-    });
-
     it("throws when limit is zero", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -1655,7 +1641,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when limit is negative", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -1669,7 +1655,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when limit is not integer", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -1723,7 +1709,7 @@ describe("DynTransactionRepository", () => {
       // Arrange
       const transaction = fakeExpense({
         compoundTransaction: {
-          id: faker.string.uuid(),
+          id: generateId(),
           totalAmount: 15,
         },
       });
@@ -1799,7 +1785,7 @@ describe("DynTransactionRepository", () => {
 
     it("persists every field on passed Transaction", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const currentCategory = fakeCategory({ userId, type: "EXPENSE" });
       const created = fakeExpense({
         userId,
@@ -1859,7 +1845,7 @@ describe("DynTransactionRepository", () => {
 
     it("removes cleared optional fields from stored record", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const currentCategory = fakeCategory({ userId });
       const created = fakeTransaction({
         userId,
@@ -1887,7 +1873,7 @@ describe("DynTransactionRepository", () => {
 
     it("preserves createdAtSortable GSI sort key across updates", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const created = fakeTransaction({ userId, categoryId: undefined });
       await repository.create(created);
 
@@ -1947,8 +1933,8 @@ describe("DynTransactionRepository", () => {
 
     it("throws NOT_FOUND when userId does not match", async () => {
       // Arrange
-      const owner = faker.string.uuid();
-      const other = faker.string.uuid();
+      const owner = generateId();
+      const other = generateId();
       const created = fakeTransaction({ userId: owner });
       await repository.create(created);
 
@@ -1976,8 +1962,8 @@ describe("DynTransactionRepository", () => {
 
     it("returns true when user has active transaction in category", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const categoryId = faker.string.uuid();
+      const userId = generateId();
+      const categoryId = generateId();
 
       // Active transaction for user in category
       await repository.create(fakeExpense({ userId, categoryId }));
@@ -1994,9 +1980,9 @@ describe("DynTransactionRepository", () => {
 
     it("returns false when user has transactions only in other category", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const categoryId = faker.string.uuid();
-      const otherCategoryId = faker.string.uuid();
+      const userId = generateId();
+      const categoryId = generateId();
+      const otherCategoryId = generateId();
 
       // Active transaction for user in other category
       await repository.create(
@@ -2015,8 +2001,8 @@ describe("DynTransactionRepository", () => {
 
     it("returns false when all transactions in category are archived", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const categoryId = faker.string.uuid();
+      const userId = generateId();
+      const categoryId = generateId();
 
       // Archived transaction for user in category
       await repository.create(
@@ -2035,9 +2021,9 @@ describe("DynTransactionRepository", () => {
 
     it("returns false when only another user has transactions in category", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const otherUserId = faker.string.uuid();
-      const categoryId = faker.string.uuid();
+      const userId = generateId();
+      const otherUserId = generateId();
+      const categoryId = generateId();
 
       // Active transaction for another user in category
       await repository.create(fakeExpense({ userId: otherUserId, categoryId }));
@@ -2051,28 +2037,6 @@ describe("DynTransactionRepository", () => {
       // Assert
       expect(result).toBe(false);
     });
-
-    // Validation failures
-
-    it("fails when categoryId is empty", async () => {
-      // Act & Assert
-      await expect(
-        repository.hasTransactionsForCategory({
-          categoryId: "",
-          userId: faker.string.uuid(),
-        }),
-      ).rejects.toThrow(new RepositoryError("Category ID is required"));
-    });
-
-    it("fails when userId is empty", async () => {
-      // Act & Assert
-      await expect(
-        repository.hasTransactionsForCategory({
-          categoryId: faker.string.uuid(),
-          userId: "",
-        }),
-      ).rejects.toThrow(new RepositoryError("User ID is required"));
-    });
   });
 
   describe("detectPatterns", () => {
@@ -2080,7 +2044,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array for new user with no transactions", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act
       const result = await repository.detectPatterns({
@@ -2096,7 +2060,7 @@ describe("DynTransactionRepository", () => {
 
     it("returns empty array when no transactions have category", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const transactions = [
         fakeIncome({
           userId,
@@ -2126,13 +2090,13 @@ describe("DynTransactionRepository", () => {
 
     it("returns patterns sorted by usage count descending", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const account1 = faker.string.uuid();
-      const category1 = faker.string.uuid();
-      const account2 = faker.string.uuid();
-      const category2 = faker.string.uuid();
-      const account3 = faker.string.uuid();
-      const category3 = faker.string.uuid();
+      const userId = generateId();
+      const account1 = generateId();
+      const category1 = generateId();
+      const account2 = generateId();
+      const category2 = generateId();
+      const account3 = generateId();
+      const category3 = generateId();
 
       const transactions = [
         // Pattern 1: account1 + category1 (3 occurrences)
@@ -2200,12 +2164,12 @@ describe("DynTransactionRepository", () => {
 
     it("returns only top N patterns based on limit", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const transactions = [];
 
       // Account/category IDs as proper UUIDs
-      const accountIds = Array.from({ length: 5 }, () => faker.string.uuid());
-      const categoryIds = Array.from({ length: 5 }, () => faker.string.uuid());
+      const accountIds = Array.from({ length: 5 }, generateId);
+      const categoryIds = Array.from({ length: 5 }, generateId);
 
       // 5 different patterns with different usage counts
       for (let i = 0; i < 5; i++) {
@@ -2250,14 +2214,14 @@ describe("DynTransactionRepository", () => {
 
     it("sorts deterministically when usage counts are equal", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       // Predefined UUIDs in v4 format (correct version 4 and variant 8-b bits)
       // chosen so we can predict deterministic sort order
-      const accountA = "11111111-1111-4111-8111-111111111111";
-      const accountB = "22222222-2222-4222-8222-222222222222";
-      const categoryA = "11111111-1111-4111-8111-111111111111";
-      const categoryB = "22222222-2222-4222-8222-222222222222";
-      const categoryC = "33333333-3333-4333-8333-333333333333";
+      const accountA = toId("11111111-1111-4111-8111-111111111111");
+      const accountB = toId("22222222-2222-4222-8222-222222222222");
+      const categoryA = toId("11111111-1111-4111-8111-111111111111");
+      const categoryB = toId("22222222-2222-4222-8222-222222222222");
+      const categoryC = toId("33333333-3333-4333-8333-333333333333");
 
       const transactions = [
         // Pattern 1: accountB + categoryB (2 occurrences)
@@ -2329,11 +2293,11 @@ describe("DynTransactionRepository", () => {
 
     it("filters by transaction type correctly", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const accountId = faker.string.uuid();
-      const categoryIncome = faker.string.uuid();
-      const categoryExpense = faker.string.uuid();
-      const categoryRefund = faker.string.uuid();
+      const userId = generateId();
+      const accountId = generateId();
+      const categoryIncome = generateId();
+      const categoryExpense = generateId();
+      const categoryRefund = generateId();
 
       const transactions = [
         // Income transactions
@@ -2426,11 +2390,11 @@ describe("DynTransactionRepository", () => {
 
     it("excludes archived transactions", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const account1 = faker.string.uuid();
-      const category1 = faker.string.uuid();
-      const account2 = faker.string.uuid();
-      const category2 = faker.string.uuid();
+      const userId = generateId();
+      const account1 = generateId();
+      const category1 = generateId();
+      const account2 = generateId();
+      const category2 = generateId();
 
       const transactions = [
         fakeIncome({
@@ -2468,11 +2432,11 @@ describe("DynTransactionRepository", () => {
 
     it("respects sample size limit", async () => {
       // Arrange
-      const userId = faker.string.uuid();
-      const account1 = faker.string.uuid();
-      const category1 = faker.string.uuid();
-      const account2 = faker.string.uuid();
-      const category2 = faker.string.uuid();
+      const userId = generateId();
+      const account1 = generateId();
+      const category1 = generateId();
+      const account2 = generateId();
+      const category2 = generateId();
 
       // Create 5+5 transactions
       const createInputs1: Transaction[] = [];
@@ -2522,10 +2486,10 @@ describe("DynTransactionRepository", () => {
 
     it("returns only top N patterns based on limit parameter", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const transactions = [];
-      const accountIds = Array.from({ length: 5 }, () => faker.string.uuid());
-      const categoryIds = Array.from({ length: 5 }, () => faker.string.uuid());
+      const accountIds = Array.from({ length: 5 }, generateId);
+      const categoryIds = Array.from({ length: 5 }, generateId);
 
       // Create 5 different patterns
       for (let i = 0; i < 5; i++) {
@@ -2556,12 +2520,12 @@ describe("DynTransactionRepository", () => {
 
     it("isolates patterns by user", async () => {
       // Arrange
-      const user1 = faker.string.uuid();
-      const user2 = faker.string.uuid();
-      const account1 = faker.string.uuid();
-      const category1 = faker.string.uuid();
-      const account2 = faker.string.uuid();
-      const category2 = faker.string.uuid();
+      const user1 = generateId();
+      const user2 = generateId();
+      const account1 = generateId();
+      const category1 = generateId();
+      const account2 = generateId();
+      const category2 = generateId();
 
       const user1Transactions: Transaction[] = [
         fakeIncome({
@@ -2612,21 +2576,9 @@ describe("DynTransactionRepository", () => {
 
     // Validation failures
 
-    it("throws when user ID is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.detectPatterns({
-          userId: "",
-          type: "INCOME",
-          limit: 3,
-          sampleSize: 100,
-        }),
-      ).rejects.toThrow("User ID is required");
-    });
-
     it("throws when limit is zero", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2641,7 +2593,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when limit is negative", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2656,7 +2608,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when limit is not integer", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2671,7 +2623,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when sampleSize is zero", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2686,7 +2638,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when sampleSize is negative", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2701,7 +2653,7 @@ describe("DynTransactionRepository", () => {
 
     it("throws when sampleSize is not integer", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act & Assert
       await expect(
@@ -2718,7 +2670,7 @@ describe("DynTransactionRepository", () => {
   describe("hydration - data corruption detection", () => {
     it("throws when amount is missing from database record", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const transaction = fakeTransaction({ userId });
       await repository.create(transaction);
 

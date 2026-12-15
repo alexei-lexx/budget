@@ -1,5 +1,5 @@
-import { randomUUID } from "crypto";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { ModelError } from "./model-error";
 
 export const NAME_MIN_LENGTH = 1;
@@ -10,8 +10,8 @@ export type CategoryType = (typeof CATEGORY_TYPES)[number];
 
 // Plain data shape.
 export interface CategoryData {
-  userId: string;
-  id: string;
+  userId: Id;
+  id: Id;
   name: string;
   type: CategoryType;
   excludeFromReports: boolean;
@@ -62,7 +62,7 @@ export class Category implements CategoryData {
 
   static create(
     input: CreateCategoryInput,
-    { idGenerator = randomUUID }: { idGenerator?: () => string } = {},
+    { idGenerator = generateId }: { idGenerator?: () => Id } = {},
   ): Category {
     const now = toDateTimeString(new Date().toISOString());
 
@@ -170,7 +170,7 @@ export class Category implements CategoryData {
 }
 
 export interface CreateCategoryInput {
-  userId: string;
+  userId: Id;
   name: string;
   type: CategoryType;
   excludeFromReports: boolean;

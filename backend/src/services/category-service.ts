@@ -9,19 +9,20 @@ import { ModelError } from "../models/model-error";
 import { CategoryRepository } from "../ports/category-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
+import { Id } from "../types/id";
 
 export interface CategoryService {
   findMany(
-    userId: string,
+    userId: Id,
     filters: { scope: EntityScope; type?: CategoryType },
   ): Promise<Result.Result<Category[], string>>;
   create(input: CreateCategoryInput): Promise<Result.Result<Category, string>>;
   update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateCategoryInput,
   ): Promise<Result.Result<Category, string>>;
-  delete(id: string, userId: string): Promise<Result.Result<Category, string>>;
+  delete(id: Id, userId: Id): Promise<Result.Result<Category, string>>;
 }
 
 /**
@@ -43,7 +44,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @returns Categories matching the scope and type
    */
   async findMany(
-    userId: string,
+    userId: Id,
     { scope, type }: { scope: EntityScope; type?: CategoryType },
   ): Promise<Result.Result<Category[], string>> {
     if (scope === "ACTIVE") {
@@ -102,8 +103,8 @@ export class CategoryServiceImpl implements CategoryService {
    * @returns The updated category, or a failure reason
    */
   async update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateCategoryInput,
   ): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
@@ -155,10 +156,7 @@ export class CategoryServiceImpl implements CategoryService {
    * @param userId - User ID for authorization
    * @returns The archived category, or a failure reason
    */
-  async delete(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Category, string>> {
+  async delete(id: Id, userId: Id): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
       id,
       userId,
@@ -185,9 +183,9 @@ export class CategoryServiceImpl implements CategoryService {
   }
 
   private async isDuplicateName(
-    userId: string,
+    userId: Id,
     name: string,
-    excludeId?: string,
+    excludeId?: Id,
   ): Promise<boolean> {
     const existingCategories =
       await this.categoryRepository.findManyByUserId(userId);

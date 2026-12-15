@@ -2,6 +2,7 @@ import { DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { TrendPreset } from "../models/trend-preset";
 import { RepositoryError } from "../ports/repository-error";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
+import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { trendPresetDataSchema } from "./schemas/trend-preset";
 
@@ -9,11 +10,7 @@ export class DynTrendPresetRepository
   extends DynBaseRepository
   implements TrendPresetRepository
 {
-  async findManyByUserId(userId: string): Promise<TrendPreset[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findManyByUserId(userId: Id): Promise<TrendPreset[]> {
     try {
       const result = await this.paginateQuery({
         params: {
@@ -51,21 +48,7 @@ export class DynTrendPresetRepository
     }
   }
 
-  async deleteOneById({
-    id,
-    userId,
-  }: {
-    id: string;
-    userId: string;
-  }): Promise<void> {
-    if (!id) {
-      throw new RepositoryError("Trend preset ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async deleteOneById({ id, userId }: { id: Id; userId: Id }): Promise<void> {
     try {
       const command = new DeleteCommand({
         TableName: this.tableName,

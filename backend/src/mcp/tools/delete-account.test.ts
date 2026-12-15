@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import {
   type Mocked,
@@ -14,13 +13,14 @@ import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
+import { Id, generateId } from "../../types/id";
 import { deleteAccount } from "./delete-account";
 import { GUIDES } from "./guides";
 
 describe("deleteAccount", () => {
-  const userId = faker.string.uuid();
+  const userId = generateId();
   let mockAccountService: Mocked<AccountService>;
-  let deps: { accountService: Mocked<AccountService>; userId: string };
+  let deps: { accountService: Mocked<AccountService>; userId: Id };
   let validGuideToken: string;
 
   beforeEach(() => {
@@ -70,7 +70,7 @@ describe("deleteAccount", () => {
   it("fails without valid basics guide token", async () => {
     // Act
     const result = await deleteAccount(
-      { id: faker.string.uuid(), guideTokens: [] },
+      { id: generateId(), guideTokens: [] },
       deps,
     );
 
@@ -93,7 +93,7 @@ describe("deleteAccount", () => {
 
     // Act
     const result = await deleteAccount(
-      { id: faker.string.uuid(), guideTokens: [validGuideToken] },
+      { id: generateId(), guideTokens: [validGuideToken] },
       deps,
     );
 

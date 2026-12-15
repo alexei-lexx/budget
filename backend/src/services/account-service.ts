@@ -8,19 +8,20 @@ import { ModelError } from "../models/model-error";
 import { AccountRepository } from "../ports/account-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
+import { Id } from "../types/id";
 
 export interface AccountService {
   findMany(
-    userId: string,
+    userId: Id,
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>>;
   create(input: CreateAccountInput): Promise<Result.Result<Account, string>>;
   update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateAccountInput,
   ): Promise<Result.Result<Account, string>>;
-  delete(id: string, userId: string): Promise<Result.Result<Account, string>>;
+  delete(id: Id, userId: Id): Promise<Result.Result<Account, string>>;
 }
 
 /**
@@ -40,7 +41,7 @@ export class AccountServiceImpl implements AccountService {
    * @returns List of accounts matching the scope
    */
   async findMany(
-    userId: string,
+    userId: Id,
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>> {
     if (scope === "ACTIVE") {
@@ -95,8 +96,8 @@ export class AccountServiceImpl implements AccountService {
    * @returns The updated account, or a failure reason
    */
   async update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateAccountInput,
   ): Promise<Result.Result<Account, string>> {
     // Fetch existing account
@@ -152,10 +153,7 @@ export class AccountServiceImpl implements AccountService {
    * @param userId - User ID for authorization
    * @returns The archived account, or a failure reason
    */
-  async delete(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Account, string>> {
+  async delete(id: Id, userId: Id): Promise<Result.Result<Account, string>> {
     const existingAccount = await this.accountRepository.findOneById({
       id,
       userId,
@@ -180,9 +178,9 @@ export class AccountServiceImpl implements AccountService {
   }
 
   private async isDuplicateName(
-    userId: string,
+    userId: Id,
     name: string,
-    excludeId?: string,
+    excludeId?: Id,
   ): Promise<boolean> {
     const existingAccounts =
       await this.accountRepository.findManyByUserId(userId);

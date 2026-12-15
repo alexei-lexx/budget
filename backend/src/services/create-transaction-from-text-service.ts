@@ -10,13 +10,14 @@ import {
 } from "../ports/agent-types";
 import { Logger } from "../ports/logger";
 import { toDateString } from "../types/date-string";
+import { Id, toId } from "../types/id";
 import { TransactionService } from "./transaction-service";
 
 const createdTransactionSchema = z.discriminatedUnion("success", [
   z.object({
     success: z.literal(true),
     data: z.object({
-      id: z.string(),
+      id: z.string().min(1).transform(toId),
     }),
   }),
   z.object({
@@ -28,7 +29,7 @@ const createdTransactionSchema = z.discriminatedUnion("success", [
 interface CreateTransactionFromTextInput {
   isVoiceInput?: boolean;
   text: string;
-  userId: string;
+  userId: Id;
 }
 
 type CreateTransactionFromTextOutput = Result.Result<
@@ -60,10 +61,6 @@ export class CreateTransactionFromTextService {
     text,
     isVoiceInput = false,
   }: CreateTransactionFromTextInput): Promise<CreateTransactionFromTextOutput> {
-    if (!userId) {
-      return Result.fail({ message: "User ID is required", agentTrace: [] });
-    }
-
     const normalizedText = text.trim();
     if (!normalizedText) {
       return Result.fail({ message: "Text is required", agentTrace: [] });

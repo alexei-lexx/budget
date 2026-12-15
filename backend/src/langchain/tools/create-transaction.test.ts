@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { toDateString } from "../../types/date-string";
+import { generateId } from "../../types/id";
 import {
   CreateTransactionInput,
   createCreateTransactionTool,
@@ -12,7 +12,7 @@ import {
 
 describe("createCreateTransactionTool", () => {
   let mockTransactionService: Mocked<TransactionService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockTransactionService = {
@@ -34,7 +34,7 @@ describe("createCreateTransactionTool", () => {
     });
 
     const input: CreateTransactionInput = {
-      accountId: faker.string.uuid(),
+      accountId: generateId(),
       amount: 10,
       date: toDateString("2000-01-15"),
       type: "EXPENSE",
@@ -54,9 +54,9 @@ describe("createCreateTransactionTool", () => {
     });
 
     const input: CreateTransactionInput = {
-      accountId: faker.string.uuid(),
+      accountId: generateId(),
       amount: 123.45,
-      categoryId: faker.string.uuid(),
+      categoryId: generateId(),
       date: toDateString("2000-01-15"),
       description: "Some description",
       type: "EXPENSE",

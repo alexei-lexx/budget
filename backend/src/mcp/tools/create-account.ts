@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
+import { Id } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -24,7 +25,7 @@ export async function createAccount(
     userId,
   }: {
     accountService: AccountService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<AccountDto & { initialBalance: number }, string>> {
   const verification = verifyGuideTokens({
@@ -69,7 +70,7 @@ Create a new account for the user.
 
 export function createCreateAccountTool(deps: {
   accountService: AccountService;
-  userId: string;
+  userId: Id;
 }): Tool<{
   name: string;
   currency: string;

@@ -5,6 +5,7 @@ import {
   toTransactionDto,
 } from "../../agent-dtos/transaction-dto";
 import { TransactionService } from "../../services/transaction-service";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";
 import { Tool } from "./tool";
@@ -16,7 +17,7 @@ export async function deleteTransaction(
     id,
     guideTokens,
   }: {
-    id: string;
+    id: Id;
     guideTokens: string[];
   },
   {
@@ -24,7 +25,7 @@ export async function deleteTransaction(
     userId,
   }: {
     transactionService: TransactionService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<TransactionDto, string>> {
   const verification = verifyGuideTokens({
@@ -48,7 +49,7 @@ export async function deleteTransaction(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Transaction ID to delete"),
+  id: z.uuid().transform(toId).describe("Transaction ID to delete"),
   guideTokens: buildGuideTokensField(requiredGuides),
 });
 
@@ -61,9 +62,9 @@ Delete an existing transaction.
 
 export function createDeleteTransactionTool(deps: {
   transactionService: TransactionService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
+  id: Id;
   guideTokens: string[];
 }> {
   return {

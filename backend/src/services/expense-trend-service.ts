@@ -5,18 +5,19 @@ import { LOOKBACK_MAX, LOOKBACK_MIN } from "../models/trend-preset";
 import { CategoryRepository } from "../ports/category-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { DateString, toDateString } from "../types/date-string";
+import { Id } from "../types/id";
 import { mean } from "../utils/mean";
 import { median } from "../utils/median";
 
 type TrendPeriodUnit = "MONTH" | "WEEK";
 
 export interface ExpenseTrendInput {
-  userId: string;
+  userId: Id;
   periodUnit: TrendPeriodUnit;
   lookback: number;
   currency: string;
   today: DateString;
-  categoryIds?: string[];
+  categoryIds?: Id[];
   includeUncategorized?: true;
 }
 
@@ -173,7 +174,7 @@ export class ExpenseTrendService {
   }
 
   private async excludeReportedOutTransactions(
-    userId: string,
+    userId: Id,
     transactions: Transaction[],
   ): Promise<Transaction[]> {
     const categories =

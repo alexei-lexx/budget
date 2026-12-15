@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { User } from "../models/user";
 import { UserRepository } from "../ports/user-repository";
+import { Id } from "../types/id";
 import {
   DEFAULT_INTERFACE_LANGUAGE,
   isSupportedInterfaceLanguage,
@@ -46,12 +47,8 @@ export class UserService {
   }
 
   async getSettings(
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<UserSettingsData, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
     const user = await this.userRepository.findOneById(userId);
 
     if (!user) {
@@ -71,15 +68,11 @@ export class UserService {
     transactionPatternsLimit,
     voiceInputLanguage,
   }: {
-    userId: string;
+    userId: Id;
     interfaceLanguage?: string;
     transactionPatternsLimit?: number;
     voiceInputLanguage?: string;
   }): Promise<Result.Result<UserSettingsData, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
     if (
       transactionPatternsLimit !== undefined &&
       (!Number.isInteger(transactionPatternsLimit) ||
@@ -128,7 +121,7 @@ export class UserService {
   }
 
   async regenerateMcpToken(
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<UserSettingsData, string>> {
     const user = await this.userRepository.findOneById(userId);
 

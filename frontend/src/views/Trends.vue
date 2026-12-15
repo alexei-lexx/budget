@@ -112,7 +112,7 @@ function readSelectionFromUrlQuery(): TrendSelection {
 
   const categoryIds =
     typeof route.query["categories"] === "string" && route.query["categories"] !== ""
-      ? route.query["categories"].split(",")
+      ? route.query["categories"].split(",").filter(Boolean)
       : [];
 
   const includeUncategorized = route.query["uncategorized"] === "1" || undefined;

@@ -13,6 +13,7 @@ import {
   UpdateTransactionServiceInput,
 } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -29,10 +30,10 @@ export async function updateTransaction(
     type,
     guideTokens,
   }: {
-    id: string;
-    accountId?: string;
+    id: Id;
+    accountId?: Id;
     amount?: number;
-    categoryId?: string | null;
+    categoryId?: Id | null;
     date?: string;
     description?: string | null;
     type?: NonTransferTransactionType;
@@ -43,7 +44,7 @@ export async function updateTransaction(
     userId,
   }: {
     transactionService: TransactionService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<TransactionDto, string>> {
   const verification = verifyGuideTokens({
@@ -67,14 +68,16 @@ export async function updateTransaction(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Transaction ID to update"),
+  id: z.uuid().transform(toId).describe("Transaction ID to update"),
   accountId: z
     .uuid()
+    .transform(toId)
     .optional()
     .describe("New account ID to associate the transaction with"),
   amount: z.number().positive().optional().describe("New transaction amount"),
   categoryId: z
     .uuid()
+    .transform(toId)
     .nullable()
     .optional()
     .describe(
@@ -114,12 +117,12 @@ Update an existing transaction.
 
 export function createUpdateTransactionTool(deps: {
   transactionService: TransactionService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
-  accountId?: string;
+  id: Id;
+  accountId?: Id;
   amount?: number;
-  categoryId?: string | null;
+  categoryId?: Id | null;
   date?: string;
   description?: string | null;
   type?: NonTransferTransactionType;

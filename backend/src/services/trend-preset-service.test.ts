@@ -1,17 +1,17 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
 import { fakeTrendPreset } from "../test-utils/models/trend-preset-fakes";
 import { createMockTrendPresetRepository } from "../test-utils/repositories/trend-preset-repository-mocks";
 import { fakeCreateTrendPresetServiceInput } from "../test-utils/services/trend-preset-service-fakes";
+import { generateId, toId } from "../types/id";
 import { TrendPresetService } from "./trend-preset-service";
 
 describe("TrendPresetService", () => {
   let trendPresetRepository: Mocked<TrendPresetRepository>;
   let service: TrendPresetService;
 
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     trendPresetRepository = createMockTrendPresetRepository();
@@ -49,7 +49,7 @@ describe("TrendPresetService", () => {
         periodUnit: "MONTH",
         lookback: 6,
         currency: "EUR",
-        categoryIds: ["category-1"],
+        categoryIds: [toId("category-1")],
       });
 
       // Act
@@ -113,7 +113,7 @@ describe("TrendPresetService", () => {
 
     it("deletes trend preset", async () => {
       // Arrange
-      const id = faker.string.uuid();
+      const id = generateId();
 
       // Act
       const result = await service.delete(userId, id);

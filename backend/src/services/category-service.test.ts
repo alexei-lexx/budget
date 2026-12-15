@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/category";
@@ -10,13 +9,14 @@ import {
 } from "../test-utils/models/category-fakes";
 import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
+import { Id, generateId } from "../types/id";
 import { CategoryServiceImpl } from "./category-service";
 
 describe("CategoryService", () => {
   let mockCategoryRepository: Mocked<CategoryRepository>;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let service: CategoryServiceImpl;
-  let userId: string;
+  let userId: Id;
 
   beforeEach(() => {
     mockCategoryRepository = createMockCategoryRepository();
@@ -25,7 +25,7 @@ describe("CategoryService", () => {
       mockCategoryRepository,
       mockTransactionRepository,
     );
-    userId = faker.string.uuid();
+    userId = generateId();
 
     // Default: no existing categories for duplicate-name lookup
     mockCategoryRepository.findManyByUserId.mockResolvedValue([]);
@@ -236,7 +236,7 @@ describe("CategoryService", () => {
 
     it("returns updated category", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const existingCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -277,7 +277,7 @@ describe("CategoryService", () => {
 
     it("trims name before persisting", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const existingCategory = fakeCategory({ id: categoryId, userId });
 
       mockCategoryRepository.findOneById.mockResolvedValue(existingCategory);
@@ -298,7 +298,7 @@ describe("CategoryService", () => {
 
     it("allows keeping same name", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const currentCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -326,7 +326,7 @@ describe("CategoryService", () => {
 
     it("changes type when category has no active transactions", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const existingCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -363,7 +363,7 @@ describe("CategoryService", () => {
 
     it("updates category with active transactions when type does not change", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const existingCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -409,7 +409,7 @@ describe("CategoryService", () => {
 
     it("fails when category is not found", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
 
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
@@ -425,7 +425,7 @@ describe("CategoryService", () => {
 
     it("fails when model invariant is violated", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const currentCategory = fakeCategory({ id: categoryId, userId });
       mockCategoryRepository.findOneById.mockResolvedValue(currentCategory);
       // Empty name triggers ModelError, which the service must expose as failure
@@ -445,7 +445,7 @@ describe("CategoryService", () => {
 
     it("fails when updating archived category", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       // Archived category
       const currentCategory = fakeCategory({
         id: categoryId,
@@ -466,7 +466,7 @@ describe("CategoryService", () => {
 
     it("fails when updated name already exists for another category", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const currentCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -495,7 +495,7 @@ describe("CategoryService", () => {
 
     it("fails when type changes and category has active transactions", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const existingCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -530,7 +530,7 @@ describe("CategoryService", () => {
 
     it("returns archived category", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const currentCategory = fakeCategory({
         id: categoryId,
         userId,
@@ -558,7 +558,7 @@ describe("CategoryService", () => {
 
     it("fails when category is not found", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
 
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
@@ -572,7 +572,7 @@ describe("CategoryService", () => {
 
     it("fails when category already archived", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       // Archived category
       const currentCategory = fakeCategory({
         id: categoryId,

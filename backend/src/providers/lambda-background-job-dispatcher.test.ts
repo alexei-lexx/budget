@@ -1,5 +1,6 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { type Mock, describe, expect, it, vi } from "vitest";
+import { toId } from "../types/id";
 import { LambdaBackgroundJobDispatcher } from "./lambda-background-job-dispatcher";
 
 vi.mock("@aws-sdk/client-lambda", async () => {
@@ -33,10 +34,10 @@ describe("LambdaBackgroundJobDispatcher", () => {
     await dispatcher.dispatch({
       type: "telegram-message",
       payload: {
-        botId: "bot-1",
+        botId: toId("bot-1"),
         chatId: 123,
         text: "hello",
-        userId: "user-1",
+        userId: toId("user-1"),
       },
     });
 
@@ -53,10 +54,10 @@ describe("LambdaBackgroundJobDispatcher", () => {
     expect(payload).toEqual({
       type: "telegram-message",
       payload: {
-        botId: "bot-1",
+        botId: toId("bot-1"),
         chatId: 123,
         text: "hello",
-        userId: "user-1",
+        userId: toId("user-1"),
       },
     });
   });

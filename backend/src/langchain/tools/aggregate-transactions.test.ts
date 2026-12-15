@@ -1,14 +1,14 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
 import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
+import { generateId, toId } from "../../types/id";
 import { createAggregateTransactionsTool } from "./aggregate-transactions";
 
 describe("createAggregateTransactionsTool", () => {
   let mockAggregateTransactionsService: Mocked<AggregateTransactionsService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockAggregateTransactionsService = createMockAggregateTransactionsService();
@@ -124,7 +124,7 @@ describe("createAggregateTransactionsTool", () => {
       {
         type: TransactionType.EXPENSE,
         currency: "USD",
-        accountId: "account-1",
+        accountId: toId("account-1"),
         sum: 897.5,
         count: 16,
         min: 12,

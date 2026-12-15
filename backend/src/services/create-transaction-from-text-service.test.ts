@@ -10,6 +10,7 @@ import {
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";
+import { generateId } from "../types/id";
 import { CreateTransactionFromTextService } from "./create-transaction-from-text-service";
 import { TransactionService } from "./transaction-service";
 
@@ -18,7 +19,7 @@ const createMockCreateTransactionAgent = (): Mocked<Agent<AgentContext>> => ({
 });
 
 describe("CreateTransactionFromTextService", () => {
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const text = "coffee at starbucks for 5 euros";
 
   let mockCreateTransactionAgent: Mocked<Agent<AgentContext>>;
@@ -43,7 +44,7 @@ describe("CreateTransactionFromTextService", () => {
 
     it("returns created transaction", async () => {
       // Arrange
-      const transactionId = faker.string.uuid();
+      const transactionId = generateId();
       const createdTransaction = fakeTransaction();
 
       // Agent successfully creates transaction
@@ -82,7 +83,7 @@ describe("CreateTransactionFromTextService", () => {
 
     it("returns agentTrace from agent response", async () => {
       // Arrange
-      const transactionId = faker.string.uuid();
+      const transactionId = generateId();
       const agentTrace: AgentTraceMessage[] = [
         { type: "TEXT", content: "Thinking..." },
       ];
@@ -123,8 +124,8 @@ describe("CreateTransactionFromTextService", () => {
 
     it("uses last createTransaction execution when multiple exist", async () => {
       // Arrange
-      const firstTransactionId = faker.string.uuid();
-      const lastTransactionId = faker.string.uuid();
+      const firstTransactionId = generateId();
+      const lastTransactionId = generateId();
       const createdTransaction = fakeTransaction();
 
       // Agent calls createTransaction twice — only last result is used
@@ -256,17 +257,6 @@ describe("CreateTransactionFromTextService", () => {
     });
 
     // Validation failures
-
-    it("returns failure when userId is empty", async () => {
-      // Act
-      const result = await service.call({ userId: "", text });
-
-      // Assert
-      expect(result).toMatchObject(
-        Result.fail({ message: "User ID is required" }),
-      );
-      expect(mockCreateTransactionAgent.invoke).not.toHaveBeenCalled();
-    });
 
     it("returns failure when text is empty", async () => {
       // Act
@@ -418,7 +408,7 @@ describe("CreateTransactionFromTextService", () => {
 
     it("fails when created transaction cannot be fetched", async () => {
       // Arrange
-      const transactionId = faker.string.uuid();
+      const transactionId = generateId();
 
       // Agent successfully creates transaction
       mockCreateTransactionAgent.invoke.mockResolvedValue({

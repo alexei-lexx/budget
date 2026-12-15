@@ -7,6 +7,7 @@ import {
 } from "../../services/aggregate-transactions-service";
 import { MAX_DATE_RANGE_DAYS } from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
+import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({
@@ -17,11 +18,11 @@ const schema = z.object({
     .date()
     .describe("End date for filtering transactions (inclusive)"),
   accountIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Account IDs to filter transactions by"),
   categoryIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Category IDs to filter transactions by"),
   includeUncategorized: z

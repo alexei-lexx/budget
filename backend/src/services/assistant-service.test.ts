@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { Agent, AgentContext, AgentTraceMessage } from "../ports/agent-types";
+import { Id, generateId } from "../types/id";
 import {
   type AssistantInput,
   AssistantService,
@@ -14,13 +14,13 @@ const createMockAssistantAgent = (): Mocked<Agent<AgentContext>> => ({
 
 describe("AssistantService", () => {
   let service: AssistantService;
-  let userId: string;
+  let userId: Id;
   let mockAssistantAgent: Mocked<Agent<AgentContext>>;
 
   beforeEach(() => {
     mockAssistantAgent = createMockAssistantAgent();
     service = new AssistantServiceImpl(mockAssistantAgent);
-    userId = faker.string.uuid();
+    userId = generateId();
 
     vi.clearAllMocks();
   });
@@ -245,17 +245,6 @@ describe("AssistantService", () => {
     });
 
     // Validation failures
-
-    it("returns failure when userId is empty", async () => {
-      // Act
-      const result = await service.call("", { question: "Valid question?" });
-
-      // Assert
-      expect(result).toMatchObject(
-        Result.fail({ message: "User ID is required" }),
-      );
-      expect(mockAssistantAgent.invoke).not.toHaveBeenCalled();
-    });
 
     it("returns failure when question is empty", async () => {
       // Arrange

@@ -1,4 +1,5 @@
 import { ChatMessage } from "../models/chat-message";
+import { Id } from "../types/id";
 
 /**
  * NOTE: ChatMessage does not follow the standard soft-deletion pattern.
@@ -11,7 +12,7 @@ export interface ChatMessageRepository {
    * in descending order (newest first).
    */
   findManyRecentBySessionId(
-    selector: { userId: string; sessionId: string },
+    selector: { userId: Id; sessionId: Id },
     limit: number,
   ): Promise<ChatMessage[]>;
 

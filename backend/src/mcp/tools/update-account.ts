@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { UpdateAccountInput } from "../../models/account";
 import { AccountService } from "../../services/account-service";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -15,7 +16,7 @@ export async function updateAccount(
     currency,
     guideTokens,
   }: {
-    id: string;
+    id: Id;
     name?: string;
     currency?: string;
     guideTokens: string[];
@@ -25,7 +26,7 @@ export async function updateAccount(
     userId,
   }: {
     accountService: AccountService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<AccountDto, string>> {
   const verification = verifyGuideTokens({
@@ -45,7 +46,7 @@ export async function updateAccount(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Account ID to update"),
+  id: z.uuid().transform(toId).describe("Account ID to update"),
   name: z.string().optional().describe("New account name"),
   currency: z
     .string()
@@ -65,9 +66,9 @@ Update an existing account's name and/or currency.
 
 export function createUpdateAccountTool(deps: {
   accountService: AccountService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
+  id: Id;
   name?: string;
   currency?: string;
   guideTokens: string[];

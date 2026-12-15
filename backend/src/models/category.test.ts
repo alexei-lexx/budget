@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCategory,
   fakeCreateCategoryInput,
 } from "../test-utils/models/category-fakes";
 import { toDateTimeString } from "../types/date-time-string";
+import { generateId, toId } from "../types/id";
 import { Category, NAME_MAX_LENGTH } from "./category";
 import { ModelError } from "./model-error";
 
@@ -22,7 +22,7 @@ describe("Category", () => {
 
     it("builds category with all fields populated", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const input = fakeCreateCategoryInput({
         userId,
         name: "Groceries",
@@ -32,7 +32,7 @@ describe("Category", () => {
 
       // Act
       const result = Category.create(input, {
-        idGenerator: () => "fixed-uuid",
+        idGenerator: () => toId("fixed-uuid"),
       });
 
       // Assert
@@ -224,8 +224,8 @@ describe("Category", () => {
     it("preserves id, userId, isArchived, version, createdAt", () => {
       // Arrange
       const existing = fakeCategory({
-        id: "id-1",
-        userId: "user-1",
+        id: toId("id-1"),
+        userId: toId("user-1"),
         isArchived: false,
         version: 3,
         createdAt: toDateTimeString("1999-01-01T00:00:00.000Z"),

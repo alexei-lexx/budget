@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import {
   type Mocked,
@@ -14,13 +13,14 @@ import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
+import { Id, generateId } from "../../types/id";
 import { deleteCategory } from "./delete-category";
 import { GUIDES } from "./guides";
 
 describe("deleteCategory", () => {
-  const userId = faker.string.uuid();
+  const userId = generateId();
   let mockCategoryService: Mocked<CategoryService>;
-  let deps: { categoryService: Mocked<CategoryService>; userId: string };
+  let deps: { categoryService: Mocked<CategoryService>; userId: Id };
   let validGuideToken: string;
 
   beforeEach(() => {
@@ -75,7 +75,7 @@ describe("deleteCategory", () => {
   it("fails without valid basics guide token", async () => {
     // Act
     const result = await deleteCategory(
-      { id: faker.string.uuid(), guideTokens: [] },
+      { id: generateId(), guideTokens: [] },
       deps,
     );
 
@@ -98,7 +98,7 @@ describe("deleteCategory", () => {
 
     // Act
     const result = await deleteCategory(
-      { id: faker.string.uuid(), guideTokens: [validGuideToken] },
+      { id: generateId(), guideTokens: [validGuideToken] },
       deps,
     );
 

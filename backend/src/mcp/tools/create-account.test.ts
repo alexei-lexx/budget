@@ -4,13 +4,14 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
+import { Id, generateId } from "../../types/id";
 import { createAccount } from "./create-account";
 import { GUIDES } from "./guides";
 
 describe("createAccount", () => {
   let mockAccountService: Mocked<AccountService>;
-  const userId = faker.string.uuid();
-  let deps: { accountService: Mocked<AccountService>; userId: string };
+  const userId = generateId();
+  let deps: { accountService: Mocked<AccountService>; userId: Id };
 
   const validGuideToken = GUIDES.basics.token;
 

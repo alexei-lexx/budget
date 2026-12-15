@@ -1,3 +1,4 @@
+import { Id } from "../types/id";
 import { Account } from "./account";
 import { ModelError } from "./model-error";
 import { Transaction } from "./transaction";
@@ -7,7 +8,7 @@ import { Transaction } from "./transaction";
  * Gives the accounts with their new balances in one step.
  */
 export class Ledger {
-  private readonly deltaByAccountId = new Map<string, number>();
+  private readonly deltaByAccountId = new Map<Id, number>();
 
   created(transaction: Transaction): Ledger {
     this.addDelta(transaction.accountId, transaction.signedAmount);
@@ -49,9 +50,7 @@ export class Ledger {
    * @throws If an account is missing, because it means a bug or corrupt data
    */
   async accountsToUpdate(
-    findAccounts: (
-      accountIds: readonly string[],
-    ) => Promise<readonly Account[]>,
+    findAccounts: (accountIds: readonly Id[]) => Promise<readonly Account[]>,
   ): Promise<Account[]> {
     if (this.deltaByAccountId.size === 0) {
       return [];
@@ -75,7 +74,7 @@ export class Ledger {
     return accountsToUpdate;
   }
 
-  private addDelta(accountId: string, delta: number): void {
+  private addDelta(accountId: Id, delta: number): void {
     const currentDelta = this.deltaByAccountId.get(accountId) ?? 0;
 
     this.deltaByAccountId.set(accountId, currentDelta + delta);

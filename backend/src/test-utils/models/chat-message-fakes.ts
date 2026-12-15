@@ -6,6 +6,7 @@ import {
   CreateChatMessageInput,
 } from "../../models/chat-message";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 
 export const fakeChatMessage = (
   overrides: Partial<ChatMessageData> = {},
@@ -13,9 +14,9 @@ export const fakeChatMessage = (
   const now = new Date();
 
   return ChatMessage.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
-    sessionId: faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
+    sessionId: generateId(),
     role: faker.helpers.arrayElement(CHAT_MESSAGE_ROLES),
     content: faker.lorem.sentence(),
     createdAt: toDateTimeString(now.toISOString()),
@@ -28,8 +29,8 @@ export const fakeCreateChatMessageInput = (
   overrides: Partial<CreateChatMessageInput> = {},
 ): CreateChatMessageInput => {
   return {
-    userId: faker.string.uuid(),
-    sessionId: faker.string.uuid(),
+    userId: generateId(),
+    sessionId: generateId(),
     role: faker.helpers.arrayElement(CHAT_MESSAGE_ROLES),
     content: faker.lorem.sentence(),
     ttlSeconds: 3600,

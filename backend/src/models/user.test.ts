@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeCreateUserInput, fakeUser } from "../test-utils/models/user-fakes";
 import { toDateTimeString } from "../types/date-time-string";
+import { toId } from "../types/id";
 import { ModelError } from "./model-error";
 import { User } from "./user";
 
@@ -21,7 +22,7 @@ describe("User", () => {
       const result = User.create(
         fakeCreateUserInput({ email: "user@example.com" }),
         {
-          idGenerator: () => "fixed-uuid",
+          idGenerator: () => toId("fixed-uuid"),
           tokenGenerator: () => "fixed-token",
         },
       );
@@ -253,7 +254,7 @@ describe("User", () => {
     it("preserves id, email, mcpToken, createdAt", () => {
       // Arrange
       const existing = fakeUser({
-        id: "id-1",
+        id: toId("id-1"),
         email: "user@example.com",
         mcpToken: "token-1",
         createdAt: toDateTimeString("1999-01-01T00:00:00.000Z"),
@@ -341,7 +342,7 @@ describe("User", () => {
     it("leaves other fields unchanged", () => {
       // Arrange
       const existing = fakeUser({
-        id: "id-1",
+        id: toId("id-1"),
         email: "user@example.com",
         interfaceLanguage: "en",
         transactionPatternsLimit: 5,

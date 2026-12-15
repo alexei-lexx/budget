@@ -1,12 +1,13 @@
 import { randomUUID } from "crypto";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { isSupportedInterfaceLanguage } from "../types/language";
 import { validateEmail } from "../utils/email";
 import { ModelError } from "./model-error";
 
 // Plain data shape.
 export interface UserData {
-  id: string;
+  id: Id;
   email: string;
   interfaceLanguage?: string;
   mcpToken: string;
@@ -58,9 +59,9 @@ export class User implements UserData {
   static create(
     input: CreateUserInput,
     {
-      idGenerator = randomUUID,
+      idGenerator = generateId,
       tokenGenerator = randomUUID,
-    }: { idGenerator?: () => string; tokenGenerator?: () => string } = {},
+    }: { idGenerator?: () => Id; tokenGenerator?: () => string } = {},
   ): User {
     const now = toDateTimeString(new Date().toISOString());
 

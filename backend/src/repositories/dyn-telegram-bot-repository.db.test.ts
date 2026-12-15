@@ -8,6 +8,7 @@ import {
   fakePendingTelegramBot,
 } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { generateId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -15,7 +16,7 @@ import { DynTelegramBotRepository } from "./dyn-telegram-bot-repository";
 
 describe("DynTelegramBotRepository", () => {
   let repository: DynTelegramBotRepository;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const tableName = requireEnv("TELEGRAM_BOTS_TABLE_NAME");
   const client = createDynamoDBDocumentClient();
 
@@ -39,9 +40,7 @@ describe("DynTelegramBotRepository", () => {
 
     it("returns null when no connected bot exists", async () => {
       // Act
-      const result = await repository.findOneConnectedByUserId(
-        faker.string.uuid(),
-      );
+      const result = await repository.findOneConnectedByUserId(generateId());
 
       // Assert
       expect(result).toBeNull();

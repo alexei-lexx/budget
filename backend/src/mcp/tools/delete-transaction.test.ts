@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import {
   type Mocked,
@@ -14,13 +13,14 @@ import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";
+import { Id, generateId } from "../../types/id";
 import { deleteTransaction } from "./delete-transaction";
 import { GUIDES } from "./guides";
 
 describe("deleteTransaction", () => {
-  const userId = faker.string.uuid();
+  const userId = generateId();
   let mockTransactionService: Mocked<TransactionService>;
-  let deps: { transactionService: Mocked<TransactionService>; userId: string };
+  let deps: { transactionService: Mocked<TransactionService>; userId: Id };
   let validGuideToken: string;
 
   beforeEach(() => {
@@ -76,7 +76,7 @@ describe("deleteTransaction", () => {
   it("fails without valid basics guide token", async () => {
     // Act
     const result = await deleteTransaction(
-      { id: faker.string.uuid(), guideTokens: [] },
+      { id: generateId(), guideTokens: [] },
       deps,
     );
 
@@ -99,7 +99,7 @@ describe("deleteTransaction", () => {
 
     // Act
     const result = await deleteTransaction(
-      { id: faker.string.uuid(), guideTokens: [validGuideToken] },
+      { id: generateId(), guideTokens: [validGuideToken] },
       deps,
     );
 

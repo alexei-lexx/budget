@@ -2,6 +2,7 @@ import DataLoader from "dataloader";
 import { Account } from "../../models/account";
 import { AccountRepository } from "../../ports/account-repository";
 import { Logger } from "../../ports/logger";
+import { Id } from "../../types/id";
 import { TransactionEmbeddedAccount } from "../embedded-types";
 
 export type { TransactionEmbeddedAccount };
@@ -24,7 +25,7 @@ const createStubAccount = (id: string): TransactionEmbeddedAccount => ({
  * @returns Array of accounts or stub data, in same order as input IDs
  */
 export async function batchLoadAccounts(
-  { accountIds, userId }: { accountIds: readonly string[]; userId: string },
+  { accountIds, userId }: { accountIds: readonly Id[]; userId: Id },
   {
     accountRepository,
     logger,
@@ -88,9 +89,9 @@ export function createAccountLoader({
   logger,
 }: {
   accountRepository: AccountRepository;
-  getUserId: () => Promise<string>;
+  getUserId: () => Promise<Id>;
   logger: Logger;
-}): DataLoader<string, TransactionEmbeddedAccount> {
+}): DataLoader<Id, TransactionEmbeddedAccount> {
   return new DataLoader(async (accountIds) => {
     const userId = await getUserId();
     return batchLoadAccounts(

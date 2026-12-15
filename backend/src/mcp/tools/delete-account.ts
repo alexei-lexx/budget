@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";
 import { Tool } from "./tool";
@@ -13,7 +14,7 @@ export async function deleteAccount(
     id,
     guideTokens,
   }: {
-    id: string;
+    id: Id;
     guideTokens: string[];
   },
   {
@@ -21,7 +22,7 @@ export async function deleteAccount(
     userId,
   }: {
     accountService: AccountService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<AccountDto, string>> {
   const verification = verifyGuideTokens({
@@ -48,7 +49,7 @@ export async function deleteAccount(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Account ID to delete"),
+  id: z.uuid().transform(toId).describe("Account ID to delete"),
   guideTokens: buildGuideTokensField(requiredGuides),
 });
 
@@ -61,9 +62,9 @@ Delete an existing account.
 
 export function createDeleteAccountTool(deps: {
   accountService: AccountService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
+  id: Id;
   guideTokens: string[];
 }> {
   return {

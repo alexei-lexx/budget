@@ -4,13 +4,14 @@ import {
   CreateTransactionServiceInput,
 } from "../../services/transaction-service";
 import { dateToDateString } from "../../types/date-string";
+import { generateId } from "../../types/id";
 
 export function fakeCreateTransactionServiceInput(
   overrides: Partial<CreateTransactionServiceInput> = {},
 ): CreateTransactionServiceInput {
   return {
-    accountId: faker.string.uuid(),
-    categoryId: faker.string.uuid(),
+    accountId: generateId(),
+    categoryId: generateId(),
     type: "EXPENSE",
     amount: faker.number.float({ min: 1, max: 1000, fractionDigits: 2 }),
     date: dateToDateString(faker.date.recent()),
@@ -27,14 +28,14 @@ export function fakeCreateCompoundTransactionServiceInput(
     overrides.legs ??
     Array.from({ length: legCount }, () => ({
       amount: faker.number.int({ min: 1, max: 100 }),
-      categoryId: faker.string.uuid(),
+      categoryId: generateId(),
       description: faker.commerce.product(),
     }));
 
   const expectedTotal = legs.reduce((sum, leg) => sum + leg.amount, 0);
 
   return {
-    accountId: faker.string.uuid(),
+    accountId: generateId(),
     date: dateToDateString(faker.date.recent()),
     type: faker.helpers.arrayElement(["EXPENSE", "INCOME", "REFUND"]),
     expectedTotal,

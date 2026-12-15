@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeAccount,
   fakeCreateAccountInput,
 } from "../test-utils/models/account-fakes";
 import { toDateTimeString } from "../types/date-time-string";
+import { generateId, toId } from "../types/id";
 import { Account, NAME_MAX_LENGTH } from "./account";
 import { ModelError } from "./model-error";
 
@@ -22,7 +22,7 @@ describe("Account", () => {
 
     it("builds account with all fields populated", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const input = fakeCreateAccountInput({
         userId,
         name: "Cash",
@@ -31,7 +31,9 @@ describe("Account", () => {
       });
 
       // Act
-      const result = Account.create(input, { idGenerator: () => "fixed-uuid" });
+      const result = Account.create(input, {
+        idGenerator: () => toId("fixed-uuid"),
+      });
 
       // Assert
       expect(result.toData()).toEqual({
@@ -263,8 +265,8 @@ describe("Account", () => {
     it("preserves id, userId, isArchived, version, createdAt", () => {
       // Arrange
       const existing = fakeAccount({
-        id: "id-1",
-        userId: "user-1",
+        id: toId("id-1"),
+        userId: toId("user-1"),
         version: 3,
         createdAt: toDateTimeString("1999-01-01T00:00:00.000Z"),
       });

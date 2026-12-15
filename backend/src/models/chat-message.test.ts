@@ -4,6 +4,7 @@ import {
   fakeCreateChatMessageInput,
 } from "../test-utils/models/chat-message-fakes";
 import { toDateTimeString } from "../types/date-time-string";
+import { toId } from "../types/id";
 import { ChatMessage } from "./chat-message";
 import { ModelError } from "./model-error";
 
@@ -22,8 +23,8 @@ describe("ChatMessage", () => {
     it("builds message with all fields populated", () => {
       // Arrange
       const input = fakeCreateChatMessageInput({
-        userId: "user-1",
-        sessionId: "session-1",
+        userId: toId("user-1"),
+        sessionId: toId("session-1"),
         role: "USER",
         content: "Hello",
         ttlSeconds: 3600,
@@ -31,7 +32,7 @@ describe("ChatMessage", () => {
 
       // Act
       const result = ChatMessage.create(input, {
-        idGenerator: () => "fixed-uuid",
+        idGenerator: () => toId("fixed-uuid"),
       });
 
       // Assert
@@ -57,13 +58,6 @@ describe("ChatMessage", () => {
     });
 
     // Validation failures
-
-    it("throws when sessionId is empty", () => {
-      // Act & Assert
-      expect(() =>
-        ChatMessage.create(fakeCreateChatMessageInput({ sessionId: "" })),
-      ).toThrow(new ModelError("Chat message session ID is required"));
-    });
 
     it("throws when content is empty", () => {
       // Act & Assert
@@ -95,16 +89,6 @@ describe("ChatMessage", () => {
     });
 
     // Validation failures
-
-    it("throws when sessionId is empty", () => {
-      // Arrange
-      const data = { ...fakeChatMessage().toData(), sessionId: "" };
-
-      // Act & Assert
-      expect(() => ChatMessage.fromPersistence(data)).toThrow(
-        new ModelError("Chat message session ID is required"),
-      );
-    });
 
     it("throws when content is empty", () => {
       // Arrange

@@ -8,6 +8,7 @@ import {
 import { User } from "../models/user";
 import { RepositoryError } from "../ports/repository-error";
 import { UserRepository } from "../ports/user-repository";
+import { Id } from "../types/id";
 import { normalizeEmail } from "../utils/email";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { userSchema } from "./schemas/user";
@@ -82,11 +83,7 @@ export class DynUserRepository
     return User.fromPersistence(this.hydrate(userSchema, result.Items[0]));
   }
 
-  async findOneById(id: string): Promise<User | null> {
-    if (!id) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findOneById(id: Id): Promise<User | null> {
     try {
       const command = new GetCommand({
         TableName: this.tableName,

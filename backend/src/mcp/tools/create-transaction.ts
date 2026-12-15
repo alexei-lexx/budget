@@ -10,6 +10,7 @@ import {
   TransactionService,
 } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -25,7 +26,7 @@ export async function createTransaction(
     userId,
   }: {
     transactionService: TransactionService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<TransactionDto, string>> {
   const verification = verifyGuideTokens({
@@ -40,10 +41,14 @@ export async function createTransaction(
 }
 
 const inputSchema = z.object({
-  accountId: z.uuid().describe("Account ID to associate the transaction with"),
+  accountId: z
+    .uuid()
+    .transform(toId)
+    .describe("Account ID to associate the transaction with"),
   amount: z.number().positive().describe("Transaction amount"),
   categoryId: z
     .uuid()
+    .transform(toId)
     .optional()
     .describe("Category ID to associate the transaction with"),
   date: z.iso
@@ -75,7 +80,7 @@ Create a new transaction.
 
 export function createCreateTransactionTool(deps: {
   transactionService: TransactionService;
-  userId: string;
+  userId: Id;
 }): Tool<CreateTransactionServiceInput & { guideTokens: string[] }> {
   return {
     name: "create_transaction",

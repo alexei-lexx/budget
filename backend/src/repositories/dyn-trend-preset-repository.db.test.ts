@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { TrendPreset } from "../models/trend-preset";
 import { fakeCreateTrendPresetInput } from "../test-utils/models/trend-preset-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { generateId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -10,7 +10,7 @@ import { DynTrendPresetRepository } from "./dyn-trend-preset-repository";
 
 describe("DynTrendPresetRepository", () => {
   let repository: DynTrendPresetRepository;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const tableName = requireEnv("TREND_PRESETS_TABLE_NAME");
   const client = createDynamoDBDocumentClient();
 
@@ -35,7 +35,7 @@ describe("DynTrendPresetRepository", () => {
 
     it("does not return trend presets from other users", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       await repository.create(
         TrendPreset.create(fakeCreateTrendPresetInput({ userId })),
       );
@@ -49,15 +49,6 @@ describe("DynTrendPresetRepository", () => {
       // Assert
       expect(result).toHaveLength(1);
       expect(result[0]?.userId).toBe(userId);
-    });
-
-    // Validation failures
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(repository.findManyByUserId("")).rejects.toThrow(
-        "User ID is required",
-      );
     });
   });
 
@@ -102,7 +93,7 @@ describe("DynTrendPresetRepository", () => {
 
     it("does not remove another user's trend preset", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       const trendPreset = TrendPreset.create(
         fakeCreateTrendPresetInput({ userId: otherUserId }),
       );
@@ -119,7 +110,7 @@ describe("DynTrendPresetRepository", () => {
     it("does not throw when trend preset does not exist", async () => {
       // Act & Assert
       await expect(
-        repository.deleteOneById({ id: faker.string.uuid(), userId }),
+        repository.deleteOneById({ id: generateId(), userId }),
       ).resolves.toBeUndefined();
     });
   });

@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeConnectedTelegramBot,
@@ -6,6 +5,7 @@ import {
   fakePendingTelegramBot,
   fakeTelegramBot,
 } from "../test-utils/models/telegram-bot-fakes";
+import { generateId, toId } from "../types/id";
 import { ModelError } from "./model-error";
 import { TelegramBot } from "./telegram-bot";
 
@@ -23,12 +23,12 @@ describe("TelegramBot", () => {
 
     it("builds bot with all fields populated", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const input = fakeCreateTelegramBotInput({ userId, token: "12345" });
 
       // Act
       const result = TelegramBot.create(input, {
-        idGenerator: () => "fixed-uuid",
+        idGenerator: () => toId("fixed-uuid"),
         webhookSecretGenerator: () => "fixed-secret",
       });
 

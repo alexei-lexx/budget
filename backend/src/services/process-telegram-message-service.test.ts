@@ -7,6 +7,7 @@ import { fakeTelegramBot } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
 import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
+import { Id, generateId, toId } from "../types/id";
 import { AssistantChatService } from "./assistant-chat-service";
 import { ProcessTelegramMessageService } from "./process-telegram-message-service";
 
@@ -16,7 +17,7 @@ describe("ProcessTelegramMessageService", () => {
   let mockTelegramBotRepository: Mocked<TelegramBotRepository>;
   let service: ProcessTelegramMessageService;
   let chatId: number;
-  let userId: string;
+  let userId: Id;
 
   beforeEach(() => {
     mockAssistantChatService = { call: vi.fn() };
@@ -31,7 +32,7 @@ describe("ProcessTelegramMessageService", () => {
     });
 
     chatId = faker.number.int();
-    userId = faker.string.uuid();
+    userId = generateId();
   });
 
   describe("call", () => {
@@ -47,7 +48,7 @@ describe("ProcessTelegramMessageService", () => {
 
       // Act
       const result = await service.call({
-        botId: "some-id",
+        botId: toId("some-id"),
         chatId,
         text: "hello",
         userId,
@@ -68,7 +69,7 @@ describe("ProcessTelegramMessageService", () => {
 
       // Act
       const result = await service.call({
-        botId: "stale-id",
+        botId: toId("stale-id"),
         chatId,
         text: "hello",
         userId,
@@ -110,7 +111,7 @@ describe("ProcessTelegramMessageService", () => {
     it("replies with assistant answer for text input", async () => {
       // Arrange
       const bot = fakeTelegramBot();
-      const sessionId = `${bot.id}#${chatId}`;
+      const sessionId = toId(`${bot.id}#${chatId}`);
 
       // Connected bot matches incoming message
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
@@ -159,7 +160,7 @@ describe("ProcessTelegramMessageService", () => {
         Result.fail({
           message: "No data available",
           agentTrace: [],
-          sessionId: faker.string.uuid(),
+          sessionId: generateId(),
         }),
       );
 
@@ -185,7 +186,7 @@ describe("ProcessTelegramMessageService", () => {
     it("returns failure when telegram sendMessage fails", async () => {
       // Arrange
       const bot = fakeTelegramBot({ userId });
-      const sessionId = `${bot.id}#${chatId}`;
+      const sessionId = toId(`${bot.id}#${chatId}`);
 
       // Connected bot matches incoming message
       mockTelegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);

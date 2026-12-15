@@ -10,6 +10,7 @@ import { createMockBackgroundJobDispatcher } from "../test-utils/providers/backg
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
 import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
+import { generateId } from "../types/id";
 import { TelegramBotService } from "./telegram-bot-service";
 
 describe("TelegramBotService", () => {
@@ -39,7 +40,7 @@ describe("TelegramBotService", () => {
 
     it("returns null when no bot is connected", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       // No connected bot for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(null);
 
@@ -52,7 +53,7 @@ describe("TelegramBotService", () => {
 
     it("returns masked bot when connected", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId, token: "1234567890" });
       // Connected bot exists for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
@@ -75,7 +76,7 @@ describe("TelegramBotService", () => {
 
     it("returns success when webhook is registered", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId });
       // Connected bot exists for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
@@ -95,7 +96,7 @@ describe("TelegramBotService", () => {
 
     it("returns failure when webhook URL does not match", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId });
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Webhook registered at unexpected URL
@@ -114,7 +115,7 @@ describe("TelegramBotService", () => {
 
     it("returns failure when no connected bot found", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       // No connected bot for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(null);
 
@@ -129,7 +130,7 @@ describe("TelegramBotService", () => {
 
     it("returns failure when getWebhookInfo fails", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId });
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       // Telegram API unreachable
@@ -152,7 +153,7 @@ describe("TelegramBotService", () => {
 
     it("creates PENDING record, calls setWebhook, and returns CONNECTED bot", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const token = "1234567890";
       // Persists new PENDING record
       telegramBotRepository.create.mockResolvedValue(undefined);
@@ -196,7 +197,7 @@ describe("TelegramBotService", () => {
 
     it("returns failure when bot is already connected", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existingBot = fakeConnectedTelegramBot({ userId });
       // Connected bot already exists for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(
@@ -213,17 +214,9 @@ describe("TelegramBotService", () => {
       expect(telegramBotRepository.create).not.toHaveBeenCalled();
     });
 
-    it("returns failure when userId is empty", async () => {
-      // Act
-      const result = await service.connect("", "some-token");
-
-      // Assert
-      expect(result).toEqual(Result.fail("User ID is required"));
-    });
-
     it("returns failure when token is empty", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
 
       // Act
       const result = await service.connect(userId, "");
@@ -236,7 +229,7 @@ describe("TelegramBotService", () => {
 
     it("archives pending record and returns failure when setWebhook fails", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       telegramBotRepository.create.mockResolvedValue(undefined);
       // Telegram rejects webhook registration
       telegramApiClient.setWebhook.mockResolvedValue(Result.fail("Some error"));
@@ -265,7 +258,7 @@ describe("TelegramBotService", () => {
 
     it("marks as DELETING, deletes webhook, and archives bot", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId });
       // Connected bot exists for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
@@ -294,7 +287,7 @@ describe("TelegramBotService", () => {
 
     it("returns failure when no connected bot found", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       // No connected bot for user
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(null);
 
@@ -309,7 +302,7 @@ describe("TelegramBotService", () => {
 
     it("still archives when deleteWebhook fails", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const bot = fakeConnectedTelegramBot({ userId });
       telegramBotRepository.findOneConnectedByUserId.mockResolvedValue(bot);
       telegramBotRepository.update.mockImplementation((updated) =>

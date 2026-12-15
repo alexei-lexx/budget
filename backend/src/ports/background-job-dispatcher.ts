@@ -1,10 +1,12 @@
+import { Id } from "../types/id";
+
 export interface TelegramMessageJob {
   type: "telegram-message";
   payload: {
-    botId: string;
+    botId: Id;
     chatId: number;
     text: string | null;
-    userId: string;
+    userId: Id;
   };
 }
 

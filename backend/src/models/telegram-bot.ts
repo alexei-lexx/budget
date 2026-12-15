@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { ModelError } from "./model-error";
 
 export const TELEGRAM_BOT_STATUSES = [
@@ -14,8 +15,8 @@ export type TelegramBotStatus = (typeof TELEGRAM_BOT_STATUSES)[number];
 
 // Plain data shape.
 export interface TelegramBotData {
-  id: string;
-  userId: string;
+  id: Id;
+  userId: Id;
   token: string;
   webhookSecret: string;
   status: TelegramBotStatus;
@@ -62,10 +63,10 @@ export class TelegramBot implements TelegramBotData {
   static create(
     input: CreateTelegramBotInput,
     {
-      idGenerator = randomUUID,
+      idGenerator = generateId,
       webhookSecretGenerator = randomUUID,
     }: {
-      idGenerator?: () => string;
+      idGenerator?: () => Id;
       webhookSecretGenerator?: () => string;
     } = {},
   ): TelegramBot {
@@ -156,6 +157,6 @@ export class TelegramBot implements TelegramBotData {
 }
 
 export interface CreateTelegramBotInput {
-  userId: string;
+  userId: Id;
   token: string;
 }

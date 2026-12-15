@@ -1,21 +1,21 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountRepository } from "../ports/account-repository";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { createMockAccountRepository } from "../test-utils/repositories/account-repository-mocks";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
+import { Id, generateId } from "../types/id";
 import { CurrencyServiceImpl } from "./currency-service";
 
 describe("CurrencyService", () => {
   let mockAccountRepository: Mocked<AccountRepository>;
   let service: CurrencyServiceImpl;
-  let userId: string;
+  let userId: Id;
 
   beforeEach(() => {
     mockAccountRepository = createMockAccountRepository();
     service = new CurrencyServiceImpl(mockAccountRepository);
-    userId = faker.string.uuid();
+    userId = generateId();
   });
 
   describe("computeSupportedCurrencies", () => {

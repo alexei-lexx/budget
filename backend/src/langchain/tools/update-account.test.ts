@@ -5,11 +5,12 @@ import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
+import { generateId } from "../../types/id";
 import { UpdateAccountInput, createUpdateAccountTool } from "./update-account";
 
 describe("createUpdateAccountTool", () => {
   let mockAccountService: Mocked<AccountService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockAccountService = createMockAccountService();
@@ -29,7 +30,7 @@ describe("createUpdateAccountTool", () => {
 
   it("updates the account name and returns the account", async () => {
     // Arrange
-    const accountId = faker.string.uuid();
+    const accountId = generateId();
     const updated = fakeAccount({ id: accountId, name: "Renamed" });
 
     // Service returns the updated account
@@ -57,7 +58,7 @@ describe("createUpdateAccountTool", () => {
 
   it("updates the account currency", async () => {
     // Arrange
-    const accountId = faker.string.uuid();
+    const accountId = generateId();
     const updated = fakeAccount({ id: accountId, currency: "EUR" });
 
     // Service returns the updated account
@@ -83,7 +84,7 @@ describe("createUpdateAccountTool", () => {
 
   it("updates both name and currency", async () => {
     // Arrange
-    const accountId = faker.string.uuid();
+    const accountId = generateId();
     const updated = fakeAccount({
       id: accountId,
       name: "Renamed",
@@ -122,7 +123,7 @@ describe("createUpdateAccountTool", () => {
     });
 
     const input: UpdateAccountInput = {
-      id: faker.string.uuid(),
+      id: generateId(),
       name: "Renamed",
     };
 
@@ -169,7 +170,7 @@ describe("createUpdateAccountTool", () => {
     });
 
     const input: UpdateAccountInput = {
-      id: faker.string.uuid(),
+      id: generateId(),
       currency: "EUR",
     };
 

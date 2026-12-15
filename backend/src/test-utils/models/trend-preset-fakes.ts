@@ -7,13 +7,14 @@ import {
   TrendPresetData,
 } from "../../models/trend-preset";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 
 export const fakeTrendPreset = (
   overrides: Partial<TrendPresetData> = {},
 ): TrendPreset => {
   return TrendPreset.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
     periodUnit: faker.helpers.arrayElement(["MONTH", "WEEK"]),
     lookback: faker.number.int({ min: LOOKBACK_MIN, max: LOOKBACK_MAX }),
     currency: faker.helpers.arrayElement(["EUR", "USD"]),
@@ -28,7 +29,7 @@ export const fakeCreateTrendPresetInput = (
   overrides: Partial<CreateTrendPresetInput> = {},
 ): CreateTrendPresetInput => {
   return {
-    userId: faker.string.uuid(),
+    userId: generateId(),
     periodUnit: faker.helpers.arrayElement(["MONTH", "WEEK"]),
     lookback: faker.number.int({ min: LOOKBACK_MIN, max: LOOKBACK_MAX }),
     currency: faker.helpers.arrayElement(["EUR", "USD"]),

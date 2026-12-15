@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionType } from "../models/transaction";
@@ -12,6 +11,7 @@ import {
 import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
+import { generateId } from "../types/id";
 import * as meanModule from "../utils/mean";
 import * as medianModule from "../utils/median";
 import { ExpenseTrendService } from "./expense-trend-service";
@@ -21,7 +21,7 @@ describe("ExpenseTrendService", () => {
   let categoryRepository: Mocked<CategoryRepository>;
   let service: ExpenseTrendService;
 
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     transactionRepository = createMockTransactionRepository();
@@ -108,7 +108,7 @@ describe("ExpenseTrendService", () => {
 
     it("forwards categoryIds and includeUncategorized to transactionRepository", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       // No transactions and no categories
       transactionRepository.findManyByUserId.mockResolvedValue([]);
       categoryRepository.findManyWithArchivedByUserId.mockResolvedValue([]);

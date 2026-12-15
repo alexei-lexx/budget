@@ -1,6 +1,6 @@
-import { randomUUID } from "crypto";
 import { isSupportedCurrency } from "../types/currency";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { ModelError } from "./model-error";
 
 export const NAME_MIN_LENGTH = 1;
@@ -8,8 +8,8 @@ export const NAME_MAX_LENGTH = 100;
 
 // Plain data shape.
 export interface AccountData {
-  userId: string;
-  id: string;
+  userId: Id;
+  id: Id;
   name: string;
   currency: string;
   initialBalance: number;
@@ -65,7 +65,7 @@ export class Account implements AccountData {
 
   static create(
     input: CreateAccountInput,
-    { idGenerator = randomUUID }: { idGenerator?: () => string } = {},
+    { idGenerator = generateId }: { idGenerator?: () => Id } = {},
   ): Account {
     const now = toDateTimeString(new Date().toISOString());
 
@@ -189,7 +189,7 @@ export class Account implements AccountData {
 }
 
 export interface CreateAccountInput {
-  userId: string;
+  userId: Id;
   name: string;
   currency: string;
   initialBalance: number;

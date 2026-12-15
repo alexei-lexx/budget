@@ -5,9 +5,10 @@ import { BackgroundJobDispatcher } from "../ports/background-job-dispatcher";
 import { Logger } from "../ports/logger";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { Id } from "../types/id";
 
 export interface MaskedTelegramBot {
-  id: string;
+  id: Id;
   maskedToken: string;
 }
 
@@ -44,12 +45,8 @@ export class TelegramBotService {
   }
 
   async findOneConnected(
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<MaskedTelegramBot | null, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
@@ -60,11 +57,7 @@ export class TelegramBotService {
     return Result.succeed(maskTelegramBot(bot));
   }
 
-  async test(userId: string): Promise<Result.Result<boolean, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
+  async test(userId: Id): Promise<Result.Result<boolean, string>> {
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 
@@ -88,13 +81,9 @@ export class TelegramBotService {
   }
 
   async connect(
-    userId: string,
+    userId: Id,
     token: string,
   ): Promise<Result.Result<MaskedTelegramBot, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
     const trimmedToken = token.trim();
 
     if (!trimmedToken) {
@@ -165,11 +154,7 @@ export class TelegramBotService {
     return Result.succeed(maskTelegramBot(connected));
   }
 
-  async disconnect(userId: string): Promise<Result.Result<boolean, string>> {
-    if (!userId) {
-      return Result.fail("User ID is required");
-    }
-
+  async disconnect(userId: Id): Promise<Result.Result<boolean, string>> {
     const bot =
       await this.telegramBotRepository.findOneConnectedByUserId(userId);
 

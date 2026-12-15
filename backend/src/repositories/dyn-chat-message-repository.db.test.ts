@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ChatMessage } from "../models/chat-message";
 import { fakeCreateChatMessageInput } from "../test-utils/models/chat-message-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { generateId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -13,8 +14,8 @@ import { DynChatMessageRepository } from "./dyn-chat-message-repository";
 const ulid = monotonicFactory();
 
 describe("DynChatMessageRepository", () => {
-  const userId = faker.string.uuid();
-  const sessionId = faker.string.uuid();
+  const userId = generateId();
+  const sessionId = generateId();
   const tableName = requireEnv("CHAT_MESSAGES_TABLE_NAME");
   const client = createDynamoDBDocumentClient();
 
@@ -69,7 +70,7 @@ describe("DynChatMessageRepository", () => {
     it("returns empty array when no messages exist for session", async () => {
       // Act
       const messages = await repository.findManyRecentBySessionId(
-        { userId, sessionId: faker.string.uuid() },
+        { userId, sessionId: generateId() },
         10,
       );
 
@@ -106,7 +107,7 @@ describe("DynChatMessageRepository", () => {
 
     it("does not return messages from other sessions", async () => {
       // Arrange
-      const otherSessionId = faker.string.uuid();
+      const otherSessionId = generateId();
       await repository.create(
         ChatMessage.create(fakeCreateChatMessageInput({ userId, sessionId })),
       );
@@ -129,7 +130,7 @@ describe("DynChatMessageRepository", () => {
 
     it("does not return messages from other users", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       await repository.create(
         ChatMessage.create(fakeCreateChatMessageInput({ userId, sessionId })),
       );
@@ -167,20 +168,6 @@ describe("DynChatMessageRepository", () => {
     });
 
     // Validation failures
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findManyRecentBySessionId({ userId: "", sessionId }, 10),
-      ).rejects.toThrow("User ID is required");
-    });
-
-    it("throws when sessionId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findManyRecentBySessionId({ userId, sessionId: "" }, 10),
-      ).rejects.toThrow("Session ID is required");
-    });
 
     it("throws when limit is not positive integer", async () => {
       // Act & Assert

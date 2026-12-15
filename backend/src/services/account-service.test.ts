@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/account";
@@ -10,13 +9,14 @@ import {
 } from "../test-utils/models/account-fakes";
 import { createMockAccountRepository } from "../test-utils/repositories/account-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
+import { Id, generateId } from "../types/id";
 import { AccountServiceImpl } from "./account-service";
 
 describe("AccountService", () => {
   let mockAccountRepository: Mocked<AccountRepository>;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let service: AccountServiceImpl;
-  let userId: string;
+  let userId: Id;
 
   beforeEach(() => {
     mockAccountRepository = createMockAccountRepository();
@@ -26,7 +26,7 @@ describe("AccountService", () => {
       mockAccountRepository,
       mockTransactionRepository,
     );
-    userId = faker.string.uuid();
+    userId = generateId();
   });
 
   describe("findMany", () => {
@@ -213,7 +213,7 @@ describe("AccountService", () => {
 
     it("returns updated account", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const existingAccount = fakeAccount({
         id: accountId,
         userId,
@@ -252,7 +252,7 @@ describe("AccountService", () => {
 
     it("allows keeping same account name", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -280,7 +280,7 @@ describe("AccountService", () => {
 
     it("allows currency change when account has no transactions", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -314,7 +314,7 @@ describe("AccountService", () => {
 
     it("fails when account is not found", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
 
       // Account does not exist
       mockAccountRepository.findOneById.mockResolvedValue(null);
@@ -331,7 +331,7 @@ describe("AccountService", () => {
 
     it("fails when model invariant is violated", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({ id: accountId, userId });
       mockAccountRepository.findOneById.mockResolvedValue(currentAccount);
       // Empty name triggers ModelError, which the service must expose as failure
@@ -351,7 +351,7 @@ describe("AccountService", () => {
 
     it("fails when updating archived account", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -371,7 +371,7 @@ describe("AccountService", () => {
 
     it("fails when updated name already exists for another account", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -398,7 +398,7 @@ describe("AccountService", () => {
 
     it("fails when changing currency and account has existing transactions", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -429,7 +429,7 @@ describe("AccountService", () => {
 
     it("propagates repository errors on update", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({ id: accountId, userId });
 
       mockAccountRepository.findOneById.mockResolvedValue(currentAccount);
@@ -454,7 +454,7 @@ describe("AccountService", () => {
 
     it("returns archived account", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -482,7 +482,7 @@ describe("AccountService", () => {
 
     it("fails when account is not found", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
 
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
@@ -496,7 +496,7 @@ describe("AccountService", () => {
 
     it("fails when account already archived", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({
         id: accountId,
         userId,
@@ -517,7 +517,7 @@ describe("AccountService", () => {
 
     it("propagates repository errors on update", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
       const currentAccount = fakeAccount({ id: accountId, userId });
 
       mockAccountRepository.findOneById.mockResolvedValue(currentAccount);

@@ -7,6 +7,7 @@ import {
   AggregateTransactionsService,
 } from "../../services/aggregate-transactions-service";
 import { DateString, toDateString } from "../../types/date-string";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -26,8 +27,8 @@ export async function aggregateTransactions(
   }: {
     startDate: DateString;
     endDate: DateString;
-    accountIds?: string[];
-    categoryIds?: string[];
+    accountIds?: Id[];
+    categoryIds?: Id[];
     includeUncategorized?: boolean;
     types?: TransactionType[];
     includeTransactionsExcludedFromReports: boolean;
@@ -39,7 +40,7 @@ export async function aggregateTransactions(
     userId,
   }: {
     aggregateTransactionsService: AggregateTransactionsService;
-    userId: string;
+    userId: Id;
   },
 ) {
   const verification = verifyGuideTokens({
@@ -69,11 +70,11 @@ const inputSchema = z.object({
     .date()
     .describe("End date for filtering transactions (inclusive)"),
   accountIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Account IDs to filter transactions by"),
   categoryIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Category IDs to filter transactions by"),
   includeUncategorized: z
@@ -105,12 +106,12 @@ without returning the transactions themselves.
 
 export function createAggregateTransactionsTool(deps: {
   aggregateTransactionsService: AggregateTransactionsService;
-  userId: string;
+  userId: Id;
 }): Tool<{
   startDate: string;
   endDate: string;
-  accountIds?: string[];
-  categoryIds?: string[];
+  accountIds?: Id[];
+  categoryIds?: Id[];
   includeUncategorized?: boolean;
   types?: TransactionType[];
   includeTransactionsExcludedFromReports: boolean;

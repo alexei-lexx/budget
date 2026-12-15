@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
@@ -14,11 +13,12 @@ import { createMockAccountRepository } from "../test-utils/repositories/account-
 import { createMockAtomicWriter } from "../test-utils/repositories/atomic-writer-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
+import { Id, generateId } from "../types/id";
 import { TransferService } from "./transfer-service";
 
 describe("TransferService", () => {
   let service: TransferService;
-  let userId: string;
+  let userId: Id;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockAccountRepository: Mocked<AccountRepository>;
   let mockAtomicWriter: Mocked<AtomicWriter>;
@@ -34,7 +34,7 @@ describe("TransferService", () => {
       atomicWriter: mockAtomicWriter,
     });
 
-    userId = faker.string.uuid();
+    userId = generateId();
   });
 
   describe("getById", () => {
@@ -42,7 +42,7 @@ describe("TransferService", () => {
 
     it("returns transfer result with outbound and inbound transactions", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const outboundTransaction = fakeTransferOut({
         transferId,
       });
@@ -73,7 +73,7 @@ describe("TransferService", () => {
 
     it("identifies outbound and inbound regardless of array order", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const outboundTransaction = fakeTransferOut({
         transferId,
       });
@@ -103,7 +103,7 @@ describe("TransferService", () => {
 
     it("fails when transfer not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns no transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
@@ -118,7 +118,7 @@ describe("TransferService", () => {
 
     it("fails when only one transaction found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns single transaction
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([
         fakeTransferOut({ transferId }),
@@ -135,7 +135,7 @@ describe("TransferService", () => {
 
     it("fails when more than two transactions found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns three transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([
         fakeTransferOut({ transferId }),
@@ -154,7 +154,7 @@ describe("TransferService", () => {
 
     it("fails when TRANSFER_OUT transaction is missing", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns two inbound transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([
         fakeTransferIn({ transferId }),
@@ -172,7 +172,7 @@ describe("TransferService", () => {
 
     it("fails when TRANSFER_IN transaction is missing", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns two outbound transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([
         fakeTransferOut({ transferId }),
@@ -304,7 +304,7 @@ describe("TransferService", () => {
 
     it("fails when source account equals destination account", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
+      const accountId = generateId();
 
       // Act
       const result = await service.create(
@@ -333,8 +333,8 @@ describe("TransferService", () => {
       // Act
       const result = await service.create(
         {
-          fromAccountId: faker.string.uuid(),
-          toAccountId: faker.string.uuid(),
+          fromAccountId: generateId(),
+          toAccountId: generateId(),
           amount: 100,
           date: toDateString("2024-01-01"),
         },
@@ -360,7 +360,7 @@ describe("TransferService", () => {
       const result = await service.create(
         {
           fromAccountId: sourceAccount.id,
-          toAccountId: faker.string.uuid(),
+          toAccountId: generateId(),
           amount: 100,
           date: toDateString("2024-01-01"),
         },
@@ -460,7 +460,7 @@ describe("TransferService", () => {
 
     it("archives both transactions and reverts balances", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({
         userId,
         currency: "USD",
@@ -534,7 +534,7 @@ describe("TransferService", () => {
 
     it("fails when transfer not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns no transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
@@ -550,7 +550,7 @@ describe("TransferService", () => {
 
     it("fails when pair is missing TRANSFER_IN", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns two outbound transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([
         fakeTransferOut({ transferId }),
@@ -569,7 +569,7 @@ describe("TransferService", () => {
 
     it("fails when source account not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const outboundTransaction = fakeTransferOut({
         userId,
         transferId,
@@ -597,7 +597,7 @@ describe("TransferService", () => {
 
     it("fails when destination account not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const outboundTransaction = fakeTransferOut({
         userId,
         transferId,
@@ -627,7 +627,7 @@ describe("TransferService", () => {
 
     it("fails when atomic commit rejects", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({
@@ -665,7 +665,7 @@ describe("TransferService", () => {
 
     it("updates transfer amount and returns bumped transactions", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({
         userId,
         currency: "USD",
@@ -738,7 +738,7 @@ describe("TransferService", () => {
 
     it("updates account balances when amount changes", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({
         userId,
         currency: "USD",
@@ -799,7 +799,7 @@ describe("TransferService", () => {
 
     it("moves balance when both accounts change", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const currency = "USD";
       const oldSourceAccount = fakeAccount({
         userId,
@@ -886,7 +886,7 @@ describe("TransferService", () => {
     it("recomputes balances when source and destination accounts are swapped", async () => {
       // Arrange
       // Original transfer was A -> B with amount 100; user flips it to B -> A.
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const accountA = fakeAccount({
         userId,
         currency: "USD",
@@ -953,7 +953,7 @@ describe("TransferService", () => {
 
     it("keeps unchanged archived source when only destination changes", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const currency = "USD";
 
       const sourceAccount = fakeAccount({
@@ -1037,7 +1037,7 @@ describe("TransferService", () => {
 
     it("keeps unchanged archived destination when only source changes", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const currency = "USD";
 
       const oldSourceAccount = fakeAccount({
@@ -1121,7 +1121,7 @@ describe("TransferService", () => {
 
     it("skips account updates when only description changes", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({
@@ -1170,7 +1170,7 @@ describe("TransferService", () => {
 
     it("preserves existing accounts when not provided", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({
@@ -1235,7 +1235,7 @@ describe("TransferService", () => {
 
     it("fails when transfer not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       // Returns no transactions
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
@@ -1253,7 +1253,7 @@ describe("TransferService", () => {
 
     it("fails when source account equals destination account", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destinationAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({
@@ -1289,7 +1289,7 @@ describe("TransferService", () => {
 
     it("fails when new source account not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const oldSourceAccount = fakeAccount({ userId });
       const destAccount = fakeAccount({ userId });
       const outboundTransaction = fakeTransferOut({
@@ -1316,7 +1316,7 @@ describe("TransferService", () => {
 
       // Act
       const result = await service.update(transferId, userId, {
-        fromAccountId: faker.string.uuid(),
+        fromAccountId: generateId(),
       });
 
       // Assert
@@ -1328,7 +1328,7 @@ describe("TransferService", () => {
 
     it("fails when new destination account not found", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId });
       const oldDestAccount = fakeAccount({ userId });
       const outboundTransaction = fakeTransferOut({
@@ -1355,7 +1355,7 @@ describe("TransferService", () => {
 
       // Act
       const result = await service.update(transferId, userId, {
-        toAccountId: faker.string.uuid(),
+        toAccountId: generateId(),
       });
 
       // Assert
@@ -1367,7 +1367,7 @@ describe("TransferService", () => {
 
     it("fails when new source account currency does not match destination", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const oldSourceAccount = fakeAccount({ userId, currency: "USD" });
       const oldDestAccount = fakeAccount({ userId, currency: "USD" });
       const newSourceAccount = fakeAccount({ userId, currency: "EUR" });
@@ -1412,7 +1412,7 @@ describe("TransferService", () => {
     it("fails when model invariant is violated", async () => {
       // Arrange
       // Negative amount triggers ModelError, which the service must expose as failure
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({
@@ -1451,7 +1451,7 @@ describe("TransferService", () => {
 
     it("fails when atomic commit rejects", async () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
       const sourceAccount = fakeAccount({ userId, currency: "USD" });
       const destAccount = fakeAccount({ userId, currency: "USD" });
       const outboundTransaction = fakeTransferOut({

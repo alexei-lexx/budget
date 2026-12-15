@@ -11,6 +11,7 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repository-error";
+import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { categoryDataSchema } from "./schemas/category";
 
@@ -31,17 +32,9 @@ export class DynCategoryRepository
     id,
     userId,
   }: {
-    id: string;
-    userId: string;
+    id: Id;
+    userId: Id;
   }): Promise<Category | null> {
-    if (!id) {
-      throw new RepositoryError("Category ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new GetCommand({
         TableName: this.tableName,
@@ -73,17 +66,9 @@ export class DynCategoryRepository
     id,
     userId,
   }: {
-    id: string;
-    userId: string;
+    id: Id;
+    userId: Id;
   }): Promise<Category | null> {
-    if (!id) {
-      throw new RepositoryError("Category ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new GetCommand({
         TableName: this.tableName,
@@ -105,13 +90,9 @@ export class DynCategoryRepository
   }
 
   async findManyByUserId(
-    userId: string,
+    userId: Id,
     filters?: { type?: CategoryType },
   ): Promise<Category[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const filterParts = ["isArchived = :isArchived"];
       const expressionAttributeValues: Record<string, string | boolean> = {
@@ -151,11 +132,7 @@ export class DynCategoryRepository
     }
   }
 
-  async findManyWithArchivedByUserId(userId: string): Promise<Category[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findManyWithArchivedByUserId(userId: Id): Promise<Category[]> {
     try {
       const result = await this.paginateQuery({
         params: {
@@ -180,15 +157,11 @@ export class DynCategoryRepository
     ids,
     userId,
   }: {
-    ids: readonly string[];
-    userId: string;
+    ids: readonly Id[];
+    userId: Id;
   }): Promise<Category[]> {
     if (ids.length === 0) {
       return [];
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
     }
 
     try {

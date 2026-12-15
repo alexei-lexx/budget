@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { Result } from "effect";
 import { Ledger } from "../models/ledger";
 import { ModelError } from "../models/model-error";
@@ -7,6 +6,7 @@ import { AccountRepository } from "../ports/account-repository";
 import { AtomicWriter } from "../ports/atomic-writer";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { DateString } from "../types/date-string";
+import { Id, generateId } from "../types/id";
 
 const ACCOUNT_NOT_FOUND_ERROR = "Account not found or doesn't belong to user";
 const SELF_TRANSFER_ERROR = "Cannot transfer money to the same account";
@@ -25,8 +25,8 @@ function currencyMismatchFailure(
  * Input type for creating transfers between accounts
  */
 export interface CreateTransferServiceInput {
-  fromAccountId: string;
-  toAccountId: string;
+  fromAccountId: Id;
+  toAccountId: Id;
   amount: number;
   date: DateString;
   description?: string | null;
@@ -36,8 +36,8 @@ export interface CreateTransferServiceInput {
  * Input type for updating transfers between accounts
  */
 export interface UpdateTransferServiceInput {
-  fromAccountId?: string;
-  toAccountId?: string;
+  fromAccountId?: Id;
+  toAccountId?: Id;
   amount?: number;
   date?: DateString;
   description?: string | null;
@@ -47,7 +47,7 @@ export interface UpdateTransferServiceInput {
  * Result type for transfer operations
  */
 export interface TransferResult {
-  transferId: string;
+  transferId: Id;
   outboundTransaction: Transaction;
   inboundTransaction: Transaction;
 }
@@ -78,8 +78,8 @@ export class TransferService {
    * @returns The transfer result, or a failure reason if not found or invalid
    */
   async getById(
-    transferId: string,
-    userId: string,
+    transferId: Id,
+    userId: Id,
   ): Promise<Result.Result<TransferResult, string>> {
     const transferTransactions =
       await this.transactionRepository.findManyByTransferId({
@@ -132,7 +132,7 @@ export class TransferService {
    */
   async create(
     input: CreateTransferServiceInput,
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<TransferResult, string>> {
     // Validate not transferring to the same account (fail fast before DB calls)
     if (input.fromAccountId === input.toAccountId) {
@@ -165,7 +165,7 @@ export class TransferService {
     }
 
     // Generate a unique transfer ID to link the two transactions
-    const transferId = randomUUID();
+    const transferId = generateId();
 
     // Build the outbound transaction (TRANSFER_OUT)
     const outboundTransactionResult = Result.try({
@@ -233,8 +233,8 @@ export class TransferService {
    * @returns Success, or a failure reason if the transfer wasn't found or couldn't be deleted
    */
   async delete(
-    transferId: string,
-    userId: string,
+    transferId: Id,
+    userId: Id,
   ): Promise<Result.Result<void, string>> {
     // Find the existing transfer
     const existingTransferResult = await this.getById(transferId, userId);
@@ -300,8 +300,8 @@ export class TransferService {
    * @returns The updated transfer with ID and transaction pair, or a failure reason
    */
   async update(
-    transferId: string,
-    userId: string,
+    transferId: Id,
+    userId: Id,
     input: UpdateTransferServiceInput,
   ): Promise<Result.Result<TransferResult, string>> {
     // Find and validate the existing transfer

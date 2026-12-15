@@ -5,6 +5,7 @@ import { Logger } from "../../ports/logger";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { createMockCategoryRepository } from "../../test-utils/repositories/category-repository-mocks";
+import { toId } from "../../types/id";
 import { batchLoadCategories, createCategoryLoader } from "./category-loader";
 
 describe("Category Batch Loader", () => {
@@ -24,27 +25,27 @@ describe("Category Batch Loader", () => {
     it("batch-loads 5 valid category IDs and returns correct data", async () => {
       // Create 5 fake categories
       const category1 = fakeCategory({
-        id: "cat-1",
+        id: toId("cat-1"),
         name: "Groceries",
         isArchived: false,
       });
       const category2 = fakeCategory({
-        id: "cat-2",
+        id: toId("cat-2"),
         name: "Transportation",
         isArchived: true,
       });
       const category3 = fakeCategory({
-        id: "cat-3",
+        id: toId("cat-3"),
         name: "Entertainment",
         isArchived: false,
       });
       const category4 = fakeCategory({
-        id: "cat-4",
+        id: toId("cat-4"),
         name: "Utilities",
         isArchived: true,
       });
       const category5 = fakeCategory({
-        id: "cat-5",
+        id: toId("cat-5"),
         name: "Healthcare",
         isArchived: false,
       });
@@ -60,8 +61,14 @@ describe("Category Batch Loader", () => {
 
       const result = await batchLoadCategories(
         {
-          categoryIds: ["cat-1", "cat-2", "cat-3", "cat-4", "cat-5"],
-          userId: "test-user-id",
+          categoryIds: [
+            toId("cat-1"),
+            toId("cat-2"),
+            toId("cat-3"),
+            toId("cat-4"),
+            toId("cat-5"),
+          ],
+          userId: toId("test-user-id"),
         },
         deps,
       );
@@ -100,14 +107,17 @@ describe("Category Batch Loader", () => {
     });
 
     it("handles mix of valid and non-existent categories with stub data", async () => {
-      const validCategory = fakeCategory({ id: "cat-valid" });
+      const validCategory = fakeCategory({ id: toId("cat-valid") });
 
       deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
         validCategory,
       ]);
 
       const result = await batchLoadCategories(
-        { categoryIds: ["cat-valid", "cat-missing"], userId: "test-user-id" },
+        {
+          categoryIds: [toId("cat-valid"), toId("cat-missing")],
+          userId: toId("test-user-id"),
+        },
         deps,
       );
 
@@ -126,14 +136,17 @@ describe("Category Batch Loader", () => {
     });
 
     it("handles duplicate IDs by deduplicating and preserving order", async () => {
-      const category = fakeCategory({ id: "cat-1" });
+      const category = fakeCategory({ id: toId("cat-1") });
 
       deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
         category,
       ]);
 
       const result = await batchLoadCategories(
-        { categoryIds: ["cat-1", "cat-1", "cat-1"], userId: "test-user-id" },
+        {
+          categoryIds: [toId("cat-1"), toId("cat-1"), toId("cat-1")],
+          userId: toId("test-user-id"),
+        },
         deps,
       );
 
@@ -150,7 +163,7 @@ describe("Category Batch Loader", () => {
 
     it("returns empty array for empty input", async () => {
       const result = await batchLoadCategories(
-        { categoryIds: [], userId: "test-user-id" },
+        { categoryIds: [], userId: toId("test-user-id") },
         deps,
       );
 
@@ -165,14 +178,14 @@ describe("Category Batch Loader", () => {
     it("creates DataLoader instance", () => {
       const loader = createCategoryLoader({
         ...deps,
-        getUserId: async () => "test-user-id",
+        getUserId: async () => toId("test-user-id"),
       });
 
       expect(loader).toBeInstanceOf(DataLoader);
     });
 
     it("batch-loads through DataLoader with valid ID", async () => {
-      const category = fakeCategory({ id: "cat-1" });
+      const category = fakeCategory({ id: toId("cat-1") });
 
       deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
         category,
@@ -180,10 +193,10 @@ describe("Category Batch Loader", () => {
 
       const loader = createCategoryLoader({
         ...deps,
-        getUserId: async () => "test-user-id",
+        getUserId: async () => toId("test-user-id"),
       });
 
-      const result = await loader.load("cat-1");
+      const result = await loader.load(toId("cat-1"));
 
       expect(result).toEqual({
         id: "cat-1",

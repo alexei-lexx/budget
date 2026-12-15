@@ -1,4 +1,5 @@
 import { Result } from "effect";
+import { toIdOrUndefined } from "../../types/id";
 import { MutationAskAssistantArgs } from "../__generated__/resolvers-types";
 import { GraphQLContext } from "../context";
 import { getAuthenticatedUser } from "./shared";
@@ -15,7 +16,7 @@ export const assistantResolvers = {
       const result = await context.assistantChatService.call(user.id, {
         question: args.input.question,
         isVoiceInput: args.input.isVoiceInput ?? undefined,
-        sessionId: args.input.sessionId || undefined,
+        sessionId: toIdOrUndefined(args.input.sessionId),
       });
 
       if (Result.isFailure(result)) {

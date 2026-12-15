@@ -5,6 +5,7 @@ import {
   resolveProcessTelegramMessageService,
 } from "../dependencies";
 import { BackgroundJob } from "../ports/background-job-dispatcher";
+import { toId } from "../types/id";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";
 
@@ -15,10 +16,10 @@ const backgroundJobEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("telegram-message"),
     payload: z.object({
-      botId: z.string(),
+      botId: z.string().min(1).transform(toId),
       chatId: z.number(),
       text: z.string().nullable(),
-      userId: z.string(),
+      userId: z.string().min(1).transform(toId),
     }),
   }),
 ]) satisfies z.ZodType<BackgroundJob>;

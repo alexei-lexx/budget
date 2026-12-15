@@ -7,11 +7,12 @@ import {
   UpdateCategoryInput as UpdateCategoryServiceInput,
 } from "../../models/category";
 import { CategoryService } from "../../services/category-service";
+import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z
   .object({
-    id: z.uuid().describe("Category ID to update"),
+    id: z.uuid().transform(toId).describe("Category ID to update"),
     excludeFromReports: z
       .boolean()
       .optional()

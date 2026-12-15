@@ -2,13 +2,14 @@ import { Result } from "effect";
 import { Logger } from "../ports/logger";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { Id, toId } from "../types/id";
 import { AssistantChatService } from "./assistant-chat-service";
 
 export interface ProcessTelegramMessageInput {
-  botId: string;
+  botId: Id;
   chatId: number;
   text: string | null;
-  userId: string;
+  userId: Id;
 }
 
 export class ProcessTelegramMessageService {
@@ -67,7 +68,7 @@ export class ProcessTelegramMessageService {
     }
 
     // Derive a deterministic sessionId from the bot+chat context
-    const sessionId = `${botId}#${chatId}`;
+    const sessionId = toId(`${botId}#${chatId}`);
 
     const assistantResult = await this.assistantChatService.call(userId, {
       question: text,

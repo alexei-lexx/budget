@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ChatMessage } from "../models/chat-message";
 import { ChatMessageRepository } from "../ports/chat-message-repository";
 import { RepositoryError } from "../ports/repository-error";
+import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { chatMessageDbItemSchema } from "./schemas/chat-message";
 
@@ -22,18 +23,10 @@ export class DynChatMessageRepository
   implements ChatMessageRepository
 {
   async findManyRecentBySessionId(
-    selector: { userId: string; sessionId: string },
+    selector: { userId: Id; sessionId: Id },
     limit: number,
   ): Promise<ChatMessage[]> {
     const { userId, sessionId } = selector;
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
-    if (!sessionId) {
-      throw new RepositoryError("Session ID is required");
-    }
 
     if (!Number.isInteger(limit) || limit <= 0) {
       throw new RepositoryError("Limit must be a positive integer");

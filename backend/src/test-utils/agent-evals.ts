@@ -23,6 +23,7 @@ import { AccountData } from "../models/account";
 import { CategoryData } from "../models/category";
 import { TransactionData } from "../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../ports/agent-types";
+import { Id, toId } from "../types/id";
 import { requireEnv } from "../utils/require-env";
 import { fakeAccount } from "./models/account-fakes";
 import { fakeCategory } from "./models/category-fakes";
@@ -169,7 +170,7 @@ interface EvalSuite {
     ): Promise<{ messages: BaseMessage[] }>;
   };
   context: { userId: string; today: string };
-  userId: string;
+  userId: Id;
 }
 
 // Case data from px.test
@@ -258,14 +259,14 @@ export async function testAgentNoTransactionCreated(
 // Schemas require UUID, and stable IDs keep Phoenix dataset examples stable.
 // UUID v5 hashes name + fixed UUID below, so same name always gives same UUID.
 // Do not change fixed UUID: all IDs and dataset examples will change.
-export function testId(name: string) {
-  return uuidv5(name, "fc0c6d23-9478-4607-a85c-2b32b5b6d8c8");
+export function testId(name: string): Id {
+  return toId(uuidv5(name, "fc0c6d23-9478-4607-a85c-2b32b5b6d8c8"));
 }
 
 // Creates accounts, categories and transactions for given user.
 async function seedDatabase(
   { accounts, categories = [], transactions = [] }: TestInput,
-  userId: string,
+  userId: Id,
 ) {
   const accountRepository = resolveAccountRepository();
   const categoryRepository = resolveCategoryRepository();

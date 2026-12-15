@@ -1,6 +1,6 @@
-import { randomUUID } from "crypto";
 import { DateString } from "../types/date-string";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { Account } from "./account";
 import { Category } from "./category";
 import { ModelError } from "./model-error";
@@ -30,17 +30,17 @@ export type NonTransferTransactionType = Exclude<
 
 // Plain data shape.
 export interface TransactionData {
-  userId: string;
-  id: string;
-  accountId: string;
-  categoryId?: string;
+  userId: Id;
+  id: Id;
+  accountId: Id;
+  categoryId?: Id;
   type: TransactionType;
   amount: number;
   currency: string;
   date: DateString;
   description?: string;
-  transferId?: string;
-  compoundTransaction?: { id: string; totalAmount: number };
+  transferId?: Id;
+  compoundTransaction?: { id: Id; totalAmount: number };
   isArchived: boolean;
   version: number;
   createdAt: DateTimeString;
@@ -112,7 +112,7 @@ export class Transaction implements TransactionData {
 
   static create(
     input: CreateTransactionInput,
-    { idGenerator = randomUUID }: { idGenerator?: () => string } = {},
+    { idGenerator = generateId }: { idGenerator?: () => Id } = {},
   ): Transaction {
     const { account, category } = input;
     const now = toDateTimeString(new Date().toISOString());
@@ -356,10 +356,6 @@ export class Transaction implements TransactionData {
     }
 
     if (this.compoundTransaction) {
-      if (!this.compoundTransaction.id) {
-        throw new ModelError("Compound transaction must include an id");
-      }
-
       if (this.compoundTransaction.totalAmount <= 0) {
         throw new ModelError(
           "Compound transaction total amount must be positive",
@@ -370,15 +366,15 @@ export class Transaction implements TransactionData {
 }
 
 export interface CreateTransactionInput {
-  userId: string;
+  userId: Id;
   account: Account;
   category?: Category;
   type: TransactionType;
   amount: number;
   date: DateString;
   description?: string;
-  transferId?: string;
-  compoundTransaction?: { id: string; totalAmount: number };
+  transferId?: Id;
+  compoundTransaction?: { id: Id; totalAmount: number };
 }
 
 export interface UpdateTransactionInput {
@@ -393,8 +389,8 @@ export interface UpdateTransactionInput {
 // Most popular combinations of account and category
 // calculated based on transaction history.
 export interface TransactionPattern {
-  accountId: string;
-  categoryId: string;
+  accountId: Id;
+  categoryId: Id;
 }
 
 // Type for transactions that support transaction patterns

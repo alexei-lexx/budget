@@ -8,13 +8,14 @@ import {
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateString } from "../../types/date-string";
+import { Id, generateId } from "../../types/id";
 import { createTransaction } from "./create-transaction";
 import { GUIDES } from "./guides";
 
 describe("createTransaction", () => {
   let mockTransactionService: Mocked<TransactionService>;
-  const userId = faker.string.uuid();
-  let deps: { transactionService: Mocked<TransactionService>; userId: string };
+  const userId = generateId();
+  let deps: { transactionService: Mocked<TransactionService>; userId: Id };
 
   const validGuideTokens = [
     GUIDES.basics.token,
@@ -34,9 +35,9 @@ describe("createTransaction", () => {
     mockTransactionService.create.mockResolvedValue(Result.succeed(created));
 
     const input: CreateTransactionServiceInput = {
-      accountId: faker.string.uuid(),
+      accountId: generateId(),
       amount: 123.45,
-      categoryId: faker.string.uuid(),
+      categoryId: generateId(),
       date: toDateString("2026-01-15"),
       description: "Some description",
       type: "EXPENSE",
@@ -73,7 +74,7 @@ describe("createTransaction", () => {
     // Act
     const result = await createTransaction(
       {
-        accountId: faker.string.uuid(),
+        accountId: generateId(),
         amount: 10,
         date: toDateString("2026-01-15"),
         type: "EXPENSE",
@@ -95,7 +96,7 @@ describe("createTransaction", () => {
     // Act
     const result = await createTransaction(
       {
-        accountId: faker.string.uuid(),
+        accountId: generateId(),
         amount: 10,
         date: toDateString("2026-01-15"),
         type: "EXPENSE",
@@ -122,7 +123,7 @@ describe("createTransaction", () => {
     // Act
     const promise = createTransaction(
       {
-        accountId: faker.string.uuid(),
+        accountId: generateId(),
         amount: 10,
         date: toDateString("2026-01-15"),
         type: "EXPENSE",

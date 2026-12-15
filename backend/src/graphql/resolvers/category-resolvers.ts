@@ -1,4 +1,4 @@
-import { GraphQLError } from "graphql";
+import { toId } from "../../types/id";
 import {
   MutationCreateCategoryArgs,
   MutationDeleteCategoryArgs,
@@ -49,7 +49,7 @@ export const categoryResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.categoryService.update(id, user.id, {
+      const result = await context.categoryService.update(toId(id), user.id, {
         ...updateData,
         excludeFromReports: updateData.excludeFromReports ?? undefined,
         name: updateData.name ?? undefined,
@@ -63,15 +63,11 @@ export const categoryResolvers = {
       args: MutationDeleteCategoryArgs,
       context: GraphQLContext,
     ) => {
-      const { id } = args;
-
-      // Validate input
-      if (!id) {
-        throw new GraphQLError("Category ID is required");
-      }
-
       const user = await getAuthenticatedUser(context);
-      const result = await context.categoryService.delete(id, user.id);
+      const result = await context.categoryService.delete(
+        toId(args.id),
+        user.id,
+      );
 
       return getOrThrowBadRequest(result);
     },

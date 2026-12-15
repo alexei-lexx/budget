@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
@@ -8,6 +7,7 @@ import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
+import { generateId } from "../../types/id";
 import {
   CATEGORY_HISTORY_LOOKBACK_DAYS,
   CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY,
@@ -17,7 +17,7 @@ import {
 describe("createGetCategoriesTool", () => {
   let mockCategoryService: Mocked<CategoryService>;
   let mockTransactionRepository: Mocked<TransactionRepository>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const today = "2000-01-02";
   const context = { userId, today };
 

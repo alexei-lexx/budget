@@ -6,13 +6,14 @@ import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { fakeCreateCompoundTransactionServiceInput } from "../../test-utils/services/transaction-service-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
+import { Id, generateId } from "../../types/id";
 import { createCompoundTransaction } from "./create-compound-transaction";
 import { GUIDES } from "./guides";
 
 describe("createCompoundTransaction", () => {
   let mockTransactionService: Mocked<TransactionService>;
-  const userId = faker.string.uuid();
-  let deps: { transactionService: Mocked<TransactionService>; userId: string };
+  const userId = generateId();
+  let deps: { transactionService: Mocked<TransactionService>; userId: Id };
 
   const validGuideTokens = [
     GUIDES.basics.token,

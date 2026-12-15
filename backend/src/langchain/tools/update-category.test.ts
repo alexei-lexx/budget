@@ -5,11 +5,12 @@ import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
+import { generateId } from "../../types/id";
 import { createUpdateCategoryTool } from "./update-category";
 
 describe("createUpdateCategoryTool", () => {
   let mockCategoryService: Mocked<CategoryService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockCategoryService = createMockCategoryService();
@@ -29,7 +30,7 @@ describe("createUpdateCategoryTool", () => {
 
   it("updates category excludeFromReports", async () => {
     // Arrange
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     const updated = fakeCategory();
 
     // Updates and returns category
@@ -59,7 +60,7 @@ describe("createUpdateCategoryTool", () => {
 
   it("updates category name", async () => {
     // Arrange
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     const updated = fakeCategory();
 
     // Updates and returns category
@@ -89,7 +90,7 @@ describe("createUpdateCategoryTool", () => {
 
   it("updates category type", async () => {
     // Arrange
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     const updated = fakeCategory();
 
     // Updates and returns category
@@ -119,7 +120,7 @@ describe("createUpdateCategoryTool", () => {
 
   it("updates all fields at once", async () => {
     // Arrange
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     const updated = fakeCategory();
 
     // Updates and returns category
