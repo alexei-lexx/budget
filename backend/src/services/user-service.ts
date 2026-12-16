@@ -20,7 +20,22 @@ export interface UserSettingsData {
   mcpToken: string;
 }
 
-export class UserService {
+export interface UserService {
+  findOrCreateByEmail(email: string): Promise<Result.Result<User, string>>;
+  getSettings(userId: Id): Promise<Result.Result<UserSettingsData, string>>;
+  findMany(): Promise<Result.Result<User[], string>>;
+  updateSettings(input: {
+    userId: Id;
+    interfaceLanguage?: string;
+    transactionPatternsLimit?: number;
+    voiceInputLanguage?: string;
+  }): Promise<Result.Result<UserSettingsData, string>>;
+  regenerateMcpToken(
+    userId: Id,
+  ): Promise<Result.Result<UserSettingsData, string>>;
+}
+
+export class UserServiceImpl implements UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
   async findOrCreateByEmail(

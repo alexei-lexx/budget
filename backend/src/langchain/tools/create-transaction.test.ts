@@ -1,8 +1,9 @@
 import { Result } from "effect";
-import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
 import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
+import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateString } from "../../types/date-string";
 import { generateId } from "../../types/id";
 import {
@@ -15,9 +16,7 @@ describe("createCreateTransactionTool", () => {
   const userId = generateId();
 
   beforeEach(() => {
-    mockTransactionService = {
-      create: vi.fn(),
-    } as unknown as Mocked<TransactionService>;
+    mockTransactionService = createMockTransactionService();
   });
 
   it("returns tool with correct name", () => {

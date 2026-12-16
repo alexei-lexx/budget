@@ -34,12 +34,16 @@ export interface ExpenseTrend {
   elapsedDays: number;
 }
 
+export interface ExpenseTrendService {
+  call(input: ExpenseTrendInput): Promise<Result.Result<ExpenseTrend, string>>;
+}
+
 /**
  * Computes net expenses per period for a slice of the user's spending,
  * plus two medians and two means over the completed periods
  * used as reference lines.
  */
-export class ExpenseTrendService {
+export class ExpenseTrendServiceImpl implements ExpenseTrendService {
   constructor(
     private transactionRepository: TransactionRepository,
     private categoryRepository: CategoryRepository,

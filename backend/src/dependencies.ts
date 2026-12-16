@@ -36,17 +36,17 @@ import { AccountServiceImpl } from "./services/account-service";
 import { AggregateTransactionsServiceImpl } from "./services/aggregate-transactions-service";
 import { AssistantChatServiceImpl } from "./services/assistant-chat-service";
 import { AssistantServiceImpl } from "./services/assistant-service";
-import { ByCategoryReportService } from "./services/by-category-report-service";
+import { ByCategoryReportServiceImpl } from "./services/by-category-report-service";
 import { CategoryServiceImpl } from "./services/category-service";
-import { CreateTransactionFromTextService } from "./services/create-transaction-from-text-service";
+import { CreateTransactionFromTextServiceImpl } from "./services/create-transaction-from-text-service";
 import { CurrencyServiceImpl } from "./services/currency-service";
-import { ExpenseTrendService } from "./services/expense-trend-service";
-import { ProcessTelegramMessageService } from "./services/process-telegram-message-service";
-import { TelegramBotService } from "./services/telegram-bot-service";
+import { ExpenseTrendServiceImpl } from "./services/expense-trend-service";
+import { ProcessTelegramMessageServiceImpl } from "./services/process-telegram-message-service";
+import { TelegramBotServiceImpl } from "./services/telegram-bot-service";
 import { TransactionServiceImpl } from "./services/transaction-service";
-import { TransferService } from "./services/transfer-service";
-import { TrendPresetService } from "./services/trend-preset-service";
-import { UserService } from "./services/user-service";
+import { TransferServiceImpl } from "./services/transfer-service";
+import { TrendPresetServiceImpl } from "./services/trend-preset-service";
+import { UserServiceImpl } from "./services/user-service";
 import {
   createAsyncSingleton,
   createSingleton,
@@ -220,14 +220,14 @@ export const resolveTransactionService = createSingleton(
 );
 export const resolveTransferService = createSingleton(
   () =>
-    new TransferService({
+    new TransferServiceImpl({
       accountRepository: resolveAccountRepository(),
       transactionRepository: resolveTransactionRepository(),
       atomicWriter: resolveAtomicWriter(),
     }),
 );
 export const resolveUserService = createSingleton(
-  () => new UserService(resolveUserRepository()),
+  () => new UserServiceImpl(resolveUserRepository()),
 );
 
 // Report services
@@ -240,20 +240,20 @@ export const resolveAggregateTransactionsService = createSingleton(
 );
 export const resolveByCategoryReportService = createSingleton(
   () =>
-    new ByCategoryReportService(
+    new ByCategoryReportServiceImpl(
       resolveTransactionRepository(),
       resolveCategoryRepository(),
     ),
 );
 export const resolveExpenseTrendService = createSingleton(
   () =>
-    new ExpenseTrendService(
+    new ExpenseTrendServiceImpl(
       resolveTransactionRepository(),
       resolveCategoryRepository(),
     ),
 );
 export const resolveTrendPresetService = createSingleton(
-  () => new TrendPresetService(resolveTrendPresetRepository()),
+  () => new TrendPresetServiceImpl(resolveTrendPresetRepository()),
 );
 
 // Providers
@@ -345,7 +345,7 @@ export const resolveCreateTransactionAgent = createAsyncSingleton(
 // AI services
 export const resolveCreateTransactionFromTextService = createAsyncSingleton(
   async () =>
-    new CreateTransactionFromTextService({
+    new CreateTransactionFromTextServiceImpl({
       createTransactionAgent: await resolveCreateTransactionAgent(),
       logger: resolveLogger(),
       transactionService: resolveTransactionService(),
@@ -373,7 +373,7 @@ export const resolveAssistantChatService = createAsyncSingleton(
 // Telegram
 export const resolveProcessTelegramMessageService = createAsyncSingleton(
   async () =>
-    new ProcessTelegramMessageService({
+    new ProcessTelegramMessageServiceImpl({
       assistantChatService: await resolveAssistantChatService(),
       logger: resolveLogger(),
       telegramApiClient: resolveTelegramApiClient(),
@@ -382,7 +382,7 @@ export const resolveProcessTelegramMessageService = createAsyncSingleton(
 );
 export const resolveTelegramBotService = createSingleton(
   () =>
-    new TelegramBotService({
+    new TelegramBotServiceImpl({
       apiBaseUrl: requireEnv("API_BASE_URL"),
       backgroundJobDispatcher: resolveBackgroundJobDispatcher(),
       logger: resolveLogger(),

@@ -9,10 +9,19 @@ export type CreateTrendPresetServiceInput = Omit<
   "userId"
 >;
 
+export interface TrendPresetService {
+  findMany(userId: Id): Promise<Result.Result<TrendPreset[], string>>;
+  create(
+    userId: Id,
+    input: CreateTrendPresetServiceInput,
+  ): Promise<Result.Result<TrendPreset, string>>;
+  delete(userId: Id, id: Id): Promise<Result.Result<boolean, string>>;
+}
+
 /**
  * Manages a user's saved Trends filter presets.
  */
-export class TrendPresetService {
+export class TrendPresetServiceImpl implements TrendPresetService {
   constructor(private trendPresetRepository: TrendPresetRepository) {}
 
   async findMany(userId: Id): Promise<Result.Result<TrendPreset[], string>> {

@@ -37,7 +37,16 @@ export interface ByCategoryReport {
   currencyTotals: ByCategoryReportCurrencyTotal[];
 }
 
-export class ByCategoryReportService {
+export interface ByCategoryReportService {
+  call(
+    userId: Id,
+    year: number,
+    month: number | undefined,
+    type: ReportType,
+  ): Promise<Result.Result<ByCategoryReport, string>>;
+}
+
+export class ByCategoryReportServiceImpl implements ByCategoryReportService {
   constructor(
     private transactionRepository: TransactionRepository,
     private categoryRepository: CategoryRepository,

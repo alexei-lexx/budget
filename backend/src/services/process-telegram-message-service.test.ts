@@ -1,30 +1,31 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
-import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
+import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TelegramApiClient } from "../ports/telegram-api-client";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
 import { fakeTelegramBot } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
 import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
+import { createMockAssistantChatService } from "../test-utils/services/assistant-chat-service-mocks";
 import { Id, generateId, toId } from "../types/id";
 import { AssistantChatService } from "./assistant-chat-service";
-import { ProcessTelegramMessageService } from "./process-telegram-message-service";
+import { ProcessTelegramMessageServiceImpl } from "./process-telegram-message-service";
 
 describe("ProcessTelegramMessageService", () => {
   let mockAssistantChatService: Mocked<AssistantChatService>;
   let mockTelegramApiClient: Mocked<TelegramApiClient>;
   let mockTelegramBotRepository: Mocked<TelegramBotRepository>;
-  let service: ProcessTelegramMessageService;
+  let service: ProcessTelegramMessageServiceImpl;
   let chatId: number;
   let userId: Id;
 
   beforeEach(() => {
-    mockAssistantChatService = { call: vi.fn() };
+    mockAssistantChatService = createMockAssistantChatService();
     mockTelegramApiClient = createMockTelegramApiClient();
     mockTelegramBotRepository = createMockTelegramBotRepository();
 
-    service = new ProcessTelegramMessageService({
+    service = new ProcessTelegramMessageServiceImpl({
       assistantChatService: mockAssistantChatService,
       logger: createMockLogger(),
       telegramApiClient: mockTelegramApiClient,

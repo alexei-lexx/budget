@@ -11,7 +11,7 @@ import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";
 import { generateId } from "../types/id";
-import { CreateTransactionFromTextService } from "./create-transaction-from-text-service";
+import { CreateTransactionFromTextServiceImpl } from "./create-transaction-from-text-service";
 import { TransactionService } from "./transaction-service";
 
 const createMockCreateTransactionAgent = (): Mocked<Agent<AgentContext>> => ({
@@ -24,13 +24,13 @@ describe("CreateTransactionFromTextService", () => {
 
   let mockCreateTransactionAgent: Mocked<Agent<AgentContext>>;
   let mockTransactionService: Mocked<TransactionService>;
-  let service: CreateTransactionFromTextService;
+  let service: CreateTransactionFromTextServiceImpl;
 
   beforeEach(() => {
     mockCreateTransactionAgent = createMockCreateTransactionAgent();
     mockTransactionService = createMockTransactionService();
 
-    service = new CreateTransactionFromTextService({
+    service = new CreateTransactionFromTextServiceImpl({
       createTransactionAgent: mockCreateTransactionAgent,
       logger: createMockLogger(),
       transactionService: mockTransactionService,

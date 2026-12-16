@@ -52,11 +52,28 @@ export interface TransferResult {
   inboundTransaction: Transaction;
 }
 
+export interface TransferService {
+  getById(
+    transferId: Id,
+    userId: Id,
+  ): Promise<Result.Result<TransferResult, string>>;
+  create(
+    input: CreateTransferServiceInput,
+    userId: Id,
+  ): Promise<Result.Result<TransferResult, string>>;
+  update(
+    transferId: Id,
+    userId: Id,
+    input: UpdateTransferServiceInput,
+  ): Promise<Result.Result<TransferResult, string>>;
+  delete(transferId: Id, userId: Id): Promise<Result.Result<void, string>>;
+}
+
 /**
  * Transfer service class for handling account-to-account transfers
  * Implements the service layer pattern for transfer operations
  */
-export class TransferService {
+export class TransferServiceImpl implements TransferService {
   private accountRepository: AccountRepository;
   private transactionRepository: TransactionRepository;
   private atomicWriter: AtomicWriter;
@@ -227,72 +244,6 @@ export class TransferService {
   }
 
   /**
-   * Delete a transfer by removing both paired transactions
-   * @param transferId - The transfer ID to delete
-   * @param userId - The user ID requesting the deletion
-   * @returns Success, or a failure reason if the transfer wasn't found or couldn't be deleted
-   */
-  async delete(
-    transferId: Id,
-    userId: Id,
-  ): Promise<Result.Result<void, string>> {
-    // Find the existing transfer
-    const existingTransferResult = await this.getById(transferId, userId);
-    if (Result.isFailure(existingTransferResult)) {
-      return Result.fail(existingTransferResult.failure);
-    }
-
-    const { outboundTransaction, inboundTransaction } =
-      existingTransferResult.success;
-
-    const outboundTransactionToArchiveResult = Result.try({
-      try: () => outboundTransaction.archive(),
-      catch: (error) => {
-        if (error instanceof ModelError) return error.message;
-        throw error;
-      },
-    });
-    if (Result.isFailure(outboundTransactionToArchiveResult)) {
-      return Result.fail(outboundTransactionToArchiveResult.failure);
-    }
-    const outboundTransactionToArchive =
-      outboundTransactionToArchiveResult.success;
-
-    const inboundTransactionToArchiveResult = Result.try({
-      try: () => inboundTransaction.archive(),
-      catch: (error) => {
-        if (error instanceof ModelError) return error.message;
-        throw error;
-      },
-    });
-    if (Result.isFailure(inboundTransactionToArchiveResult)) {
-      return Result.fail(inboundTransactionToArchiveResult.failure);
-    }
-    const inboundTransactionToArchive =
-      inboundTransactionToArchiveResult.success;
-
-    const accountsToUpdate = await new Ledger()
-      .archived(outboundTransactionToArchive)
-      .archived(inboundTransactionToArchive)
-      .accountsToUpdate((accountIds) =>
-        this.accountRepository.findManyWithArchivedByIds({
-          ids: accountIds,
-          userId,
-        }),
-      );
-
-    await this.atomicWriter.commit({
-      transactionsToUpdate: [
-        outboundTransactionToArchive,
-        inboundTransactionToArchive,
-      ],
-      accountsToUpdate,
-    });
-
-    return Result.void;
-  }
-
-  /**
    * Update a transfer by modifying both paired transactions atomically
    * @param transferId - The transfer ID to update
    * @param userId - The user ID requesting the update
@@ -450,5 +401,71 @@ export class TransferService {
       outboundTransaction: outboundTransactionToUpdate.bumpVersion(),
       inboundTransaction: inboundTransactionToUpdate.bumpVersion(),
     });
+  }
+
+  /**
+   * Delete a transfer by removing both paired transactions
+   * @param transferId - The transfer ID to delete
+   * @param userId - The user ID requesting the deletion
+   * @returns Success, or a failure reason if the transfer wasn't found or couldn't be deleted
+   */
+  async delete(
+    transferId: Id,
+    userId: Id,
+  ): Promise<Result.Result<void, string>> {
+    // Find the existing transfer
+    const existingTransferResult = await this.getById(transferId, userId);
+    if (Result.isFailure(existingTransferResult)) {
+      return Result.fail(existingTransferResult.failure);
+    }
+
+    const { outboundTransaction, inboundTransaction } =
+      existingTransferResult.success;
+
+    const outboundTransactionToArchiveResult = Result.try({
+      try: () => outboundTransaction.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(outboundTransactionToArchiveResult)) {
+      return Result.fail(outboundTransactionToArchiveResult.failure);
+    }
+    const outboundTransactionToArchive =
+      outboundTransactionToArchiveResult.success;
+
+    const inboundTransactionToArchiveResult = Result.try({
+      try: () => inboundTransaction.archive(),
+      catch: (error) => {
+        if (error instanceof ModelError) return error.message;
+        throw error;
+      },
+    });
+    if (Result.isFailure(inboundTransactionToArchiveResult)) {
+      return Result.fail(inboundTransactionToArchiveResult.failure);
+    }
+    const inboundTransactionToArchive =
+      inboundTransactionToArchiveResult.success;
+
+    const accountsToUpdate = await new Ledger()
+      .archived(outboundTransactionToArchive)
+      .archived(inboundTransactionToArchive)
+      .accountsToUpdate((accountIds) =>
+        this.accountRepository.findManyWithArchivedByIds({
+          ids: accountIds,
+          userId,
+        }),
+      );
+
+    await this.atomicWriter.commit({
+      transactionsToUpdate: [
+        outboundTransactionToArchive,
+        inboundTransactionToArchive,
+      ],
+      accountsToUpdate,
+    });
+
+    return Result.void;
   }
 }

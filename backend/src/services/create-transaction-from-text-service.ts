@@ -37,7 +37,13 @@ type CreateTransactionFromTextOutput = Result.Result<
   { message: string; agentTrace: AgentTraceMessage[] }
 >;
 
-export class CreateTransactionFromTextService {
+export interface CreateTransactionFromTextService {
+  call(
+    input: CreateTransactionFromTextInput,
+  ): Promise<CreateTransactionFromTextOutput>;
+}
+
+export class CreateTransactionFromTextServiceImpl implements CreateTransactionFromTextService {
   private createTransactionAgent: Agent<AgentContext>;
   private logger: Logger;
   private transactionService: TransactionService;
