@@ -14,10 +14,13 @@ import { createMockCategoryRepository } from "../test-utils/repositories/categor
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
 import { generateId } from "../types/id";
-import { ByCategoryReportService } from "./by-category-report-service";
+import {
+  ByCategoryReportService,
+  ByCategoryReportServiceImpl,
+} from "./by-category-report-service";
 
 describe("ByCategoryReportService", () => {
-  let reportService: ByCategoryReportService;
+  let reportService: ByCategoryReportServiceImpl;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockCategoryRepository: Mocked<CategoryRepository>;
 
@@ -30,7 +33,7 @@ describe("ByCategoryReportService", () => {
     // Default: no categories so nothing is excluded from reports
     mockCategoryRepository.findManyWithArchivedByUserId.mockResolvedValue([]);
 
-    reportService = new ByCategoryReportService(
+    reportService = new ByCategoryReportServiceImpl(
       mockTransactionRepository,
       mockCategoryRepository,
     );

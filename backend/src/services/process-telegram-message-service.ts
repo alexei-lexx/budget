@@ -12,7 +12,13 @@ export interface ProcessTelegramMessageInput {
   userId: Id;
 }
 
-export class ProcessTelegramMessageService {
+export interface ProcessTelegramMessageService {
+  call(
+    input: ProcessTelegramMessageInput,
+  ): Promise<Result.Result<void, string>>;
+}
+
+export class ProcessTelegramMessageServiceImpl implements ProcessTelegramMessageService {
   private readonly assistantChatService: AssistantChatService;
   private readonly logger: Logger;
   private readonly telegramApiClient: TelegramApiClient;

@@ -11,20 +11,20 @@ import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
 import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
 import { generateId } from "../types/id";
-import { TelegramBotService } from "./telegram-bot-service";
+import { TelegramBotServiceImpl } from "./telegram-bot-service";
 
 describe("TelegramBotService", () => {
   let backgroundJobDispatcher: Mocked<BackgroundJobDispatcher>;
   let telegramApiClient: Mocked<TelegramApiClient>;
   let telegramBotRepository: Mocked<TelegramBotRepository>;
-  let service: TelegramBotService;
+  let service: TelegramBotServiceImpl;
 
   beforeEach(() => {
     backgroundJobDispatcher = createMockBackgroundJobDispatcher();
     telegramApiClient = createMockTelegramApiClient();
     telegramBotRepository = createMockTelegramBotRepository();
 
-    service = new TelegramBotService({
+    service = new TelegramBotServiceImpl({
       apiBaseUrl: "http://telegram.localhost",
       backgroundJobDispatcher,
       logger: createMockLogger(),

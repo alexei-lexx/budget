@@ -9,15 +9,15 @@ import {
   MAX_TRANSACTION_PATTERNS_LIMIT,
   MIN_TRANSACTION_PATTERNS_LIMIT,
 } from "./transaction-service";
-import { UserService } from "./user-service";
+import { UserServiceImpl } from "./user-service";
 
 describe("UserService", () => {
-  let service: UserService;
+  let service: UserServiceImpl;
   let mockUserRepository: Mocked<UserRepository>;
 
   beforeEach(() => {
     mockUserRepository = createMockUserRepository();
-    service = new UserService(mockUserRepository);
+    service = new UserServiceImpl(mockUserRepository);
   });
 
   describe("getSettings", () => {

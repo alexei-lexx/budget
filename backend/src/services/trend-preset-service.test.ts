@@ -5,17 +5,17 @@ import { fakeTrendPreset } from "../test-utils/models/trend-preset-fakes";
 import { createMockTrendPresetRepository } from "../test-utils/repositories/trend-preset-repository-mocks";
 import { fakeCreateTrendPresetServiceInput } from "../test-utils/services/trend-preset-service-fakes";
 import { generateId, toId } from "../types/id";
-import { TrendPresetService } from "./trend-preset-service";
+import { TrendPresetServiceImpl } from "./trend-preset-service";
 
 describe("TrendPresetService", () => {
   let trendPresetRepository: Mocked<TrendPresetRepository>;
-  let service: TrendPresetService;
+  let service: TrendPresetServiceImpl;
 
   const userId = generateId();
 
   beforeEach(() => {
     trendPresetRepository = createMockTrendPresetRepository();
-    service = new TrendPresetService(trendPresetRepository);
+    service = new TrendPresetServiceImpl(trendPresetRepository);
   });
 
   describe("findMany", () => {

@@ -311,8 +311,10 @@ graph LR
 
 **Implementation**:
 
-- Get dependencies, such as repositories and providers, as ports through the constructor
-- Define public methods that entry points, such as GraphQL resolvers, call directly
+- Define an interface for the service
+- Implement the interface in a class
+- Get the dependencies through the constructor, as interfaces
+- Make callers of the service use its interface, not its class
 
 **Domain Entity Services (Default)**:
 

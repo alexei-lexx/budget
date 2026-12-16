@@ -5,10 +5,7 @@ import { fakeChatMessage } from "../test-utils/models/chat-message-fakes";
 import { createMockChatMessageRepository } from "../test-utils/repositories/chat-message-repository-mocks";
 import { createMockAssistantService } from "../test-utils/services/assistant-service-mocks";
 import { generateId } from "../types/id";
-import {
-  AssistantChatService,
-  AssistantChatServiceImpl,
-} from "./assistant-chat-service";
+import { AssistantChatServiceImpl } from "./assistant-chat-service";
 import { AssistantService } from "./assistant-service";
 
 describe("AssistantChatService", () => {
@@ -16,7 +13,7 @@ describe("AssistantChatService", () => {
   const maxMessages = 20;
   const ttlSeconds = 3600;
 
-  let service: AssistantChatService;
+  let service: AssistantChatServiceImpl;
   let assistantService: Mocked<AssistantService>;
   let chatMessageRepository: Mocked<ChatMessageRepository>;
 

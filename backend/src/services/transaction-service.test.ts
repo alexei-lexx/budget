@@ -44,12 +44,11 @@ import {
   MAX_TRANSACTION_PATTERNS_LIMIT,
   MIN_SEARCH_TEXT_LENGTH,
   MIN_TRANSACTION_PATTERNS_LIMIT,
-  TransactionService,
   TransactionServiceImpl,
 } from "./transaction-service";
 
 describe("TransactionService", () => {
-  let service: TransactionService;
+  let service: TransactionServiceImpl;
   let userId: Id;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockAccountRepository: Mocked<AccountRepository>;

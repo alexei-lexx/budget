@@ -14,12 +14,12 @@ import { toDateString } from "../types/date-string";
 import { generateId } from "../types/id";
 import * as meanModule from "../utils/mean";
 import * as medianModule from "../utils/median";
-import { ExpenseTrendService } from "./expense-trend-service";
+import { ExpenseTrendServiceImpl } from "./expense-trend-service";
 
 describe("ExpenseTrendService", () => {
   let transactionRepository: Mocked<TransactionRepository>;
   let categoryRepository: Mocked<CategoryRepository>;
-  let service: ExpenseTrendService;
+  let service: ExpenseTrendServiceImpl;
 
   const userId = generateId();
 
@@ -27,7 +27,7 @@ describe("ExpenseTrendService", () => {
     transactionRepository = createMockTransactionRepository();
     categoryRepository = createMockCategoryRepository();
 
-    service = new ExpenseTrendService(
+    service = new ExpenseTrendServiceImpl(
       transactionRepository,
       categoryRepository,
     );

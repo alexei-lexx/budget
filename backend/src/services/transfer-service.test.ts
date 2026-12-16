@@ -14,10 +14,10 @@ import { createMockAtomicWriter } from "../test-utils/repositories/atomic-writer
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
-import { TransferService } from "./transfer-service";
+import { TransferServiceImpl } from "./transfer-service";
 
 describe("TransferService", () => {
-  let service: TransferService;
+  let service: TransferServiceImpl;
   let userId: Id;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockAccountRepository: Mocked<AccountRepository>;
@@ -28,7 +28,7 @@ describe("TransferService", () => {
     mockTransactionRepository = createMockTransactionRepository();
     mockAtomicWriter = createMockAtomicWriter();
 
-    service = new TransferService({
+    service = new TransferServiceImpl({
       accountRepository: mockAccountRepository,
       transactionRepository: mockTransactionRepository,
       atomicWriter: mockAtomicWriter,
@@ -452,211 +452,6 @@ describe("TransferService", () => {
           userId,
         ),
       ).rejects.toThrow("DB down");
-    });
-  });
-
-  describe("delete", () => {
-    // Happy path
-
-    it("archives both transactions and reverts balances", async () => {
-      // Arrange
-      const transferId = generateId();
-      const sourceAccount = fakeAccount({
-        userId,
-        currency: "USD",
-        transactionBalance: 200,
-      });
-      const destAccount = fakeAccount({
-        userId,
-        currency: "USD",
-        transactionBalance: 300,
-      });
-      const outboundTransaction = fakeTransferOut({
-        userId,
-        accountId: sourceAccount.id,
-        amount: 50,
-        transferId,
-      });
-      const inboundTransaction = fakeTransferIn({
-        userId,
-        accountId: destAccount.id,
-        amount: 50,
-        transferId,
-      });
-      // Returns existing pair
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
-        outboundTransaction,
-        inboundTransaction,
-      ]);
-      // Returns accounts including archived
-      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        sourceAccount,
-        destAccount,
-      ]);
-      // Persists archive atomically
-      mockAtomicWriter.commit.mockResolvedValue({
-        createdTransactions: [],
-        updatedTransactions: [],
-        updatedAccounts: [],
-      });
-
-      // Act
-      const result = await service.delete(transferId, userId);
-
-      // Assert
-      expect(Result.isSuccess(result)).toBe(true);
-      const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
-      expect(commitInput?.transactionsToUpdate).toEqual([
-        expect.objectContaining({
-          id: outboundTransaction.id,
-          isArchived: true,
-        }),
-        expect.objectContaining({
-          id: inboundTransaction.id,
-          isArchived: true,
-        }),
-      ]);
-
-      // Source: 200 - (-50) = 250 (revert outbound)
-      const sourceAccountToUpdate = commitInput?.accountsToUpdate?.find(
-        (account) => account.id === sourceAccount.id,
-      );
-      expect(sourceAccountToUpdate?.transactionBalance).toBe(250);
-
-      // Destination: 300 - 50 = 250 (revert inbound)
-      const destAccountToUpdate = commitInput?.accountsToUpdate?.find(
-        (account) => account.id === destAccount.id,
-      );
-      expect(destAccountToUpdate?.transactionBalance).toBe(250);
-    });
-
-    // Validation failures
-
-    it("fails when transfer not found", async () => {
-      // Arrange
-      const transferId = generateId();
-      // Returns no transactions
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
-
-      // Act
-      const result = await service.delete(transferId, userId);
-
-      // Assert
-      expect(result).toEqual(
-        Result.fail("Transfer not found or doesn't belong to user"),
-      );
-      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
-    });
-
-    it("fails when pair is missing TRANSFER_IN", async () => {
-      // Arrange
-      const transferId = generateId();
-      // Returns two outbound transactions
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
-        fakeTransferOut({ transferId }),
-        fakeTransferOut({ transferId }),
-      ]);
-
-      // Act
-      const result = await service.delete(transferId, userId);
-
-      // Assert
-      expect(result).toEqual(
-        Result.fail("Invalid transfer state: missing TRANSFER_IN transaction"),
-      );
-      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
-    });
-
-    it("fails when source account not found", async () => {
-      // Arrange
-      const transferId = generateId();
-      const outboundTransaction = fakeTransferOut({
-        userId,
-        transferId,
-      });
-      const inboundTransaction = fakeTransferIn({
-        userId,
-        transferId,
-      });
-      // Returns existing pair
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
-        outboundTransaction,
-        inboundTransaction,
-      ]);
-      // Returns only destination account
-      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        fakeAccount({ userId, id: inboundTransaction.accountId }),
-      ]);
-
-      // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
-        `Ledger lookup did not return account ${outboundTransaction.accountId}`,
-      );
-      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
-    });
-
-    it("fails when destination account not found", async () => {
-      // Arrange
-      const transferId = generateId();
-      const outboundTransaction = fakeTransferOut({
-        userId,
-        transferId,
-      });
-      const inboundTransaction = fakeTransferIn({
-        userId,
-        transferId,
-      });
-      // Returns existing pair
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
-        outboundTransaction,
-        inboundTransaction,
-      ]);
-      // Returns only source account
-      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        fakeAccount({ userId, id: outboundTransaction.accountId }),
-      ]);
-
-      // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
-        `Ledger lookup did not return account ${inboundTransaction.accountId}`,
-      );
-      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
-    });
-
-    // Dependency failures
-
-    it("fails when atomic commit rejects", async () => {
-      // Arrange
-      const transferId = generateId();
-      const sourceAccount = fakeAccount({ userId, currency: "USD" });
-      const destAccount = fakeAccount({ userId, currency: "USD" });
-      const outboundTransaction = fakeTransferOut({
-        userId,
-        accountId: sourceAccount.id,
-        transferId,
-      });
-      const inboundTransaction = fakeTransferIn({
-        userId,
-        accountId: destAccount.id,
-        transferId,
-      });
-      // Returns existing pair
-      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
-        outboundTransaction,
-        inboundTransaction,
-      ]);
-      // Returns accounts including archived
-      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        sourceAccount,
-        destAccount,
-      ]);
-      // Rejects with unexpected error
-      mockAtomicWriter.commit.mockRejectedValue(new Error("DB down"));
-
-      // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
-        "DB down",
-      );
     });
   });
 
@@ -1486,6 +1281,211 @@ describe("TransferService", () => {
           amount: 50,
         }),
       ).rejects.toThrow("DB down");
+    });
+  });
+
+  describe("delete", () => {
+    // Happy path
+
+    it("archives both transactions and reverts balances", async () => {
+      // Arrange
+      const transferId = generateId();
+      const sourceAccount = fakeAccount({
+        userId,
+        currency: "USD",
+        transactionBalance: 200,
+      });
+      const destAccount = fakeAccount({
+        userId,
+        currency: "USD",
+        transactionBalance: 300,
+      });
+      const outboundTransaction = fakeTransferOut({
+        userId,
+        accountId: sourceAccount.id,
+        amount: 50,
+        transferId,
+      });
+      const inboundTransaction = fakeTransferIn({
+        userId,
+        accountId: destAccount.id,
+        amount: 50,
+        transferId,
+      });
+      // Returns existing pair
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
+        outboundTransaction,
+        inboundTransaction,
+      ]);
+      // Returns accounts including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        sourceAccount,
+        destAccount,
+      ]);
+      // Persists archive atomically
+      mockAtomicWriter.commit.mockResolvedValue({
+        createdTransactions: [],
+        updatedTransactions: [],
+        updatedAccounts: [],
+      });
+
+      // Act
+      const result = await service.delete(transferId, userId);
+
+      // Assert
+      expect(Result.isSuccess(result)).toBe(true);
+      const commitInput = mockAtomicWriter.commit.mock.calls[0]?.[0];
+      expect(commitInput?.transactionsToUpdate).toEqual([
+        expect.objectContaining({
+          id: outboundTransaction.id,
+          isArchived: true,
+        }),
+        expect.objectContaining({
+          id: inboundTransaction.id,
+          isArchived: true,
+        }),
+      ]);
+
+      // Source: 200 - (-50) = 250 (revert outbound)
+      const sourceAccountToUpdate = commitInput?.accountsToUpdate?.find(
+        (account) => account.id === sourceAccount.id,
+      );
+      expect(sourceAccountToUpdate?.transactionBalance).toBe(250);
+
+      // Destination: 300 - 50 = 250 (revert inbound)
+      const destAccountToUpdate = commitInput?.accountsToUpdate?.find(
+        (account) => account.id === destAccount.id,
+      );
+      expect(destAccountToUpdate?.transactionBalance).toBe(250);
+    });
+
+    // Validation failures
+
+    it("fails when transfer not found", async () => {
+      // Arrange
+      const transferId = generateId();
+      // Returns no transactions
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
+
+      // Act
+      const result = await service.delete(transferId, userId);
+
+      // Assert
+      expect(result).toEqual(
+        Result.fail("Transfer not found or doesn't belong to user"),
+      );
+      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
+    });
+
+    it("fails when pair is missing TRANSFER_IN", async () => {
+      // Arrange
+      const transferId = generateId();
+      // Returns two outbound transactions
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
+        fakeTransferOut({ transferId }),
+        fakeTransferOut({ transferId }),
+      ]);
+
+      // Act
+      const result = await service.delete(transferId, userId);
+
+      // Assert
+      expect(result).toEqual(
+        Result.fail("Invalid transfer state: missing TRANSFER_IN transaction"),
+      );
+      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
+    });
+
+    it("fails when source account not found", async () => {
+      // Arrange
+      const transferId = generateId();
+      const outboundTransaction = fakeTransferOut({
+        userId,
+        transferId,
+      });
+      const inboundTransaction = fakeTransferIn({
+        userId,
+        transferId,
+      });
+      // Returns existing pair
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
+        outboundTransaction,
+        inboundTransaction,
+      ]);
+      // Returns only destination account
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        fakeAccount({ userId, id: inboundTransaction.accountId }),
+      ]);
+
+      // Act & Assert
+      await expect(service.delete(transferId, userId)).rejects.toThrow(
+        `Ledger lookup did not return account ${outboundTransaction.accountId}`,
+      );
+      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
+    });
+
+    it("fails when destination account not found", async () => {
+      // Arrange
+      const transferId = generateId();
+      const outboundTransaction = fakeTransferOut({
+        userId,
+        transferId,
+      });
+      const inboundTransaction = fakeTransferIn({
+        userId,
+        transferId,
+      });
+      // Returns existing pair
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
+        outboundTransaction,
+        inboundTransaction,
+      ]);
+      // Returns only source account
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        fakeAccount({ userId, id: outboundTransaction.accountId }),
+      ]);
+
+      // Act & Assert
+      await expect(service.delete(transferId, userId)).rejects.toThrow(
+        `Ledger lookup did not return account ${inboundTransaction.accountId}`,
+      );
+      expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
+    });
+
+    // Dependency failures
+
+    it("fails when atomic commit rejects", async () => {
+      // Arrange
+      const transferId = generateId();
+      const sourceAccount = fakeAccount({ userId, currency: "USD" });
+      const destAccount = fakeAccount({ userId, currency: "USD" });
+      const outboundTransaction = fakeTransferOut({
+        userId,
+        accountId: sourceAccount.id,
+        transferId,
+      });
+      const inboundTransaction = fakeTransferIn({
+        userId,
+        accountId: destAccount.id,
+        transferId,
+      });
+      // Returns existing pair
+      mockTransactionRepository.findManyByTransferId.mockResolvedValue([
+        outboundTransaction,
+        inboundTransaction,
+      ]);
+      // Returns accounts including archived
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([
+        sourceAccount,
+        destAccount,
+      ]);
+      // Rejects with unexpected error
+      mockAtomicWriter.commit.mockRejectedValue(new Error("DB down"));
+
+      // Act & Assert
+      await expect(service.delete(transferId, userId)).rejects.toThrow(
+        "DB down",
+      );
     });
   });
 });

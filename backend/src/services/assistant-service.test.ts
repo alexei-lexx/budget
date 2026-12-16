@@ -2,18 +2,14 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { Agent, AgentContext, AgentTraceMessage } from "../ports/agent-types";
 import { Id, generateId } from "../types/id";
-import {
-  type AssistantInput,
-  AssistantService,
-  AssistantServiceImpl,
-} from "./assistant-service";
+import { type AssistantInput, AssistantServiceImpl } from "./assistant-service";
 
 const createMockAssistantAgent = (): Mocked<Agent<AgentContext>> => ({
   invoke: vi.fn(),
 });
 
 describe("AssistantService", () => {
-  let service: AssistantService;
+  let service: AssistantServiceImpl;
   let userId: Id;
   let mockAssistantAgent: Mocked<Agent<AgentContext>>;
 
