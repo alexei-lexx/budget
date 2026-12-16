@@ -9,13 +9,18 @@ import {
   TransactionService,
 } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
+import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({
-  accountId: z.uuid().describe("Account ID to associate the transaction with"),
+  accountId: z
+    .uuid()
+    .transform(toId)
+    .describe("Account ID to associate the transaction with"),
   amount: z.number().positive().describe("Transaction amount"),
   categoryId: z
     .uuid()
+    .transform(toId)
     .optional()
     .describe("Category ID to associate the transaction with"),
   date: z.iso

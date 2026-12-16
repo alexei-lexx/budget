@@ -9,6 +9,7 @@ import {
   validateDateRange,
 } from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
+import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({
@@ -23,11 +24,11 @@ const schema = z.object({
       "End date for filtering transactions (inclusive). Date format: YYYY-MM-DD",
     ),
   accountIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Account IDs to filter transactions by (one or more)"),
   categoryIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Category IDs to filter transactions by (one or more)"),
   types: z

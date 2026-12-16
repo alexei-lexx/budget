@@ -5,15 +5,16 @@ import { TransactionType } from "../../models/transaction";
 import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { toDateString } from "../../types/date-string";
+import { Id, generateId, toId } from "../../types/id";
 import { aggregateTransactions } from "./aggregate-transactions";
 import { GUIDES } from "./guides";
 
 describe("aggregateTransactions", () => {
   let mockAggregateTransactionsService: Mocked<AggregateTransactionsService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   let deps: {
     aggregateTransactionsService: Mocked<AggregateTransactionsService>;
-    userId: string;
+    userId: Id;
   };
 
   const validGuideToken = GUIDES.basics.token;
@@ -72,8 +73,8 @@ describe("aggregateTransactions", () => {
       {
         startDate: toDateString("2026-01-01"),
         endDate: toDateString("2026-01-31"),
-        accountIds: ["account-1"],
-        categoryIds: ["category-1"],
+        accountIds: [toId("account-1")],
+        categoryIds: [toId("category-1")],
         includeUncategorized: true,
         types: ["EXPENSE"],
         includeTransactionsExcludedFromReports: false,

@@ -1,12 +1,13 @@
 import { faker } from "@faker-js/faker";
 import { Account, AccountData, CreateAccountInput } from "../../models/account";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 
 export const fakeAccount = (overrides: Partial<AccountData> = {}): Account => {
   const now = toDateTimeString(new Date().toISOString());
   return Account.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
     name: faker.finance.accountName(),
     currency: faker.helpers.arrayElement(["EUR", "USD"]),
     initialBalance: faker.number.int({ min: 0, max: 10000 }),
@@ -24,7 +25,7 @@ export const fakeCreateAccountInput = (
   overrides: Partial<CreateAccountInput> = {},
 ): CreateAccountInput => {
   return {
-    userId: faker.string.uuid(),
+    userId: generateId(),
     name: `${faker.finance.accountName()}-${faker.string.uuid()}`,
     currency: faker.helpers.arrayElement(["EUR", "USD"]),
     initialBalance: faker.number.int({ min: 0, max: 10000 }),

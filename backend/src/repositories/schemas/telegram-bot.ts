@@ -4,10 +4,11 @@ import {
   TelegramBotData,
 } from "../../models/telegram-bot";
 import { toDateTimeString } from "../../types/date-time-string";
+import { toId } from "../../types/id";
 
 export const telegramBotSchema = z.object({
-  id: z.uuid(),
-  userId: z.string().min(1),
+  id: z.uuid().transform(toId),
+  userId: z.string().min(1).transform(toId),
   token: z.string().min(1),
   webhookSecret: z.uuid(),
   status: z.enum(TELEGRAM_BOT_STATUSES),

@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { UserRepository } from "../ports/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
+import { generateId } from "../types/id";
 import {
   DEFAULT_TRANSACTION_PATTERNS_LIMIT,
   MAX_TRANSACTION_PATTERNS_LIMIT,
@@ -25,7 +25,7 @@ describe("UserService", () => {
 
     it("returns settings for existing user", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const user = fakeUser({
         id: userId,
         interfaceLanguage: "de",
@@ -53,7 +53,7 @@ describe("UserService", () => {
 
     it("returns defaults when no settings are saved", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const user = fakeUser({ id: userId, mcpToken: "token-1" });
       // Returns user without saved settings
       mockUserRepository.findOneById.mockResolvedValue(user);
@@ -75,18 +75,9 @@ describe("UserService", () => {
 
     // Validation failures
 
-    it("returns failure when userId is empty", async () => {
-      // Act
-      const result = await service.getSettings("");
-
-      // Assert
-      expect(result).toEqual(Result.fail("User ID is required"));
-      expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
-    });
-
     it("returns failure when user is not found", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       // Returns no user for given id
       mockUserRepository.findOneById.mockResolvedValue(null);
 
@@ -168,7 +159,7 @@ describe("UserService", () => {
 
     it("updates interfaceLanguage", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       mockUserRepository.findOneById.mockResolvedValue(
         fakeUser({ id: userId, mcpToken: "token-1" }),
       );
@@ -197,7 +188,7 @@ describe("UserService", () => {
 
     it("updates voiceInputLanguage", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       mockUserRepository.findOneById.mockResolvedValue(
         fakeUser({ id: userId, mcpToken: "token-1" }),
       );
@@ -226,7 +217,7 @@ describe("UserService", () => {
 
     it("updates transactionPatternsLimit", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       mockUserRepository.findOneById.mockResolvedValue(
         fakeUser({ id: userId, mcpToken: "token-1" }),
       );
@@ -255,7 +246,7 @@ describe("UserService", () => {
 
     it("updates all fields at once", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       mockUserRepository.findOneById.mockResolvedValue(
         fakeUser({ id: userId, mcpToken: "token-1" }),
       );
@@ -290,26 +281,13 @@ describe("UserService", () => {
 
     // Validation failures
 
-    it("returns failure when userId is empty", async () => {
-      // Act
-      const result = await service.updateSettings({
-        userId: "",
-        voiceInputLanguage: "en-US",
-      });
-
-      // Assert
-      expect(result).toEqual(Result.fail("User ID is required"));
-      expect(mockUserRepository.findOneById).not.toHaveBeenCalled();
-      expect(mockUserRepository.update).not.toHaveBeenCalled();
-    });
-
     it("returns failure when user is not found", async () => {
       // Arrange
       mockUserRepository.findOneById.mockResolvedValue(null);
 
       // Act
       const result = await service.updateSettings({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         voiceInputLanguage: "en-US",
       });
 
@@ -321,7 +299,7 @@ describe("UserService", () => {
     it("returns failure when interfaceLanguage is unsupported", async () => {
       // Act
       const result = await service.updateSettings({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         interfaceLanguage: "fr",
       });
 
@@ -334,7 +312,7 @@ describe("UserService", () => {
     it("returns failure when transactionPatternsLimit is below minimum", async () => {
       // Act
       const result = await service.updateSettings({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         transactionPatternsLimit: MIN_TRANSACTION_PATTERNS_LIMIT - 1,
       });
 
@@ -351,7 +329,7 @@ describe("UserService", () => {
     it("returns failure when transactionPatternsLimit is above maximum", async () => {
       // Act
       const result = await service.updateSettings({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         transactionPatternsLimit: MAX_TRANSACTION_PATTERNS_LIMIT + 1,
       });
 
@@ -368,7 +346,7 @@ describe("UserService", () => {
     it("returns failure when transactionPatternsLimit is not an integer", async () => {
       // Act
       const result = await service.updateSettings({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         transactionPatternsLimit: 2.5,
       });
 
@@ -388,7 +366,7 @@ describe("UserService", () => {
 
     it("persists new token", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const user = fakeUser({ id: userId, mcpToken: "old-token" });
       mockUserRepository.findOneById.mockResolvedValue(user);
       mockUserRepository.update.mockResolvedValue(undefined);
@@ -409,7 +387,7 @@ describe("UserService", () => {
 
     it("returns settings with updated mcpToken", async () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const user = fakeUser({ id: userId, mcpToken: "old-token" });
       mockUserRepository.findOneById.mockResolvedValue(user);
       mockUserRepository.update.mockResolvedValue(undefined);
@@ -435,7 +413,7 @@ describe("UserService", () => {
       mockUserRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.regenerateMcpToken(faker.string.uuid());
+      const result = await service.regenerateMcpToken(generateId());
 
       // Assert
       expect(result).toEqual(Result.fail("User not found"));

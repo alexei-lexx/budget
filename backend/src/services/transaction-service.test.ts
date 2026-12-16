@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import {
   type Mocked,
@@ -36,6 +35,7 @@ import {
 } from "../test-utils/services/transaction-service-fakes";
 import { toDateString } from "../types/date-string";
 import { toDateTimeString } from "../types/date-time-string";
+import { Id, generateId, toId } from "../types/id";
 import { MAX_PAGE_SIZE, MIN_PAGE_SIZE } from "../types/pagination";
 import {
   CreateCompoundTransactionServiceInput,
@@ -50,7 +50,7 @@ import {
 
 describe("TransactionService", () => {
   let service: TransactionService;
-  let userId: string;
+  let userId: Id;
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockAccountRepository: Mocked<AccountRepository>;
   let mockCategoryRepository: Mocked<CategoryRepository>;
@@ -68,7 +68,7 @@ describe("TransactionService", () => {
       transactionRepository: mockTransactionRepository,
       atomicWriter: mockAtomicWriter,
     });
-    userId = faker.string.uuid();
+    userId = generateId();
   });
 
   describe("getById", () => {
@@ -76,7 +76,7 @@ describe("TransactionService", () => {
 
     it("returns transaction when it exists", async () => {
       // Arrange
-      const transactionId = faker.string.uuid();
+      const transactionId = generateId();
       const existingTransaction = fakeTransaction();
       // Returns existing transaction
       mockTransactionRepository.findOneById.mockResolvedValue(
@@ -102,7 +102,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.getById(faker.string.uuid(), userId);
+      const result = await service.getById(generateId(), userId);
 
       // Assert
       expect(result).toEqual(
@@ -123,8 +123,8 @@ describe("TransactionService", () => {
       };
       const pagination = { first: 10 };
       const filters: TransactionFilterInput = {
-        accountIds: ["account-1"],
-        categoryIds: ["category-1"],
+        accountIds: [toId("account-1")],
+        categoryIds: [toId("category-1")],
         includeUncategorized: true,
         dateAfter: toDateString("2024-01-10"),
         dateBefore: toDateString("2024-01-20"),
@@ -203,36 +203,36 @@ describe("TransactionService", () => {
       // Arrange
       const patterns = [
         fakeTransactionPattern({
-          accountId: "account-1",
-          categoryId: "category-1",
+          accountId: toId("account-1"),
+          categoryId: toId("category-1"),
         }),
         fakeTransactionPattern({
-          accountId: "account-2",
-          categoryId: "category-2",
+          accountId: toId("account-2"),
+          categoryId: toId("category-2"),
         }),
       ];
 
       const account1 = fakeAccount({
-        id: "account-1",
+        id: toId("account-1"),
         userId,
         name: "Checking Account",
       });
 
       const account2 = fakeAccount({
-        id: "account-2",
+        id: toId("account-2"),
         userId,
         name: "Savings Account",
       });
 
       const category1 = fakeCategory({
-        id: "category-1",
+        id: toId("category-1"),
         userId,
         name: "Salary",
         type: "INCOME",
       });
 
       const category2 = fakeCategory({
-        id: "category-2",
+        id: toId("category-2"),
         userId,
         name: "Freelance",
         type: "INCOME",
@@ -275,23 +275,23 @@ describe("TransactionService", () => {
       // Arrange
       const patterns = [
         fakeTransactionPattern({
-          accountId: "account-1",
-          categoryId: "category-1",
+          accountId: toId("account-1"),
+          categoryId: toId("category-1"),
         }),
         fakeTransactionPattern({
-          accountId: "account-deleted",
-          categoryId: "category-2",
+          accountId: toId("account-deleted"),
+          categoryId: toId("category-2"),
         }),
       ];
 
       const account1 = fakeAccount({
-        id: "account-1",
+        id: toId("account-1"),
         userId,
         name: "Checking Account",
       });
 
       const category1 = fakeCategory({
-        id: "category-1",
+        id: toId("category-1"),
         userId,
         name: "Salary",
         type: "INCOME",
@@ -319,29 +319,29 @@ describe("TransactionService", () => {
       // Arrange
       const patterns = [
         fakeTransactionPattern({
-          accountId: "account-1",
-          categoryId: "category-1",
+          accountId: toId("account-1"),
+          categoryId: toId("category-1"),
         }),
         fakeTransactionPattern({
-          accountId: "account-2",
-          categoryId: "category-deleted",
+          accountId: toId("account-2"),
+          categoryId: toId("category-deleted"),
         }),
       ];
 
       const account1 = fakeAccount({
-        id: "account-1",
+        id: toId("account-1"),
         userId,
         name: "Checking Account",
       });
 
       const account2 = fakeAccount({
-        id: "account-2",
+        id: toId("account-2"),
         userId,
         name: "Savings Account",
       });
 
       const category1 = fakeCategory({
-        id: "category-1",
+        id: toId("category-1"),
         userId,
         name: "Salary",
         type: "INCOME",
@@ -371,36 +371,36 @@ describe("TransactionService", () => {
       // Arrange
       const patterns = [
         fakeTransactionPattern({
-          accountId: "account-1",
-          categoryId: "category-income",
+          accountId: toId("account-1"),
+          categoryId: toId("category-income"),
         }),
         fakeTransactionPattern({
-          accountId: "account-2",
-          categoryId: "category-expense",
+          accountId: toId("account-2"),
+          categoryId: toId("category-expense"),
         }),
       ];
 
       const account1 = fakeAccount({
-        id: "account-1",
+        id: toId("account-1"),
         userId,
         name: "Checking Account",
       });
 
       const account2 = fakeAccount({
-        id: "account-2",
+        id: toId("account-2"),
         userId,
         name: "Credit Card",
       });
 
       const incomeCategory = fakeCategory({
-        id: "category-income",
+        id: toId("category-income"),
         userId,
         name: "Salary",
         type: "INCOME",
       });
 
       const expenseCategory = fakeCategory({
-        id: "category-expense",
+        id: toId("category-expense"),
         userId,
         name: "Food",
         type: "EXPENSE", // Wrong type for INCOME transaction
@@ -432,12 +432,12 @@ describe("TransactionService", () => {
       // Arrange
       const patterns = [
         fakeTransactionPattern({
-          accountId: "account-deleted",
-          categoryId: "category-1",
+          accountId: toId("account-deleted"),
+          categoryId: toId("category-1"),
         }),
         fakeTransactionPattern({
-          accountId: "account-2",
-          categoryId: "category-deleted",
+          accountId: toId("account-2"),
+          categoryId: toId("category-deleted"),
         }),
       ];
 
@@ -908,7 +908,7 @@ describe("TransactionService", () => {
 
     it("fails when category not found", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       const input = fakeCreateTransactionServiceInput({ categoryId });
 
       // Returns account owned by user
@@ -1192,7 +1192,7 @@ describe("TransactionService", () => {
         legs: [
           {
             amount: 10,
-            categoryId: faker.string.uuid(),
+            categoryId: generateId(),
           },
         ],
       });
@@ -1215,11 +1215,11 @@ describe("TransactionService", () => {
         legs: [
           {
             amount: 10,
-            categoryId: faker.string.uuid(),
+            categoryId: generateId(),
           },
           {
             amount: 5,
-            categoryId: faker.string.uuid(),
+            categoryId: generateId(),
           },
         ],
       });
@@ -1241,11 +1241,11 @@ describe("TransactionService", () => {
         legs: [
           {
             amount: 10,
-            categoryId: "same-category",
+            categoryId: toId("same-category"),
           },
           {
             amount: 5,
-            categoryId: "same-category",
+            categoryId: toId("same-category"),
           },
         ],
       });
@@ -1311,7 +1311,7 @@ describe("TransactionService", () => {
           },
           {
             amount: 5,
-            categoryId: faker.string.uuid(),
+            categoryId: generateId(),
           },
         ],
       });
@@ -1792,7 +1792,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.update(faker.string.uuid(), userId, {
+      const result = await service.update(generateId(), userId, {
         amount: 1,
       });
 
@@ -1843,7 +1843,7 @@ describe("TransactionService", () => {
 
       // Act
       const result = await service.update(existingTransaction.id, userId, {
-        accountId: faker.string.uuid(),
+        accountId: generateId(),
       });
 
       // Assert
@@ -1890,7 +1890,7 @@ describe("TransactionService", () => {
       // Arrange
       const existingTransaction = fakeExpense({
         userId,
-        categoryId: faker.string.uuid(),
+        categoryId: generateId(),
       });
       // Returns existing transaction
       mockTransactionRepository.findOneById.mockResolvedValue(
@@ -2033,7 +2033,7 @@ describe("TransactionService", () => {
       mockTransactionRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.delete(faker.string.uuid(), userId);
+      const result = await service.delete(generateId(), userId);
 
       // Assert
       expect(result).toEqual(

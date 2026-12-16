@@ -6,6 +6,7 @@ import {
 } from "../../models/transaction";
 
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
+import { toId, toIdOrUndefined } from "../../types/id";
 import {
   MutationCreateTransactionArgs,
   MutationDeleteTransactionArgs,
@@ -51,8 +52,8 @@ export const transactionResolvers = {
         },
         (filters ?? undefined) && {
           ...filters,
-          accountIds: filters?.accountIds ?? undefined,
-          categoryIds: filters?.categoryIds ?? undefined,
+          accountIds: filters?.accountIds?.map(toId),
+          categoryIds: filters?.categoryIds?.map(toId),
           dateAfter: toDateStringOrUndefined(filters?.dateAfter),
           dateBefore: toDateStringOrUndefined(filters?.dateBefore),
           includeUncategorized: filters?.includeUncategorized || undefined,
@@ -111,7 +112,8 @@ export const transactionResolvers = {
       const result = await context.transactionService.create(
         {
           ...rest,
-          categoryId: rest.categoryId ?? undefined,
+          accountId: toId(rest.accountId),
+          categoryId: toIdOrUndefined(rest.categoryId),
           date: toDateString(rest.date),
           description: rest.description ?? undefined,
           type: parseNonTransferType(type),
@@ -129,18 +131,24 @@ export const transactionResolvers = {
       const { id, type, ...rest } = args.input;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.update(id, user.id, {
-        // categoryId and description pass null through intentionally:
-        // null means "clear this field"; undefined means "leave unchanged"
-        ...rest,
-        accountId: rest.accountId ?? undefined,
-        amount: rest.amount ?? undefined,
-        date: toDateStringOrUndefined(rest.date),
-        type:
-          type !== undefined && type !== null
-            ? parseNonTransferType(type)
-            : undefined,
-      });
+      const result = await context.transactionService.update(
+        toId(id),
+        user.id,
+        {
+          // categoryId and description pass null through intentionally:
+          // null means "clear this field"; undefined means "leave unchanged"
+          ...rest,
+          accountId: toIdOrUndefined(rest.accountId),
+          categoryId:
+            rest.categoryId === null ? null : toIdOrUndefined(rest.categoryId),
+          amount: rest.amount ?? undefined,
+          date: toDateStringOrUndefined(rest.date),
+          type:
+            type !== undefined && type !== null
+              ? parseNonTransferType(type)
+              : undefined,
+        },
+      );
 
       return getOrThrowBadRequest(result);
     },
@@ -149,15 +157,11 @@ export const transactionResolvers = {
       args: MutationDeleteTransactionArgs,
       context: GraphQLContext,
     ) => {
-      const { id } = args;
-
-      // Validate input
-      if (!id) {
-        throw new GraphQLError("Transaction ID is required");
-      }
-
       const user = await getAuthenticatedUser(context);
-      const result = await context.transactionService.delete(id, user.id);
+      const result = await context.transactionService.delete(
+        toId(args.id),
+        user.id,
+      );
 
       return getOrThrowBadRequest(result);
     },

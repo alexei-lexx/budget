@@ -3,6 +3,7 @@ import { PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { TelegramBot } from "../models/telegram-bot";
 import { RepositoryError } from "../ports/repository-error";
 import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { telegramBotSchema } from "./schemas/telegram-bot";
 
@@ -10,11 +11,7 @@ export class DynTelegramBotRepository
   extends DynBaseRepository
   implements TelegramBotRepository
 {
-  async findOneConnectedByUserId(userId: string): Promise<TelegramBot | null> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findOneConnectedByUserId(userId: Id): Promise<TelegramBot | null> {
     try {
       const command = new QueryCommand({
         TableName: this.tableName,

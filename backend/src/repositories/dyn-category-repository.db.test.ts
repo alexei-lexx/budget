@@ -1,5 +1,4 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   RepositoryError,
@@ -7,6 +6,7 @@ import {
 } from "../ports/repository-error";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { generateId, toId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -14,7 +14,7 @@ import { DynCategoryRepository } from "./dyn-category-repository";
 
 describe("DynCategoryRepository", () => {
   let repository: DynCategoryRepository;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const tableName = requireEnv("CATEGORIES_TABLE_NAME");
   const client = createDynamoDBDocumentClient();
 
@@ -73,7 +73,7 @@ describe("DynCategoryRepository", () => {
     it("returns null when category does not exist", async () => {
       // Act
       const result = await repository.findOneWithArchivedById({
-        id: faker.string.uuid(),
+        id: generateId(),
         userId,
       });
 
@@ -83,7 +83,7 @@ describe("DynCategoryRepository", () => {
 
     it("returns null when category belongs to another user", async () => {
       // Arrange
-      const category = fakeCategory({ userId: faker.string.uuid() });
+      const category = fakeCategory({ userId: generateId() });
       await repository.create(category);
 
       // Act
@@ -94,29 +94,6 @@ describe("DynCategoryRepository", () => {
 
       // Assert
       expect(result).toBeNull();
-    });
-
-    // Validation failures
-
-    it("fails when id is empty", async () => {
-      // Act
-      const promise = repository.findOneWithArchivedById({ id: "", userId });
-
-      // Assert
-      await expect(promise).rejects.toThrow(RepositoryError);
-      await expect(promise).rejects.toThrow("Category ID is required");
-    });
-
-    it("fails when userId is empty", async () => {
-      // Act
-      const promise = repository.findOneWithArchivedById({
-        id: faker.string.uuid(),
-        userId: "",
-      });
-
-      // Assert
-      await expect(promise).rejects.toThrow(RepositoryError);
-      await expect(promise).rejects.toThrow("User ID is required");
     });
   });
 
@@ -359,7 +336,7 @@ describe("DynCategoryRepository", () => {
 
     it("does not return categories from other users", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       await repository.create(fakeCategory({ userId }));
       await repository.create(fakeCategory({ userId: otherUserId }));
 
@@ -369,13 +346,6 @@ describe("DynCategoryRepository", () => {
       // Assert
       expect(result).toHaveLength(1);
       expect(result[0]?.userId).toBe(userId);
-    });
-
-    it("throws error when userId is missing", async () => {
-      // Act & Assert
-      await expect(repository.findManyWithArchivedByUserId("")).rejects.toThrow(
-        "User ID is required",
-      );
     });
   });
 
@@ -417,23 +387,13 @@ describe("DynCategoryRepository", () => {
 
       // Act
       const result = await repository.findManyWithArchivedByIds({
-        ids: [category.id, "nonexistent-id"],
+        ids: [category.id, toId("nonexistent-id")],
         userId,
       });
 
       // Assert
       expect(result).toHaveLength(1);
       expect(result[0]).toEqual(category);
-    });
-
-    it("throws error when userId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findManyWithArchivedByIds({
-          ids: ["category-1"],
-          userId: "",
-        }),
-      ).rejects.toThrow("User ID is required");
     });
 
     it("returns archived categories (not filtered)", async () => {

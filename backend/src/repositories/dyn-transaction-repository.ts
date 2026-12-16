@@ -23,6 +23,7 @@ import {
   TransactionFilterInput,
   TransactionRepository,
 } from "../ports/transaction-repository";
+import { Id } from "../types/id";
 import {
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
@@ -238,17 +239,9 @@ export class DynTransactionRepository
     id,
     userId,
   }: {
-    id: string;
-    userId: string;
+    id: Id;
+    userId: Id;
   }): Promise<Transaction | null> {
-    if (!id) {
-      throw new RepositoryError("Transaction ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new GetCommand({
         TableName: this.tableName,
@@ -276,13 +269,9 @@ export class DynTransactionRepository
   }
 
   async findManyByUserId(
-    userId: string,
+    userId: Id,
     filters?: TransactionFilterInput,
   ): Promise<Transaction[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       // Build query parameters (index selection, key condition, filters)
       const queryParams = this.buildQueryParams(userId, filters);
@@ -314,14 +303,10 @@ export class DynTransactionRepository
   }
 
   async findManyByUserIdPaginated(
-    userId: string,
+    userId: Id,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
   ): Promise<TransactionConnection> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     // Default pagination values
     const first = pagination?.first || DEFAULT_PAGE_SIZE;
     const after = pagination?.after;
@@ -403,17 +388,9 @@ export class DynTransactionRepository
     accountId,
     userId,
   }: {
-    accountId: string;
-    userId: string;
+    accountId: Id;
+    userId: Id;
   }): Promise<Transaction[]> {
-    if (!accountId) {
-      throw new RepositoryError("Account ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const { items } = await this.paginateQuery({
         params: {
@@ -445,17 +422,9 @@ export class DynTransactionRepository
     transferId,
     userId,
   }: {
-    transferId: string;
-    userId: string;
+    transferId: Id;
+    userId: Id;
   }): Promise<Transaction[]> {
-    if (!transferId) {
-      throw new RepositoryError("Transfer ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const { items } = await this.paginateQuery({
         params: {
@@ -488,14 +457,10 @@ export class DynTransactionRepository
     searchText,
     limit,
   }: {
-    userId: string;
+    userId: Id;
     searchText: string;
     limit: number;
   }): Promise<Transaction[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     if (!Number.isInteger(limit) || limit <= 0) {
       throw new RepositoryError("Limit must be a positive integer");
     }
@@ -578,17 +543,9 @@ export class DynTransactionRepository
     accountId,
     userId,
   }: {
-    accountId: string;
-    userId: string;
+    accountId: Id;
+    userId: Id;
   }): Promise<boolean> {
-    if (!accountId) {
-      throw new RepositoryError("Account ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new QueryCommand({
         TableName: this.tableName,
@@ -617,17 +574,9 @@ export class DynTransactionRepository
     categoryId,
     userId,
   }: {
-    categoryId: string;
-    userId: string;
+    categoryId: Id;
+    userId: Id;
   }): Promise<boolean> {
-    if (!categoryId) {
-      throw new RepositoryError("Category ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       let exclusiveStartKey: Record<string, unknown> | undefined;
 
@@ -673,15 +622,11 @@ export class DynTransactionRepository
     limit,
     sampleSize,
   }: {
-    userId: string;
+    userId: Id;
     type: TransactionPatternType;
     limit: number;
     sampleSize: number;
   }): Promise<TransactionPattern[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     if (!Number.isInteger(limit) || limit <= 0) {
       throw new RepositoryError("Limit must be a positive integer");
     }
@@ -714,13 +659,14 @@ export class DynTransactionRepository
 
       // Filter transactions that have both accountId and categoryId
       const dbItemsWithCategory = items.filter(
-        (dbItem) => dbItem.accountId && dbItem.categoryId,
+        (dbItem): dbItem is TransactionDbItem & { categoryId: Id } =>
+          !!dbItem.accountId && !!dbItem.categoryId,
       );
 
       // Group by account+category combination and count occurrences
       const patternCounts = new Map<
         string,
-        { accountId: string; categoryId: string; usageCount: number }
+        { accountId: Id; categoryId: Id; usageCount: number }
       >();
 
       for (const dbItem of dbItemsWithCategory) {
@@ -732,7 +678,7 @@ export class DynTransactionRepository
         } else {
           patternCounts.set(key, {
             accountId: dbItem.accountId,
-            categoryId: dbItem.categoryId as string, // Already filtered for non-null categoryId
+            categoryId: dbItem.categoryId,
             usageCount: 1,
           });
         }
@@ -776,7 +722,7 @@ export class DynTransactionRepository
    * Returns index name, key condition, filter expression, and merged attribute names/values
    */
   private buildQueryParams(
-    userId: string,
+    userId: Id,
     filters?: TransactionFilterInput,
   ): TransactionQueryParams {
     // Select index: use UserDateIndex when date filters present, else UserCreatedAtSortableIndex
@@ -825,7 +771,7 @@ export class DynTransactionRepository
         .map((_: string, index: number) => `:accountId${index}`)
         .join(", ");
       filterConditions.push(`accountId IN (${placeholders})`);
-      filters.accountIds.forEach((id: string, index: number) => {
+      filters.accountIds.forEach((id: Id, index: number) => {
         filterAttributeValues[`:accountId${index}`] = id;
       });
     }
@@ -847,7 +793,7 @@ export class DynTransactionRepository
         filterConditions.push(categoryCondition);
       }
 
-      filters.categoryIds.forEach((id: string, index: number) => {
+      filters.categoryIds.forEach((id: Id, index: number) => {
         filterAttributeValues[`:categoryId${index}`] = id;
       });
     } else if (filters?.includeUncategorized) {

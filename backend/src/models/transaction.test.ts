@@ -13,6 +13,7 @@ import {
 } from "../test-utils/models/transaction-fakes";
 import { toDateString } from "../types/date-string";
 import { toDateTimeString } from "../types/date-time-string";
+import { generateId, toId } from "../types/id";
 import { ModelError } from "./model-error";
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -30,13 +31,13 @@ describe("Transaction", () => {
       vi.useRealTimers();
     });
 
-    const fixedDeps = { idGenerator: () => "fixed-uuid" };
+    const fixedDeps = { idGenerator: () => toId("fixed-uuid") };
 
     // Happy path
 
     it("builds transaction with all fields populated", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const account = fakeAccount({ userId, currency: "EUR" });
       const category = fakeCategory({ userId, type: "EXPENSE" });
       const input = fakeCreateTransactionInput({
@@ -143,7 +144,7 @@ describe("Transaction", () => {
 
     it("builds REFUND transaction with EXPENSE category", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const account = fakeAccount({ userId });
       const category = fakeCategory({ userId, type: "EXPENSE" });
 
@@ -165,7 +166,7 @@ describe("Transaction", () => {
 
     it("builds TRANSFER_OUT transaction with transferId", () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
 
       // Act
       const result = Transaction.create(
@@ -184,7 +185,7 @@ describe("Transaction", () => {
 
     it("builds TRANSFER_IN transaction with transferId", () => {
       // Arrange
-      const transferId = faker.string.uuid();
+      const transferId = generateId();
 
       // Act
       const result = Transaction.create(
@@ -203,7 +204,7 @@ describe("Transaction", () => {
     it("builds non-transfer transaction with compoundTransaction", () => {
       // Arrange
       const compoundTransaction = {
-        id: faker.string.uuid(),
+        id: generateId(),
         totalAmount: 15,
       };
 
@@ -224,13 +225,13 @@ describe("Transaction", () => {
 
     it("throws when account belongs to different user", () => {
       // Arrange
-      const account = fakeAccount({ userId: faker.string.uuid() });
+      const account = fakeAccount({ userId: generateId() });
 
       // Act & Assert
       expect(() =>
         Transaction.create(
           fakeCreateTransactionInput({
-            userId: faker.string.uuid(),
+            userId: generateId(),
             account,
           }),
           fixedDeps,
@@ -240,7 +241,7 @@ describe("Transaction", () => {
 
     it("throws when account is archived", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const account = fakeAccount({ userId, isArchived: true });
 
       // Act & Assert
@@ -274,9 +275,9 @@ describe("Transaction", () => {
 
     it("throws when category belongs to different user", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const category = fakeCategory({
-        userId: faker.string.uuid(),
+        userId: generateId(),
         type: "EXPENSE",
       });
 
@@ -291,7 +292,7 @@ describe("Transaction", () => {
 
     it("throws when category is archived", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const category = fakeCategory({
         userId,
         type: "EXPENSE",
@@ -309,7 +310,7 @@ describe("Transaction", () => {
 
     it("throws on INCOME category for EXPENSE transaction", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const category = fakeCategory({ userId, type: "INCOME" });
 
       // Act & Assert
@@ -331,7 +332,7 @@ describe("Transaction", () => {
 
     it("throws on EXPENSE category for INCOME transaction", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const category = fakeCategory({ userId, type: "EXPENSE" });
 
       // Act & Assert
@@ -370,7 +371,7 @@ describe("Transaction", () => {
 
     it("throws on transfer with category", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const account = fakeAccount({ userId });
       const category = fakeCategory({ userId, type: "EXPENSE" });
 
@@ -382,7 +383,7 @@ describe("Transaction", () => {
             account,
             category,
             type: "TRANSFER_OUT",
-            transferId: faker.string.uuid(),
+            transferId: generateId(),
           }),
           fixedDeps,
         ),
@@ -410,7 +411,7 @@ describe("Transaction", () => {
         Transaction.create(
           fakeCreateTransactionInput({
             type: "EXPENSE",
-            transferId: faker.string.uuid(),
+            transferId: generateId(),
           }),
           fixedDeps,
         ),
@@ -425,8 +426,8 @@ describe("Transaction", () => {
         Transaction.create(
           fakeCreateTransactionInput({
             type: faker.helpers.arrayElement(["TRANSFER_IN", "TRANSFER_OUT"]),
-            transferId: faker.string.uuid(),
-            compoundTransaction: { id: faker.string.uuid(), totalAmount: 15 },
+            transferId: generateId(),
+            compoundTransaction: { id: generateId(), totalAmount: 15 },
           }),
         ),
       ).toThrow(
@@ -436,26 +437,13 @@ describe("Transaction", () => {
       );
     });
 
-    it("throws on empty compoundTransaction id", () => {
-      // Act & Assert
-      expect(() =>
-        Transaction.create(
-          fakeCreateTransactionInput({
-            type: "EXPENSE",
-            compoundTransaction: { id: "", totalAmount: 15 },
-          }),
-          fixedDeps,
-        ),
-      ).toThrow(new ModelError("Compound transaction must include an id"));
-    });
-
     it("throws on zero compoundTransaction totalAmount", () => {
       // Act & Assert
       expect(() =>
         Transaction.create(
           fakeCreateTransactionInput({
             type: "EXPENSE",
-            compoundTransaction: { id: faker.string.uuid(), totalAmount: 0 },
+            compoundTransaction: { id: generateId(), totalAmount: 0 },
           }),
           fixedDeps,
         ),
@@ -470,7 +458,7 @@ describe("Transaction", () => {
         Transaction.create(
           fakeCreateTransactionInput({
             type: "EXPENSE",
-            compoundTransaction: { id: faker.string.uuid(), totalAmount: -100 },
+            compoundTransaction: { id: generateId(), totalAmount: -100 },
           }),
           fixedDeps,
         ),
@@ -510,7 +498,7 @@ describe("Transaction", () => {
       // Arrange
       const data = {
         ...fakeTransferOut({}).toData(),
-        categoryId: faker.string.uuid(),
+        categoryId: generateId(),
       };
 
       // Act & Assert
@@ -523,7 +511,7 @@ describe("Transaction", () => {
       // Arrange
       const data = {
         ...fakeTransferOut({}).toData(),
-        compoundTransaction: { id: faker.string.uuid(), totalAmount: 15 },
+        compoundTransaction: { id: generateId(), totalAmount: 15 },
       };
 
       // Act & Assert
@@ -727,7 +715,7 @@ describe("Transaction", () => {
 
     it("sets account and derives currency from new account", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeTransaction({
         userId,
         currency: "USD",
@@ -766,7 +754,7 @@ describe("Transaction", () => {
 
     it("sets category", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeTransaction({ userId, categoryId: undefined });
       const newCategory = fakeCategory({ userId, type: "EXPENSE" });
 
@@ -854,7 +842,7 @@ describe("Transaction", () => {
 
     it("sets INCOME type with new INCOME category in place of EXPENSE category", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const currentExpenseCategory = fakeCategory({ userId, type: "EXPENSE" });
       const newIncomeCategory = fakeCategory({ userId, type: "INCOME" });
       const existing = fakeExpense({
@@ -943,10 +931,10 @@ describe("Transaction", () => {
     it("preserves id, userId, transferId, isArchived, createdAt", () => {
       // Arrange
       const existing = fakeTransferOut({
-        id: "id-1",
-        userId: "user-1",
+        id: toId("id-1"),
+        userId: toId("user-1"),
         categoryId: undefined,
-        transferId: "transfer-1",
+        transferId: toId("transfer-1"),
         createdAt: toDateTimeString("1999-01-01T00:00:00.000Z"),
       });
 
@@ -1016,10 +1004,10 @@ describe("Transaction", () => {
     it("throws when account belongs to different user", () => {
       // Arrange
       const existing = fakeTransaction({
-        userId: "user-a",
+        userId: toId("user-a"),
         categoryId: undefined,
       });
-      const account = fakeAccount({ userId: "user-b" });
+      const account = fakeAccount({ userId: toId("user-b") });
 
       // Act & Assert
       expect(() =>
@@ -1029,7 +1017,7 @@ describe("Transaction", () => {
 
     it("throws on archived account", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeTransaction({ userId, categoryId: undefined });
       const account = fakeAccount({ userId, isArchived: true });
 
@@ -1042,11 +1030,11 @@ describe("Transaction", () => {
     it("throws when category belongs to different user", () => {
       // Arrange
       const existing = fakeTransaction({
-        userId: "user-a",
+        userId: toId("user-a"),
         categoryId: undefined,
       });
       const category = fakeCategory({
-        userId: "user-b",
+        userId: toId("user-b"),
         type: "EXPENSE",
       });
 
@@ -1058,7 +1046,7 @@ describe("Transaction", () => {
 
     it("throws on archived category", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeTransaction({ userId, categoryId: undefined });
       const category = fakeCategory({
         userId,
@@ -1074,7 +1062,7 @@ describe("Transaction", () => {
 
     it("throws on INCOME category for EXPENSE transaction", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeExpense({
         userId,
         categoryId: undefined,
@@ -1104,7 +1092,7 @@ describe("Transaction", () => {
 
     it("fails when transaction has category and current category is undefined", () => {
       // Arrange
-      const existing = fakeExpense({ categoryId: faker.string.uuid() });
+      const existing = fakeExpense({ categoryId: generateId() });
 
       // Act & Assert
       expect(() =>
@@ -1116,7 +1104,7 @@ describe("Transaction", () => {
 
     it("fails when current category id differs from transaction category id", () => {
       // Arrange
-      const existing = fakeExpense({ categoryId: faker.string.uuid() });
+      const existing = fakeExpense({ categoryId: generateId() });
       const currentCategory = fakeCategory({ type: "EXPENSE" });
 
       // Act & Assert
@@ -1160,11 +1148,11 @@ describe("Transaction", () => {
 
     it("throws when setting category on transfer transaction", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const existing = fakeTransferOut({
         userId,
         categoryId: undefined,
-        transferId: faker.string.uuid(),
+        transferId: generateId(),
       });
       const category = fakeCategory({ userId, type: "EXPENSE" });
 
@@ -1226,7 +1214,7 @@ describe("Transaction", () => {
       // Arrange
       const existing = fakeTransferOut({
         categoryId: undefined,
-        transferId: faker.string.uuid(),
+        transferId: generateId(),
       });
 
       // Act & Assert

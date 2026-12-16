@@ -5,11 +5,12 @@ import {
   TransactionType,
 } from "../models/transaction";
 import { DateString } from "../types/date-string";
+import { Id } from "../types/id";
 import { Connection, Edge, PaginationInput } from "../types/pagination";
 
 export interface TransactionFilterInput {
-  accountIds?: string[];
-  categoryIds?: string[];
+  accountIds?: Id[];
+  categoryIds?: Id[];
   includeUncategorized?: true;
   currencies?: string[];
   dateAfter?: DateString;
@@ -22,44 +23,41 @@ export type TransactionEdge = Edge<Transaction>;
 export type TransactionConnection = Connection<Transaction>;
 
 export interface TransactionRepository {
-  findOneById(selector: {
-    id: string;
-    userId: string;
-  }): Promise<Transaction | null>;
+  findOneById(selector: { id: Id; userId: Id }): Promise<Transaction | null>;
   findManyByUserId(
-    userId: string,
+    userId: Id,
     filters?: TransactionFilterInput,
   ): Promise<Transaction[]>;
   findManyByUserIdPaginated(
-    userId: string,
+    userId: Id,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
   ): Promise<TransactionConnection>;
   findManyByAccountId(selector: {
-    accountId: string;
-    userId: string;
+    accountId: Id;
+    userId: Id;
   }): Promise<Transaction[]>;
   findManyByTransferId(selector: {
-    transferId: string;
-    userId: string;
+    transferId: Id;
+    userId: Id;
   }): Promise<Transaction[]>;
   findManyByDescription(selector: {
-    userId: string;
+    userId: Id;
     searchText: string;
     limit: number;
   }): Promise<Transaction[]>;
   create(transaction: Readonly<Transaction>): Promise<void>;
   update(transaction: Readonly<Transaction>): Promise<Transaction>;
   hasTransactionsForAccount(selector: {
-    accountId: string;
-    userId: string;
+    accountId: Id;
+    userId: Id;
   }): Promise<boolean>;
   hasTransactionsForCategory(selector: {
-    categoryId: string;
-    userId: string;
+    categoryId: Id;
+    userId: Id;
   }): Promise<boolean>;
   detectPatterns(options: {
-    userId: string;
+    userId: Id;
     type: TransactionPatternType;
     limit: number;
     sampleSize: number;

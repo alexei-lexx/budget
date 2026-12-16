@@ -11,6 +11,7 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repository-error";
+import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { accountDataSchema } from "./schemas/account";
 import { UpdateWriteItem } from "./utils/transact-write";
@@ -66,17 +67,9 @@ export class DynAccountRepository
     id,
     userId,
   }: {
-    id: string;
-    userId: string;
+    id: Id;
+    userId: Id;
   }): Promise<Account | null> {
-    if (!id) {
-      throw new RepositoryError("Account ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new GetCommand({
         TableName: this.tableName,
@@ -108,17 +101,9 @@ export class DynAccountRepository
     id,
     userId,
   }: {
-    id: string;
-    userId: string;
+    id: Id;
+    userId: Id;
   }): Promise<Account | null> {
-    if (!id) {
-      throw new RepositoryError("Account ID is required");
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
     try {
       const command = new GetCommand({
         TableName: this.tableName,
@@ -139,11 +124,7 @@ export class DynAccountRepository
     }
   }
 
-  async findManyByUserId(userId: string): Promise<Account[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findManyByUserId(userId: Id): Promise<Account[]> {
     try {
       const result = await this.paginateQuery({
         params: {
@@ -177,15 +158,11 @@ export class DynAccountRepository
     ids,
     userId,
   }: {
-    ids: readonly string[];
-    userId: string;
+    ids: readonly Id[];
+    userId: Id;
   }): Promise<Account[]> {
     if (ids.length === 0) {
       return [];
-    }
-
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
     }
 
     try {
@@ -207,11 +184,7 @@ export class DynAccountRepository
     }
   }
 
-  async findManyWithArchivedByUserId(userId: string): Promise<Account[]> {
-    if (!userId) {
-      throw new RepositoryError("User ID is required");
-    }
-
+  async findManyWithArchivedByUserId(userId: Id): Promise<Account[]> {
     try {
       const result = await this.paginateQuery({
         params: {

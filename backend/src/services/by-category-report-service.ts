@@ -5,6 +5,7 @@ import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { toDateString } from "../types/date-string";
+import { Id } from "../types/id";
 
 const TOP_TRANSACTIONS_LIMIT = 5;
 
@@ -61,7 +62,7 @@ export class ByCategoryReportService {
    * @returns Monthly report with categories and currency totals, or a failure reason
    */
   async call(
-    userId: string,
+    userId: Id,
     year: number,
     month: number | undefined,
     type: ReportType,

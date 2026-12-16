@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";
 import { Tool } from "./tool";
@@ -13,7 +14,7 @@ export async function deleteCategory(
     id,
     guideTokens,
   }: {
-    id: string;
+    id: Id;
     guideTokens: string[];
   },
   {
@@ -21,7 +22,7 @@ export async function deleteCategory(
     userId,
   }: {
     categoryService: CategoryService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<CategoryDto, string>> {
   const verification = verifyGuideTokens({
@@ -50,7 +51,7 @@ export async function deleteCategory(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Category ID to delete"),
+  id: z.uuid().transform(toId).describe("Category ID to delete"),
   guideTokens: buildGuideTokensField(requiredGuides),
 });
 
@@ -63,9 +64,9 @@ Delete an existing category.
 
 export function createDeleteCategoryTool(deps: {
   categoryService: CategoryService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
+  id: Id;
   guideTokens: string[];
 }> {
   return {

@@ -12,6 +12,7 @@ import {
 import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
+import { generateId } from "../types/id";
 import { AggregateTransactionsServiceImpl } from "./aggregate-transactions-service";
 
 describe("AggregateTransactionsService", () => {
@@ -19,7 +20,7 @@ describe("AggregateTransactionsService", () => {
   let categoryRepository: Mocked<CategoryRepository>;
   let service: AggregateTransactionsServiceImpl;
 
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     transactionRepository = createMockTransactionRepository();
@@ -119,8 +120,8 @@ describe("AggregateTransactionsService", () => {
 
     it("groups results by account when groupBy is ACCOUNT", async () => {
       // Arrange
-      const accountId1 = faker.string.uuid();
-      const accountId2 = faker.string.uuid();
+      const accountId1 = generateId();
+      const accountId2 = generateId();
       transactionRepository.findManyByUserId.mockResolvedValue([
         fakeExpense({
           currency: "USD",
@@ -177,7 +178,7 @@ describe("AggregateTransactionsService", () => {
 
     it("groups results by category when groupBy is CATEGORY, including null bucket for uncategorized", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
       transactionRepository.findManyByUserId.mockResolvedValue([
         fakeExpense({
           currency: "USD",
@@ -318,8 +319,8 @@ describe("AggregateTransactionsService", () => {
 
     it("calls repository with accountIds, categoryIds, includeUncategorized, and types when provided", async () => {
       // Arrange
-      const accountId = faker.string.uuid();
-      const categoryId = faker.string.uuid();
+      const accountId = generateId();
+      const categoryId = generateId();
       transactionRepository.findManyByUserId.mockResolvedValue([]);
 
       // Act

@@ -1,5 +1,5 @@
-import { randomUUID } from "crypto";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { ModelError } from "./model-error";
 
 export type TrendPeriodUnit = "MONTH" | "WEEK";
@@ -9,12 +9,12 @@ export const LOOKBACK_MAX = 24;
 
 // Plain data shape.
 export interface TrendPresetData {
-  id: string;
-  userId: string;
+  id: Id;
+  userId: Id;
   periodUnit: TrendPeriodUnit;
   lookback: number;
   currency: string;
-  categoryIds: string[];
+  categoryIds: Id[];
   includeUncategorized?: true;
   createdAt: DateTimeString;
 }
@@ -61,7 +61,7 @@ export class TrendPreset implements TrendPresetData {
 
   static create(
     input: CreateTrendPresetInput,
-    { idGenerator = randomUUID }: { idGenerator?: () => string } = {},
+    { idGenerator = generateId }: { idGenerator?: () => Id } = {},
   ): TrendPreset {
     const data: TrendPresetData = {
       id: idGenerator(),
@@ -110,10 +110,10 @@ export class TrendPreset implements TrendPresetData {
 }
 
 export interface CreateTrendPresetInput {
-  userId: string;
+  userId: Id;
   periodUnit: TrendPeriodUnit;
   lookback: number;
   currency: string;
-  categoryIds?: string[];
+  categoryIds?: Id[];
   includeUncategorized?: true;
 }

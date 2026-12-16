@@ -1,15 +1,15 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
+import { generateId } from "../../types/id";
 import { CreateAccountInput, createCreateAccountTool } from "./create-account";
 
 describe("createCreateAccountTool", () => {
   let mockAccountService: Mocked<AccountService>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockAccountService = createMockAccountService();

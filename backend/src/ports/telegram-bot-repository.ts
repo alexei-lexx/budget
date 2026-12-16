@@ -1,7 +1,8 @@
 import { TelegramBot } from "../models/telegram-bot";
+import { Id } from "../types/id";
 
 export interface TelegramBotRepository {
-  findOneConnectedByUserId(userId: string): Promise<TelegramBot | null>;
+  findOneConnectedByUserId(userId: Id): Promise<TelegramBot | null>;
   findOneConnectedByWebhookSecret(
     webhookSecret: string,
   ): Promise<TelegramBot | null>;

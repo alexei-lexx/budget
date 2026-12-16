@@ -5,14 +5,15 @@ import {
   CreateCategoryInput,
 } from "../../models/category";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 
 export const fakeCategory = (
   overrides: Partial<CategoryData> = {},
 ): Category => {
   const now = toDateTimeString(new Date().toISOString());
   return Category.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
     name: faker.commerce.department(),
     type: "EXPENSE",
     excludeFromReports: false,
@@ -28,7 +29,7 @@ export const fakeCreateCategoryInput = (
   overrides: Partial<CreateCategoryInput> = {},
 ): CreateCategoryInput => {
   return {
-    userId: faker.string.uuid(),
+    userId: generateId(),
     name: `${faker.commerce.department()}-${faker.string.uuid()}`, // Ensure uniqueness
     type: "EXPENSE",
     excludeFromReports: false,

@@ -2,6 +2,7 @@ import { JwtAuthService } from "../auth/jwt-auth";
 import { AccountRepository } from "../ports/account-repository";
 import { CategoryRepository } from "../ports/category-repository";
 import { Logger } from "../ports/logger";
+import { Id } from "../types/id";
 import { GraphQLContext } from "./context";
 import { createAccountLoader } from "./dataloaders/account-loader";
 import { createCategoryLoader } from "./dataloaders/category-loader";
@@ -53,18 +54,11 @@ export async function createContext(
 
   // Create a function that gets the authenticated internal user ID (lazy evaluation)
   // This is needed because getAuthenticatedUser needs the full context
-  const getUserId = async (): Promise<string> => {
-    if (!auth.isAuthenticated) {
-      return "";
-    }
-    try {
-      const user = await getAuthenticatedUser(
-        contextWithoutLoaders as GraphQLContext,
-      );
-      return user.id;
-    } catch {
-      return "";
-    }
+  const getUserId = async (): Promise<Id> => {
+    const user = await getAuthenticatedUser(
+      contextWithoutLoaders as GraphQLContext,
+    );
+    return user.id;
   };
 
   // Create fresh DataLoaders for this request with lazy user ID resolution

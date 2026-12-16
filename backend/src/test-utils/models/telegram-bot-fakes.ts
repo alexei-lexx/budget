@@ -6,14 +6,15 @@ import {
   TelegramBotData,
 } from "../../models/telegram-bot";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 
 export const fakeTelegramBot = (
   overrides: Partial<TelegramBotData> = {},
 ): TelegramBot => {
   const now = toDateTimeString(new Date().toISOString());
   return TelegramBot.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
     token: faker.string.uuid(),
     webhookSecret: faker.string.uuid(),
     status: faker.helpers.arrayElement(TELEGRAM_BOT_STATUSES),
@@ -28,7 +29,7 @@ export const fakeCreateTelegramBotInput = (
   overrides: Partial<CreateTelegramBotInput> = {},
 ): CreateTelegramBotInput => {
   return {
-    userId: faker.string.uuid(),
+    userId: generateId(),
     token: faker.string.uuid(),
     ...overrides,
   };

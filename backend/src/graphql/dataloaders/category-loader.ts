@@ -2,6 +2,7 @@ import DataLoader from "dataloader";
 import { Category } from "../../models/category";
 import { CategoryRepository } from "../../ports/category-repository";
 import { Logger } from "../../ports/logger";
+import { Id } from "../../types/id";
 import { TransactionEmbeddedCategory } from "../embedded-types";
 
 export type { TransactionEmbeddedCategory };
@@ -24,7 +25,7 @@ const createStubCategory = (id: string): TransactionEmbeddedCategory => ({
  * @returns Array of categories or stub data, in same order as input IDs
  */
 export async function batchLoadCategories(
-  { categoryIds, userId }: { categoryIds: readonly string[]; userId: string },
+  { categoryIds, userId }: { categoryIds: readonly Id[]; userId: Id },
   {
     categoryRepository,
     logger,
@@ -88,9 +89,9 @@ export function createCategoryLoader({
   logger,
 }: {
   categoryRepository: CategoryRepository;
-  getUserId: () => Promise<string>;
+  getUserId: () => Promise<Id>;
   logger: Logger;
-}): DataLoader<string, TransactionEmbeddedCategory> {
+}): DataLoader<Id, TransactionEmbeddedCategory> {
   return new DataLoader(async (categoryIds) => {
     const userId = await getUserId();
     return batchLoadCategories(

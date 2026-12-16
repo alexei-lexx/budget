@@ -4,13 +4,14 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
+import { Id, generateId } from "../../types/id";
 import { createCategory } from "./create-category";
 import { GUIDES } from "./guides";
 
 describe("createCategory", () => {
   let mockCategoryService: Mocked<CategoryService>;
-  const userId = faker.string.uuid();
-  let deps: { categoryService: Mocked<CategoryService>; userId: string };
+  const userId = generateId();
+  let deps: { categoryService: Mocked<CategoryService>; userId: Id };
 
   const validGuideToken = GUIDES.basics.token;
 

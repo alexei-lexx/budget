@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../services/account-service";
 import { ENTITY_SCOPES, EntityScope } from "../../types/entity-scope";
+import { Id } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -15,7 +16,7 @@ export async function getAccounts(
     userId,
   }: {
     accountService: AccountService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<AccountDto[], string>> {
   const verification = verifyGuideTokens({
@@ -40,7 +41,7 @@ const inputSchema = z.object({
 
 export function createGetAccountsTool(deps: {
   accountService: AccountService;
-  userId: string;
+  userId: Id;
 }): Tool<{ scope: EntityScope; guideTokens: string[] }> {
   return {
     name: "get_accounts",

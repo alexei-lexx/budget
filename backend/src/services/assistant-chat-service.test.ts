@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatMessageRepository } from "../ports/chat-message-repository";
 import { fakeChatMessage } from "../test-utils/models/chat-message-fakes";
 import { createMockChatMessageRepository } from "../test-utils/repositories/chat-message-repository-mocks";
 import { createMockAssistantService } from "../test-utils/services/assistant-service-mocks";
+import { generateId } from "../types/id";
 import {
   AssistantChatService,
   AssistantChatServiceImpl,
@@ -12,7 +12,7 @@ import {
 import { AssistantService } from "./assistant-service";
 
 describe("AssistantChatService", () => {
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const maxMessages = 20;
   const ttlSeconds = 3600;
 
@@ -62,7 +62,7 @@ describe("AssistantChatService", () => {
 
     it("uses provided sessionId if given", async () => {
       // Arrange
-      const sessionId = faker.string.uuid();
+      const sessionId = generateId();
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
@@ -86,7 +86,7 @@ describe("AssistantChatService", () => {
 
     it("loads history and passes it to AssistantService", async () => {
       // Arrange
-      const sessionId = faker.string.uuid();
+      const sessionId = generateId();
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([
         fakeChatMessage({
           userId,
@@ -124,7 +124,7 @@ describe("AssistantChatService", () => {
 
     it("saves user message and assistant answer after success", async () => {
       // Arrange
-      const sessionId = faker.string.uuid();
+      const sessionId = generateId();
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
@@ -216,7 +216,7 @@ describe("AssistantChatService", () => {
 
     it("calls repository with maxMessages limit", async () => {
       // Arrange
-      const sessionId = faker.string.uuid();
+      const sessionId = generateId();
       chatMessageRepository.findManyRecentBySessionId.mockResolvedValue([]);
       chatMessageRepository.create.mockResolvedValue(undefined);
       assistantService.call.mockResolvedValue(
@@ -236,7 +236,7 @@ describe("AssistantChatService", () => {
 
     it("fails when model invariant is violated", async () => {
       // Arrange
-      const sessionId = faker.string.uuid();
+      const sessionId = generateId();
       // Empty question triggers ModelError, which the service must expose as failure
       const input = { question: "", sessionId };
 

@@ -1,4 +1,5 @@
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
+import { toId, toIdOrUndefined } from "../../types/id";
 import {
   MutationCreateTransferArgs,
   MutationDeleteTransferArgs,
@@ -17,7 +18,10 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.getById(args.id, user.id);
+      const result = await context.transferService.getById(
+        toId(args.id),
+        user.id,
+      );
 
       const transferResult = getOrThrowBadRequest(result);
 
@@ -40,6 +44,8 @@ export const transferResolvers = {
         {
           ...args.input,
           date: toDateString(args.input.date),
+          fromAccountId: toId(args.input.fromAccountId),
+          toAccountId: toId(args.input.toAccountId),
         },
         user.id,
       );
@@ -60,12 +66,12 @@ export const transferResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.transferService.update(id, user.id, {
+      const result = await context.transferService.update(toId(id), user.id, {
         ...updateData,
         amount: updateData.amount ?? undefined,
         date: toDateStringOrUndefined(updateData.date),
-        fromAccountId: updateData.fromAccountId ?? undefined,
-        toAccountId: updateData.toAccountId ?? undefined,
+        fromAccountId: toIdOrUndefined(updateData.fromAccountId),
+        toAccountId: toIdOrUndefined(updateData.toAccountId),
       });
 
       const transferResult = getOrThrowBadRequest(result);
@@ -82,7 +88,10 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.delete(args.id, user.id);
+      const result = await context.transferService.delete(
+        toId(args.id),
+        user.id,
+      );
 
       getOrThrowBadRequest(result);
 

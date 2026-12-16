@@ -4,13 +4,14 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
+import { Id, generateId } from "../../types/id";
 import { GUIDES } from "./guides";
 import { updateCategory } from "./update-category";
 
 describe("updateCategory", () => {
   let mockCategoryService: Mocked<CategoryService>;
-  const userId = faker.string.uuid();
-  let deps: { categoryService: Mocked<CategoryService>; userId: string };
+  const userId = generateId();
+  let deps: { categoryService: Mocked<CategoryService>; userId: Id };
 
   const validGuideToken = GUIDES.basics.token;
 
@@ -67,7 +68,7 @@ describe("updateCategory", () => {
 
   it("passes only supplied fields to service", async () => {
     // Arrange
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     // Persists and returns updated category
     mockCategoryService.update.mockResolvedValue(
       Result.succeed(fakeCategory()),
@@ -92,7 +93,7 @@ describe("updateCategory", () => {
   it("rejects without valid basics guide token and does not call service", async () => {
     // Act
     const result = await updateCategory(
-      { id: faker.string.uuid(), name: "Renamed Only", guideTokens: [] },
+      { id: generateId(), name: "Renamed Only", guideTokens: [] },
       deps,
     );
 
@@ -108,7 +109,7 @@ describe("updateCategory", () => {
   it("does not disclose valid guide token in rejection message", async () => {
     // Act
     const result = await updateCategory(
-      { id: faker.string.uuid(), name: "Renamed Only", guideTokens: [] },
+      { id: generateId(), name: "Renamed Only", guideTokens: [] },
       deps,
     );
 
@@ -130,7 +131,7 @@ describe("updateCategory", () => {
     // Act
     const result = await updateCategory(
       {
-        id: faker.string.uuid(),
+        id: generateId(),
         name: "Groceries",
         guideTokens: [validGuideToken],
       },
@@ -150,7 +151,7 @@ describe("updateCategory", () => {
     // Act
     const promise = updateCategory(
       {
-        id: faker.string.uuid(),
+        id: generateId(),
         name: "Renamed Category",
         guideTokens: [validGuideToken],
       },

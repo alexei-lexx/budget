@@ -10,6 +10,7 @@ import {
   TransactionService,
 } from "../../services/transaction-service";
 import { toDateString } from "../../types/date-string";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -25,7 +26,7 @@ export async function createCompoundTransaction(
     userId,
   }: {
     transactionService: TransactionService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<TransactionDto[], string>> {
   const verification = verifyGuideTokens({
@@ -42,7 +43,10 @@ export async function createCompoundTransaction(
 }
 
 const inputSchema = z.object({
-  accountId: z.uuid().describe("Account ID to associate the transactions with"),
+  accountId: z
+    .uuid()
+    .transform(toId)
+    .describe("Account ID to associate the transactions with"),
   date: z.iso
     .date()
     .transform(toDateString)
@@ -64,6 +68,7 @@ const inputSchema = z.object({
         amount: z.number().positive().describe("Leg amount"),
         categoryId: z
           .uuid()
+          .transform(toId)
           .optional()
           .describe("Category ID to associate this leg with"),
         description: z
@@ -98,7 +103,7 @@ first for A and B, and second for C and D.
 
 export function createCreateCompoundTransactionTool(deps: {
   transactionService: TransactionService;
-  userId: string;
+  userId: Id;
 }): Tool<CreateCompoundTransactionServiceInput & { guideTokens: string[] }> {
   return {
     name: "create_compound_transaction",

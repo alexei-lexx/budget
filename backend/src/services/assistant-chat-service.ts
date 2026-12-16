@@ -1,21 +1,21 @@
-import { randomUUID } from "crypto";
 import { Result } from "effect";
 import { ChatMessage, ChatMessageRole } from "../models/chat-message";
 import { ModelError } from "../models/model-error";
 import { AgentMessage, AgentTraceMessage } from "../ports/agent-types";
 import { ChatMessageRepository } from "../ports/chat-message-repository";
+import { Id, generateId } from "../types/id";
 import { AssistantService } from "./assistant-service";
 
 export interface AssistantChatInput {
   question: string;
   isVoiceInput?: boolean;
-  sessionId?: string;
+  sessionId?: Id;
 }
 
 interface AssistantChatData {
   agentTrace: AgentTraceMessage[];
   answer: string;
-  sessionId: string;
+  sessionId: Id;
 }
 
 // sessionId is included on both success and failure
@@ -24,7 +24,7 @@ interface AssistantChatData {
 interface AssistantChatError {
   agentTrace: AgentTraceMessage[];
   message: string;
-  sessionId: string;
+  sessionId: Id;
 }
 
 export type AssistantChatOutput = Result.Result<
@@ -33,7 +33,7 @@ export type AssistantChatOutput = Result.Result<
 >;
 
 export interface AssistantChatService {
-  call(userId: string, input: AssistantChatInput): Promise<AssistantChatOutput>;
+  call(userId: Id, input: AssistantChatInput): Promise<AssistantChatOutput>;
 }
 
 export class AssistantChatServiceImpl implements AssistantChatService {
@@ -55,10 +55,10 @@ export class AssistantChatServiceImpl implements AssistantChatService {
   }
 
   async call(
-    userId: string,
+    userId: Id,
     input: AssistantChatInput,
   ): Promise<AssistantChatOutput> {
-    const sessionId = input.sessionId || randomUUID();
+    const sessionId = input.sessionId ?? generateId();
 
     // Load history for this session
     const recentMessages =

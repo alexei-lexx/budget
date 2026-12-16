@@ -11,6 +11,7 @@ import {
   validateDateRange,
 } from "../../services/date-range-policy";
 import { DateString, toDateString } from "../../types/date-string";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -27,8 +28,8 @@ export async function getTransactions(
   }: {
     startDate: DateString;
     endDate: DateString;
-    accountIds?: string[];
-    categoryIds?: string[];
+    accountIds?: Id[];
+    categoryIds?: Id[];
     types?: TransactionType[];
     guideTokens: string[];
   },
@@ -37,7 +38,7 @@ export async function getTransactions(
     userId,
   }: {
     transactionRepository: TransactionRepository;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<TransactionDto[], string>> {
   const verification = verifyGuideTokens({
@@ -76,11 +77,11 @@ const inputSchema = z.object({
       "End date for filtering transactions (inclusive). Date format: YYYY-MM-DD",
     ),
   accountIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Account IDs to filter transactions by (one or more)"),
   categoryIds: z
-    .array(z.string())
+    .array(z.string().min(1).transform(toId))
     .optional()
     .describe("Category IDs to filter transactions by (one or more)"),
   types: z
@@ -100,12 +101,12 @@ The given date range must not exceed ${MAX_DATE_RANGE_DAYS} days.
 
 export function createGetTransactionsTool(deps: {
   transactionRepository: TransactionRepository;
-  userId: string;
+  userId: Id;
 }): Tool<{
   startDate: string;
   endDate: string;
-  accountIds?: string[];
-  categoryIds?: string[];
+  accountIds?: Id[];
+  categoryIds?: Id[];
   types?: TransactionType[];
   guideTokens: string[];
 }> {

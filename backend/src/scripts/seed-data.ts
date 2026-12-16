@@ -8,6 +8,7 @@ import {
   resolveUserService,
 } from "../dependencies";
 import { toDateString } from "../types/date-string";
+import { Id } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { normalizeAndValidateEmail } from "../utils/email";
@@ -50,7 +51,7 @@ async function truncateTables(): Promise<void> {
 /**
  * Create 2 sample accounts (EUR)
  */
-async function createAccounts(userId: string): Promise<string[]> {
+async function createAccounts(userId: Id): Promise<Id[]> {
   console.log("Creating 2 sample accounts (EUR)...");
 
   const accountsConfig = [
@@ -66,7 +67,7 @@ async function createAccounts(userId: string): Promise<string[]> {
     },
   ];
 
-  const accountIds: string[] = [];
+  const accountIds: Id[] = [];
   for (const config of accountsConfig) {
     const account = unwrapResultOrThrowAs(
       await accountService.create({
@@ -87,18 +88,18 @@ async function createAccounts(userId: string): Promise<string[]> {
 /**
  * Create 3 income and 3 expense categories
  */
-async function createCategories(userId: string): Promise<{
-  income: string[];
-  expense: string[];
+async function createCategories(userId: Id): Promise<{
+  income: Id[];
+  expense: Id[];
 }> {
   console.log("Creating 6 sample categories (3 income, 3 expense)...");
 
   const incomeNames = ["Salary", "Freelance Work", "Investment Returns"];
   const expenseNames = ["Groceries", "Utilities", "Entertainment"];
 
-  const categoryIds = {
-    income: [] as string[],
-    expense: [] as string[],
+  const categoryIds: { income: Id[]; expense: Id[] } = {
+    income: [],
+    expense: [],
   };
 
   // Create income categories
@@ -148,9 +149,9 @@ function pickRandom<T>(items: readonly T[]): T {
 }
 
 async function createTransactions(
-  userId: string,
-  accountIds: string[],
-  categoryIds: { income: string[]; expense: string[] },
+  userId: Id,
+  accountIds: Id[],
+  categoryIds: { income: Id[]; expense: Id[] },
 ): Promise<void> {
   console.log("Creating sample transactions for current and previous month...");
 

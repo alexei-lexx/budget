@@ -1,5 +1,5 @@
-import { randomUUID } from "crypto";
 import { DateTimeString, toDateTimeString } from "../types/date-time-string";
+import { Id, generateId } from "../types/id";
 import { ModelError } from "./model-error";
 
 export const DEFAULT_CHAT_HISTORY_MAX_MESSAGES = 20;
@@ -10,9 +10,9 @@ export type ChatMessageRole = (typeof CHAT_MESSAGE_ROLES)[number];
 
 // Plain data shape.
 export interface ChatMessageData {
-  id: string;
-  userId: string;
-  sessionId: string; // UUID or `${botId}#${chatId}` for Telegram messages
+  id: Id;
+  userId: Id;
+  sessionId: Id; // UUID or `${botId}#${chatId}` for Telegram messages
   role: ChatMessageRole;
   content: string;
   createdAt: DateTimeString;
@@ -56,7 +56,7 @@ export class ChatMessage implements ChatMessageData {
 
   static create(
     input: CreateChatMessageInput,
-    { idGenerator = randomUUID }: { idGenerator?: () => string } = {},
+    { idGenerator = generateId }: { idGenerator?: () => Id } = {},
   ): ChatMessage {
     const now = new Date();
     const createdAt = toDateTimeString(now.toISOString());
@@ -91,10 +91,6 @@ export class ChatMessage implements ChatMessageData {
   }
 
   private assertInvariants(): void {
-    if (!this.sessionId) {
-      throw new ModelError("Chat message session ID is required");
-    }
-
     if (!this.content) {
       throw new ModelError("Chat message content is required");
     }
@@ -107,8 +103,8 @@ export class ChatMessage implements ChatMessageData {
 }
 
 export interface CreateChatMessageInput {
-  userId: string;
-  sessionId: string;
+  userId: Id;
+  sessionId: Id;
   role: ChatMessageRole;
   content: string;
   ttlSeconds: number;

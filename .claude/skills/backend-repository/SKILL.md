@@ -26,7 +26,7 @@ The **Repository Pattern** abstracts data storage behind a collection-like inter
 
 **Portable queries** — use only operations reproducible across popular SQL and NoSQL databases. Avoid vendor-specific features.
 
-**Input validation** — check only what's needed to execute the DB call: required parameters are present, operands are valid (e.g. IDs are non-empty).
+**Input validation** — check only what's needed to execute the DB call: required parameters are present, operands are valid. Type IDs as `Id`, which is never empty, so do not check IDs for empty values.
 
 **Configuration injection** — inject configuration values (table name, TTL, etc.) via the constructor. Never read env vars inside the class. The composition root (`dependencies.ts`) is the only place that reads env vars and passes them in as primitives.
 
@@ -39,7 +39,7 @@ The **Repository Pattern** abstracts data storage behind a collection-like inter
 **Selector pattern** — group identity/scoping fields in a `selector` object as the first argument. Query modifiers (`limit`, `offset`, `sortOrder`) are separate arguments after the selector.
 
 ```typescript
-findManyByParentId(selector: { userId: string; parentId: string }): Promise<Entity[]>;
+findManyByParentId(selector: { userId: Id; parentId: Id }): Promise<Entity[]>;
 ```
 
 **Write method naming prefixes**: `create` for insert, `update` for update, `archive` for soft-delete, `delete` for hard-delete.

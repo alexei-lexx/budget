@@ -1,4 +1,4 @@
-import { GraphQLError } from "graphql";
+import { toId } from "../../types/id";
 import {
   MutationCreateAccountArgs,
   MutationDeleteAccountArgs,
@@ -57,7 +57,7 @@ export const accountResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.accountService.update(id, user.id, {
+      const result = await context.accountService.update(toId(id), user.id, {
         ...updateData,
         currency: updateData.currency ?? undefined,
         initialBalance: updateData.initialBalance ?? undefined,
@@ -71,15 +71,11 @@ export const accountResolvers = {
       args: MutationDeleteAccountArgs,
       context: GraphQLContext,
     ) => {
-      const { id } = args;
-
-      // Validate input
-      if (!id) {
-        throw new GraphQLError("Account ID is required");
-      }
-
       const user = await getAuthenticatedUser(context);
-      const result = await context.accountService.delete(id, user.id);
+      const result = await context.accountService.delete(
+        toId(args.id),
+        user.id,
+      );
 
       getOrThrowBadRequest(result);
 

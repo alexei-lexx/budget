@@ -9,6 +9,7 @@ import {
 } from "../../models/transaction";
 import { dateToDateString } from "../../types/date-string";
 import { toDateTimeString } from "../../types/date-time-string";
+import { generateId } from "../../types/id";
 import { fakeAccount } from "./account-fakes";
 
 /**
@@ -52,16 +53,16 @@ export const fakeTransaction = (
   const isTransfer = type === "TRANSFER_IN" || type === "TRANSFER_OUT";
 
   return Transaction.fromPersistence({
-    id: faker.string.uuid(),
-    userId: faker.string.uuid(),
-    accountId: faker.string.uuid(),
-    categoryId: isTransfer ? undefined : faker.string.uuid(),
+    id: generateId(),
+    userId: generateId(),
+    accountId: generateId(),
+    categoryId: isTransfer ? undefined : generateId(),
     amount: faker.number.float({ min: 1, max: 1000, fractionDigits: 2 }),
     type,
     currency: faker.helpers.arrayElement(["EUR", "USD"]),
     date: dateToDateString(faker.date.recent()),
     description: faker.commerce.product(),
-    transferId: isTransfer ? faker.string.uuid() : undefined,
+    transferId: isTransfer ? generateId() : undefined,
     isArchived: false,
     // Randomized to surface tests that wrongly assume a specific version.
     version: faker.number.int({ min: 1, max: 100 }),
@@ -94,7 +95,7 @@ export const fakeTransferIn = (
 export const fakeCreateTransactionInput = (
   overrides: Partial<CreateTransactionInput> = {},
 ): CreateTransactionInput => {
-  const userId = overrides.userId ?? faker.string.uuid();
+  const userId = overrides.userId ?? generateId();
   const account = overrides.account ?? fakeAccount({ userId });
 
   return {
@@ -112,8 +113,8 @@ export const fakeTransactionPattern = (
   overrides: Partial<TransactionPattern> = {},
 ): TransactionPattern => {
   return {
-    accountId: faker.string.uuid(),
-    categoryId: faker.string.uuid(),
+    accountId: generateId(),
+    categoryId: generateId(),
     ...overrides,
   };
 };

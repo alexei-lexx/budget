@@ -6,15 +6,16 @@ import { TransactionRepository } from "../../ports/transaction-repository";
 import { fakeExpense } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../../types/date-string";
+import { Id, generateId, toId } from "../../types/id";
 import { getTransactions } from "./get-transactions";
 import { GUIDES } from "./guides";
 
 describe("getTransactions", () => {
   let mockTransactionRepository: Mocked<TransactionRepository>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   let deps: {
     transactionRepository: Mocked<TransactionRepository>;
-    userId: string;
+    userId: Id;
   };
 
   const validGuideToken = GUIDES.basics.token;
@@ -59,8 +60,8 @@ describe("getTransactions", () => {
       {
         startDate: toDateString("2026-01-01"),
         endDate: toDateString("2026-01-31"),
-        accountIds: ["account-1"],
-        categoryIds: ["category-1"],
+        accountIds: [toId("account-1")],
+        categoryIds: [toId("category-1")],
         types: ["EXPENSE"],
         guideTokens: [validGuideToken],
       },
@@ -81,8 +82,8 @@ describe("getTransactions", () => {
   it("returns transaction details", async () => {
     // Arrange
     const transaction = fakeExpense({
-      accountId: "account-1",
-      categoryId: "category-1",
+      accountId: toId("account-1"),
+      categoryId: toId("category-1"),
       amount: 42,
       currency: "USD",
       date: toDateString("2026-01-15"),

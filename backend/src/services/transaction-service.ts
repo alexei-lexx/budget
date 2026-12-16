@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { Result } from "effect";
 import { Account } from "../models/account";
 import { Category } from "../models/category";
@@ -19,6 +18,7 @@ import {
   TransactionRepository,
 } from "../ports/transaction-repository";
 import { DateString } from "../types/date-string";
+import { Id, generateId } from "../types/id";
 import {
   MAX_PAGE_SIZE,
   MIN_PAGE_SIZE,
@@ -40,9 +40,9 @@ export const DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE = 100;
  * Service layer input for creating transactions
  */
 export interface CreateTransactionServiceInput {
-  accountId: string;
+  accountId: Id;
   amount: number;
-  categoryId?: string;
+  categoryId?: Id;
   date: DateString;
   description?: string;
   type: NonTransferTransactionType; // INCOME, EXPENSE, or REFUND
@@ -53,12 +53,12 @@ export interface CreateTransactionServiceInput {
  */
 export interface CreateCompoundTransactionServiceInput {
   type: NonTransferTransactionType;
-  accountId: string;
+  accountId: Id;
   date: DateString;
   expectedTotal: number;
   legs: {
     amount: number;
-    categoryId?: string;
+    categoryId?: Id;
     description?: string;
   }[];
 }
@@ -69,7 +69,7 @@ export interface CreateCompoundTransactionServiceInput {
 export type UpdateTransactionServiceInput = Partial<
   Omit<CreateTransactionServiceInput, "categoryId" | "description">
 > & {
-  categoryId?: string | null; // Allow null to remove category association
+  categoryId?: Id | null; // Allow null to remove category association
   description?: string | null; // Allow null to clear description
 };
 
@@ -79,45 +79,39 @@ export interface EnrichedTransactionPattern extends TransactionPattern {
 }
 
 export interface TransactionService {
-  getById(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Transaction, string>>;
+  getById(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
   findManyPaginated(
-    userId: string,
+    userId: Id,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
   ): Promise<Result.Result<TransactionConnection, string>>;
   computePatterns(
-    userId: string,
+    userId: Id,
     type: TransactionPatternType,
     limit?: number | null,
     sampleSize?: number,
   ): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
   searchDescriptions(
-    userId: string,
+    userId: Id,
     searchText: string,
     limit?: number | null,
     sampleSize?: number,
   ): Promise<Result.Result<string[], string>>;
   create(
     input: CreateTransactionServiceInput,
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<Transaction, string>>;
   createCompound(
     input: CreateCompoundTransactionServiceInput,
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<Transaction[], string>>;
 
   update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateTransactionServiceInput,
   ): Promise<Result.Result<Transaction, string>>;
-  delete(
-    id: string,
-    userId: string,
-  ): Promise<Result.Result<Transaction, string>>;
+  delete(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
 }
 
 /**
@@ -149,8 +143,8 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns The retrieved transaction, or a failure reason
    */
   async getById(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
   ): Promise<Result.Result<Transaction, string>> {
     const transaction = await this.transactionRepository.findOneById({
       id,
@@ -170,7 +164,7 @@ export class TransactionServiceImpl implements TransactionService {
    */
   async create(
     input: CreateTransactionServiceInput,
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<Transaction, string>> {
     const account = await this.accountRepository.findOneById({
       id: input.accountId,
@@ -237,7 +231,7 @@ export class TransactionServiceImpl implements TransactionService {
    */
   async createCompound(
     input: CreateCompoundTransactionServiceInput,
-    userId: string,
+    userId: Id,
   ): Promise<Result.Result<Transaction[], string>> {
     const { legs } = input;
 
@@ -263,7 +257,7 @@ export class TransactionServiceImpl implements TransactionService {
       return Result.fail(accountResult.failure);
     const account = accountResult.success;
 
-    const compoundTransactionId = randomUUID();
+    const compoundTransactionId = generateId();
 
     const transactionsToCreate: Transaction[] = [];
 
@@ -324,7 +318,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns Paginated transaction results with cursor information, or a failure reason
    */
   async findManyPaginated(
-    userId: string,
+    userId: Id,
     pagination?: PaginationInput,
     filters?: TransactionFilterInput,
   ): Promise<Result.Result<TransactionConnection, string>> {
@@ -363,8 +357,8 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns The updated transaction, or a failure reason
    */
   async update(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
     input: UpdateTransactionServiceInput,
   ): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
@@ -470,8 +464,8 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns The archived transaction, or a failure reason
    */
   async delete(
-    id: string,
-    userId: string,
+    id: Id,
+    userId: Id,
   ): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
     const existingTransaction = await this.transactionRepository.findOneById({
@@ -536,7 +530,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns Validated patterns with full account and category objects, or a failure reason
    */
   async computePatterns(
-    userId: string,
+    userId: Id,
     type: TransactionPatternType,
     limit?: number | null,
     sampleSize = 100,
@@ -605,7 +599,7 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns Descriptions ordered by frequency (most frequent first), or a failure reason
    */
   async searchDescriptions(
-    userId: string,
+    userId: Id,
     searchText: string,
     limit?: number | null,
     sampleSize = DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE,
@@ -661,8 +655,8 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns The validated account, or a failure reason
    */
   private async validateAccount(
-    accountId: string,
-    userId: string,
+    accountId: Id,
+    userId: Id,
   ): Promise<Result.Result<Account, string>> {
     const account = await this.accountRepository.findOneById({
       id: accountId,
@@ -683,8 +677,8 @@ export class TransactionServiceImpl implements TransactionService {
    * @returns The validated category (or null if not provided), or a failure reason
    */
   private async validateCategory(
-    categoryId: string | undefined | null,
-    userId: string,
+    categoryId: Id | undefined | null,
+    userId: Id,
   ): Promise<Result.Result<Category | null, string>> {
     if (!categoryId) {
       return Result.succeed(null);

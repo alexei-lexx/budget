@@ -7,6 +7,7 @@ import {
   UpdateCategoryInput,
 } from "../../models/category";
 import { CategoryService } from "../../services/category-service";
+import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -20,7 +21,7 @@ export async function updateCategory(
     excludeFromReports,
     guideTokens,
   }: {
-    id: string;
+    id: Id;
     name?: string;
     type?: CategoryType;
     excludeFromReports?: boolean;
@@ -31,7 +32,7 @@ export async function updateCategory(
     userId,
   }: {
     categoryService: CategoryService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<CategoryDto, string>> {
   const verification = verifyGuideTokens({
@@ -52,7 +53,7 @@ export async function updateCategory(
 }
 
 const inputSchema = z.object({
-  id: z.uuid().describe("Category ID to update"),
+  id: z.uuid().transform(toId).describe("Category ID to update"),
   name: z.string().optional().describe("New category name"),
   type: z.enum(CATEGORY_TYPES).optional().describe("New category type"),
   excludeFromReports: z
@@ -77,9 +78,9 @@ Archived categories are not considered — reusing an archived category's name i
 
 export function createUpdateCategoryTool(deps: {
   categoryService: CategoryService;
-  userId: string;
+  userId: Id;
 }): Tool<{
-  id: string;
+  id: Id;
   name?: string;
   type?: CategoryType;
   excludeFromReports?: boolean;

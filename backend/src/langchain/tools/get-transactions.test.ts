@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
@@ -11,11 +10,12 @@ import {
 } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../../types/date-string";
+import { generateId, toId } from "../../types/id";
 import { createGetTransactionsTool } from "./get-transactions";
 
 describe("createGetTransactionsTool", () => {
   let mockTransactionRepository: Mocked<TransactionRepository>;
-  const userId = faker.string.uuid();
+  const userId = generateId();
 
   beforeEach(() => {
     mockTransactionRepository = createMockTransactionRepository();
@@ -98,18 +98,18 @@ describe("createGetTransactionsTool", () => {
   it("returns required fields only", async () => {
     const transactions = [
       fakeExpense({
-        id: "transaction1",
-        accountId: "account1",
-        categoryId: "category1",
+        id: toId("transaction1"),
+        accountId: toId("account1"),
+        categoryId: toId("category1"),
         amount: 50,
         currency: "USD",
         date: toDateString("2024-01-15"),
         description: "Grocery shopping",
       }),
       fakeIncome({
-        id: "transaction2",
-        accountId: "account2",
-        categoryId: "category2",
+        id: toId("transaction2"),
+        accountId: toId("account2"),
+        categoryId: toId("category2"),
         amount: 1000,
         currency: "USD",
         date: toDateString("2024-01-20"),
@@ -155,7 +155,7 @@ describe("createGetTransactionsTool", () => {
   });
 
   it("filters by accountIds", async () => {
-    const accountId = faker.string.uuid();
+    const accountId = generateId();
     mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
     const transactionsTool = createGetTransactionsTool({
@@ -182,7 +182,7 @@ describe("createGetTransactionsTool", () => {
   });
 
   it("filters by categoryIds", async () => {
-    const categoryId = faker.string.uuid();
+    const categoryId = generateId();
     mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
     const transactionsTool = createGetTransactionsTool({
@@ -232,8 +232,8 @@ describe("createGetTransactionsTool", () => {
   });
 
   it("filters by accountIds, categoryIds, and types", async () => {
-    const accountId = faker.string.uuid();
-    const categoryId = faker.string.uuid();
+    const accountId = generateId();
+    const categoryId = generateId();
     const types = [TransactionType.EXPENSE, TransactionType.INCOME];
     mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 

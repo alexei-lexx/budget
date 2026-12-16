@@ -1,10 +1,11 @@
 import { Result } from "effect";
 import { AccountRepository } from "../ports/account-repository";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
+import { Id } from "../types/id";
 
 export interface CurrencyService {
   computeSupportedCurrencies(params: {
-    userId: string;
+    userId: Id;
   }): Promise<Result.Result<string[], string>>;
 }
 
@@ -14,7 +15,7 @@ export class CurrencyServiceImpl implements CurrencyService {
   async computeSupportedCurrencies({
     userId,
   }: {
-    userId: string;
+    userId: Id;
   }): Promise<Result.Result<string[], string>> {
     const accounts = await this.accountRepository.findManyByUserId(userId);
 

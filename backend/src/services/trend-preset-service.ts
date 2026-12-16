@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { CreateTrendPresetInput, TrendPreset } from "../models/trend-preset";
 import { TrendPresetRepository } from "../ports/trend-preset-repository";
+import { Id } from "../types/id";
 
 export type CreateTrendPresetServiceInput = Omit<
   CreateTrendPresetInput,
@@ -14,9 +15,7 @@ export type CreateTrendPresetServiceInput = Omit<
 export class TrendPresetService {
   constructor(private trendPresetRepository: TrendPresetRepository) {}
 
-  async findMany(
-    userId: string,
-  ): Promise<Result.Result<TrendPreset[], string>> {
+  async findMany(userId: Id): Promise<Result.Result<TrendPreset[], string>> {
     const trendPresets =
       await this.trendPresetRepository.findManyByUserId(userId);
 
@@ -24,7 +23,7 @@ export class TrendPresetService {
   }
 
   async create(
-    userId: string,
+    userId: Id,
     input: CreateTrendPresetServiceInput,
   ): Promise<Result.Result<TrendPreset, string>> {
     const trendPresetResult = Result.try({
@@ -41,10 +40,7 @@ export class TrendPresetService {
     return Result.succeed(trendPreset);
   }
 
-  async delete(
-    userId: string,
-    id: string,
-  ): Promise<Result.Result<boolean, string>> {
+  async delete(userId: Id, id: Id): Promise<Result.Result<boolean, string>> {
     await this.trendPresetRepository.deleteOneById({ id, userId });
     return Result.succeed(true);
   }

@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCreateTrendPresetInput,
   fakeTrendPreset,
 } from "../test-utils/models/trend-preset-fakes";
+import { generateId, toId } from "../types/id";
 import { ModelError } from "./model-error";
 import { TrendPreset } from "./trend-preset";
 
@@ -21,19 +21,19 @@ describe("TrendPreset", () => {
 
     it("builds trend preset with all fields populated", () => {
       // Arrange
-      const userId = faker.string.uuid();
+      const userId = generateId();
       const input = fakeCreateTrendPresetInput({
         userId,
         periodUnit: "MONTH",
         lookback: 6,
         currency: "EUR",
-        categoryIds: ["category-1", "category-2"],
+        categoryIds: [toId("category-1"), toId("category-2")],
         includeUncategorized: true,
       });
 
       // Act
       const result = TrendPreset.create(input, {
-        idGenerator: () => "fixed-uuid",
+        idGenerator: () => toId("fixed-uuid"),
       });
 
       // Assert

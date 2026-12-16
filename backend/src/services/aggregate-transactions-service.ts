@@ -4,17 +4,18 @@ import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
 import { TransactionRepository } from "../ports/transaction-repository";
 import { DateString } from "../types/date-string";
+import { Id } from "../types/id";
 import { validateDateRange } from "./date-range-policy";
 
 export const AGGREGATE_GROUP_BY = ["ACCOUNT", "CATEGORY", "MONTH"] as const;
 export type AggregateGroupBy = (typeof AGGREGATE_GROUP_BY)[number];
 
 export interface AggregateTransactionsInput {
-  userId: string;
+  userId: Id;
   startDate: DateString;
   endDate: DateString;
-  accountIds?: string[];
-  categoryIds?: string[];
+  accountIds?: Id[];
+  categoryIds?: Id[];
   includeUncategorized?: true;
   types?: TransactionType[];
   includeTransactionsExcludedFromReports: boolean;
@@ -24,8 +25,8 @@ export interface AggregateTransactionsInput {
 interface AggregateTransactionsItem {
   type: TransactionType;
   currency: string;
-  accountId?: string;
-  categoryId?: string | null;
+  accountId?: Id;
+  categoryId?: Id | null;
   month?: string;
   sum: number;
   count: number;
@@ -108,7 +109,7 @@ export class AggregateTransactionsServiceImpl implements AggregateTransactionsSe
     return Result.succeed(this.bucket(includedTransactions, groupBy));
   }
 
-  private async findExcludedCategoryIds(userId: string): Promise<Set<string>> {
+  private async findExcludedCategoryIds(userId: Id): Promise<Set<string>> {
     const categories =
       await this.categoryRepository.findManyWithArchivedByUserId(userId);
 

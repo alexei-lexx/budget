@@ -4,13 +4,14 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
+import { Id, generateId } from "../../types/id";
 import { GUIDES } from "./guides";
 import { updateAccount } from "./update-account";
 
 describe("updateAccount", () => {
   let mockAccountService: Mocked<AccountService>;
-  const userId = faker.string.uuid();
-  let deps: { accountService: Mocked<AccountService>; userId: string };
+  const userId = generateId();
+  let deps: { accountService: Mocked<AccountService>; userId: Id };
 
   const validGuideToken = GUIDES.basics.token;
 
@@ -59,7 +60,7 @@ describe("updateAccount", () => {
 
   it("passes only supplied fields to service", async () => {
     // Arrange
-    const accountId = faker.string.uuid();
+    const accountId = generateId();
     // Persists and returns updated account
     mockAccountService.update.mockResolvedValue(Result.succeed(fakeAccount()));
 
@@ -80,7 +81,7 @@ describe("updateAccount", () => {
   it("rejects without valid basics guide token and does not call service", async () => {
     // Act
     const result = await updateAccount(
-      { id: faker.string.uuid(), name: "Renamed Only", guideTokens: [] },
+      { id: generateId(), name: "Renamed Only", guideTokens: [] },
       deps,
     );
 
@@ -96,7 +97,7 @@ describe("updateAccount", () => {
   it("does not disclose valid guide token in rejection message", async () => {
     // Act
     const result = await updateAccount(
-      { id: faker.string.uuid(), name: "Renamed Only", guideTokens: [] },
+      { id: generateId(), name: "Renamed Only", guideTokens: [] },
       deps,
     );
 
@@ -118,7 +119,7 @@ describe("updateAccount", () => {
     // Act
     const result = await updateAccount(
       {
-        id: faker.string.uuid(),
+        id: generateId(),
         name: "Renamed Account",
         guideTokens: [validGuideToken],
       },
@@ -138,7 +139,7 @@ describe("updateAccount", () => {
     // Act
     const promise = updateAccount(
       {
-        id: faker.string.uuid(),
+        id: generateId(),
         name: "Renamed Account",
         guideTokens: [validGuideToken],
       },

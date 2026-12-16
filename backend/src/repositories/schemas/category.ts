@@ -2,10 +2,11 @@ import { z } from "zod";
 import type { CategoryData } from "../../models/category";
 import { CATEGORY_TYPES } from "../../models/category";
 import { toDateTimeString } from "../../types/date-time-string";
+import { toId } from "../../types/id";
 
 export const categoryDataSchema = z.object({
-  userId: z.uuid(),
-  id: z.uuid(),
+  userId: z.uuid().transform(toId),
+  id: z.uuid().transform(toId),
   name: z.string().min(1),
   type: z.enum(CATEGORY_TYPES),
   excludeFromReports: z.boolean(),

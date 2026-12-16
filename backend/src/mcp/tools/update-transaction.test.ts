@@ -7,13 +7,14 @@ import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateString } from "../../types/date-string";
+import { Id, generateId, toId } from "../../types/id";
 import { GUIDES } from "./guides";
 import { updateTransaction } from "./update-transaction";
 
 describe("updateTransaction", () => {
   let mockTransactionService: Mocked<TransactionService>;
-  const userId = faker.string.uuid();
-  let deps: { transactionService: Mocked<TransactionService>; userId: string };
+  const userId = generateId();
+  let deps: { transactionService: Mocked<TransactionService>; userId: Id };
 
   const validGuideToken = GUIDES.basics.token;
 
@@ -32,10 +33,10 @@ describe("updateTransaction", () => {
     // Act
     const result = await updateTransaction(
       {
-        id: "transaction-id-123",
-        accountId: "account-id-456",
+        id: toId("transaction-id-123"),
+        accountId: toId("account-id-456"),
         amount: 12.34,
-        categoryId: "category-id-789",
+        categoryId: toId("category-id-789"),
         date: "2000-01-02",
         description: "Updated description",
         type: "EXPENSE",
@@ -62,7 +63,7 @@ describe("updateTransaction", () => {
 
   it("passes only supplied fields to service", async () => {
     // Arrange
-    const transactionId = faker.string.uuid();
+    const transactionId = generateId();
     mockTransactionService.update.mockResolvedValue(
       Result.succeed(fakeTransaction()),
     );
@@ -83,7 +84,7 @@ describe("updateTransaction", () => {
 
   it("passes explicit null through for categoryId and description to clear them", async () => {
     // Arrange
-    const transactionId = faker.string.uuid();
+    const transactionId = generateId();
     mockTransactionService.update.mockResolvedValue(
       Result.succeed(fakeTransaction()),
     );
@@ -112,7 +113,7 @@ describe("updateTransaction", () => {
   it("rejects without valid basics guide token and does not call service", async () => {
     // Act
     const result = await updateTransaction(
-      { id: faker.string.uuid(), amount: 20, guideTokens: [] },
+      { id: generateId(), amount: 20, guideTokens: [] },
       deps,
     );
 
@@ -128,7 +129,7 @@ describe("updateTransaction", () => {
   it("does not disclose valid guide token in rejection message", async () => {
     // Act
     const result = await updateTransaction(
-      { id: faker.string.uuid(), amount: 20, guideTokens: [] },
+      { id: generateId(), amount: 20, guideTokens: [] },
       deps,
     );
 
@@ -147,7 +148,7 @@ describe("updateTransaction", () => {
 
     // Act
     const promise = updateTransaction(
-      { id: faker.string.uuid(), amount: 20, guideTokens: [validGuideToken] },
+      { id: generateId(), amount: 20, guideTokens: [validGuideToken] },
       deps,
     );
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../services/category-service";
 import { ENTITY_SCOPES, EntityScope } from "../../types/entity-scope";
+import { Id } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -15,7 +16,7 @@ export async function getCategories(
     userId,
   }: {
     categoryService: CategoryService;
-    userId: string;
+    userId: Id;
   },
 ): Promise<Result.Result<CategoryDto[], string>> {
   const verification = verifyGuideTokens({
@@ -42,7 +43,7 @@ const inputSchema = z.object({
 
 export function createGetCategoriesTool(deps: {
   categoryService: CategoryService;
-  userId: string;
+  userId: Id;
 }): Tool<{ scope: EntityScope; guideTokens: string[] }> {
   return {
     name: "get_categories",

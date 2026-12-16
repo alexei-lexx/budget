@@ -1,4 +1,5 @@
 import { toDateString } from "../../types/date-string";
+import { toId } from "../../types/id";
 import {
   MutationCreateTrendPresetArgs,
   MutationDeleteTrendPresetArgs,
@@ -23,7 +24,7 @@ export const trendsResolvers = {
         lookback: args.input.lookback,
         currency: args.input.currency,
         today: toDateString(args.input.today),
-        categoryIds: args.input.categoryIds ?? undefined,
+        categoryIds: args.input.categoryIds?.map(toId),
         includeUncategorized: args.input.includeUncategorized || undefined,
       });
 
@@ -53,7 +54,7 @@ export const trendsResolvers = {
         periodUnit: args.input.periodUnit,
         lookback: args.input.lookback,
         currency: args.input.currency,
-        categoryIds: args.input.categoryIds ?? undefined,
+        categoryIds: args.input.categoryIds?.map(toId),
         includeUncategorized: args.input.includeUncategorized || undefined,
       });
 
@@ -66,7 +67,10 @@ export const trendsResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.trendPresetService.delete(user.id, args.id);
+      const result = await context.trendPresetService.delete(
+        user.id,
+        toId(args.id),
+      );
 
       getOrThrowBadRequest(result);
 

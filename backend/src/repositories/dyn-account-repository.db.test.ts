@@ -1,5 +1,4 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Account } from "../models/account";
 import {
@@ -8,6 +7,7 @@ import {
 } from "../ports/repository-error";
 import { fakeCreateAccountInput } from "../test-utils/models/account-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { generateId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -15,7 +15,7 @@ import { DynAccountRepository } from "./dyn-account-repository";
 
 describe("DynAccountRepository", () => {
   let repository: DynAccountRepository;
-  const userId = faker.string.uuid();
+  const userId = generateId();
   const tableName = requireEnv("ACCOUNTS_TABLE_NAME");
   const client = createDynamoDBDocumentClient();
 
@@ -54,7 +54,7 @@ describe("DynAccountRepository", () => {
     it("returns null when account does not exist", async () => {
       // Act
       const result = await repository.findOneById({
-        id: faker.string.uuid(),
+        id: generateId(),
         userId,
       });
 
@@ -77,7 +77,7 @@ describe("DynAccountRepository", () => {
 
     it("returns null when account belongs to another user", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       const account = Account.create(
         fakeCreateAccountInput({ userId: otherUserId }),
       );
@@ -88,22 +88,6 @@ describe("DynAccountRepository", () => {
 
       // Assert
       expect(result).toBeNull();
-    });
-
-    // Validation failures
-
-    it("throws when id is missing", async () => {
-      // Act & Assert
-      await expect(repository.findOneById({ id: "", userId })).rejects.toThrow(
-        "Account ID is required",
-      );
-    });
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findOneById({ id: faker.string.uuid(), userId: "" }),
-      ).rejects.toThrow("User ID is required");
     });
   });
 
@@ -146,7 +130,7 @@ describe("DynAccountRepository", () => {
     it("returns null when account does not exist", async () => {
       // Act
       const result = await repository.findOneWithArchivedById({
-        id: faker.string.uuid(),
+        id: generateId(),
         userId,
       });
 
@@ -156,7 +140,7 @@ describe("DynAccountRepository", () => {
 
     it("returns null when account belongs to another user", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       const account = Account.create(
         fakeCreateAccountInput({ userId: otherUserId }),
       );
@@ -171,25 +155,6 @@ describe("DynAccountRepository", () => {
       // Assert
       expect(result).toBeNull();
     });
-
-    // Validation failures
-
-    it("throws when id is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findOneWithArchivedById({ id: "", userId }),
-      ).rejects.toThrow("Account ID is required");
-    });
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findOneWithArchivedById({
-          id: faker.string.uuid(),
-          userId: "",
-        }),
-      ).rejects.toThrow("User ID is required");
-    });
   });
 
   describe("findManyByUserId", () => {
@@ -197,7 +162,7 @@ describe("DynAccountRepository", () => {
 
     it("does not return accounts from other users", async () => {
       // Arrange
-      const otherUserId = faker.string.uuid();
+      const otherUserId = generateId();
       await repository.create(
         Account.create(fakeCreateAccountInput({ userId })),
       );
@@ -211,15 +176,6 @@ describe("DynAccountRepository", () => {
       // Assert
       expect(result).toHaveLength(1);
       expect(result[0]?.userId).toBe(userId);
-    });
-
-    // Validation failures
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(repository.findManyByUserId("")).rejects.toThrow(
-        "User ID is required",
-      );
     });
   });
 
@@ -263,7 +219,7 @@ describe("DynAccountRepository", () => {
 
       // Act
       const result = await repository.findManyWithArchivedByIds({
-        ids: [account.id, faker.string.uuid()],
+        ids: [account.id, generateId()],
         userId,
       });
 
@@ -287,18 +243,6 @@ describe("DynAccountRepository", () => {
       // Assert
       expect(result).toHaveLength(1);
       expect(result[0]?.isArchived).toBe(true);
-    });
-
-    // Validation failures
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(
-        repository.findManyWithArchivedByIds({
-          ids: [faker.string.uuid()],
-          userId: "",
-        }),
-      ).rejects.toThrow("User ID is required");
     });
   });
 
@@ -324,15 +268,6 @@ describe("DynAccountRepository", () => {
       );
       expect(activeResult?.isArchived).toBe(false);
       expect(archivedResult?.isArchived).toBe(true);
-    });
-
-    // Validation failures
-
-    it("throws when userId is missing", async () => {
-      // Act & Assert
-      await expect(repository.findManyWithArchivedByUserId("")).rejects.toThrow(
-        "User ID is required",
-      );
     });
   });
 

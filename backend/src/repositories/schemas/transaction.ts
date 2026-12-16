@@ -3,22 +3,26 @@ import type { TransactionData } from "../../models/transaction";
 import { TransactionType } from "../../models/transaction";
 import { toDateString } from "../../types/date-string";
 import { toDateTimeString } from "../../types/date-time-string";
+import { toId } from "../../types/id";
 import { currencySchema } from "./currency";
 
 // Database item schema: adds createdAtSortable
 export const transactionDbItemSchema = z.object({
-  userId: z.uuid(),
-  id: z.uuid(),
-  accountId: z.uuid(),
-  categoryId: z.uuid().optional(),
+  userId: z.uuid().transform(toId),
+  id: z.uuid().transform(toId),
+  accountId: z.uuid().transform(toId),
+  categoryId: z.uuid().transform(toId).optional(),
   type: z.enum(TransactionType),
   amount: z.number().positive(),
   currency: currencySchema,
   date: z.iso.date().transform(toDateString),
   description: z.string().optional(),
-  transferId: z.uuid().optional(),
+  transferId: z.uuid().transform(toId).optional(),
   compoundTransaction: z
-    .object({ id: z.uuid(), totalAmount: z.number().positive() })
+    .object({
+      id: z.uuid().transform(toId),
+      totalAmount: z.number().positive(),
+    })
     .optional(),
   isArchived: z.boolean(),
   version: z.int().nonnegative(),

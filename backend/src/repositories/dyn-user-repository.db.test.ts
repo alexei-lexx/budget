@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { User } from "../models/user";
 import { fakeCreateUserInput, fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
+import { toId } from "../types/id";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
@@ -197,19 +198,10 @@ describe("DynUserRepository", () => {
 
     it("returns null when id not found", async () => {
       // Act
-      const result = await repository.findOneById("nonexistent-id");
+      const result = await repository.findOneById(toId("nonexistent-id"));
 
       // Assert
       expect(result).toBeNull();
-    });
-
-    // Validation failures
-
-    it("throws when id is empty", async () => {
-      // Act & Assert
-      await expect(repository.findOneById("")).rejects.toMatchObject({
-        message: "User ID is required",
-      });
     });
   });
 

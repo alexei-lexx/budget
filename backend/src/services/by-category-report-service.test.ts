@@ -1,6 +1,4 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
-import { v4 as uuidv4 } from "uuid";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/category-repository";
@@ -15,6 +13,7 @@ import {
 import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
+import { generateId } from "../types/id";
 import { ByCategoryReportService } from "./by-category-report-service";
 
 describe("ByCategoryReportService", () => {
@@ -22,7 +21,7 @@ describe("ByCategoryReportService", () => {
   let mockTransactionRepository: Mocked<TransactionRepository>;
   let mockCategoryRepository: Mocked<CategoryRepository>;
 
-  const userId = uuidv4();
+  const userId = generateId();
 
   beforeEach(() => {
     mockTransactionRepository = createMockTransactionRepository();
@@ -123,7 +122,7 @@ describe("ByCategoryReportService", () => {
 
     it("includes top 5 transactions sorted by amount", async () => {
       // Arrange
-      const categoryId = faker.string.uuid();
+      const categoryId = generateId();
 
       // 7 transactions with different amounts under one category
       const transactions = [
@@ -285,7 +284,7 @@ describe("ByCategoryReportService", () => {
 
     it("treats orphan categories as Uncategorized", async () => {
       // Arrange
-      const orphanCategoryId = uuidv4();
+      const orphanCategoryId = generateId();
 
       // One transaction in orphan category, one transaction without category
       const transactions = [
@@ -517,7 +516,7 @@ describe("ByCategoryReportService", () => {
 
     it("calculates net amount as expenses minus refunds", async () => {
       // Arrange
-      const categoryId = uuidv4();
+      const categoryId = generateId();
       const expenseTransaction = fakeExpense({
         categoryId,
         amount: 1000,
@@ -562,7 +561,7 @@ describe("ByCategoryReportService", () => {
 
     it("returns negative net amount when refunds exceed expenses", async () => {
       // Arrange
-      const categoryId = uuidv4();
+      const categoryId = generateId();
       const refundTransaction = fakeRefund({
         categoryId,
         amount: 300,
@@ -601,7 +600,7 @@ describe("ByCategoryReportService", () => {
 
     it("does not factor refunds for INCOME reports", async () => {
       // Arrange
-      const categoryId = uuidv4();
+      const categoryId = generateId();
       const incomeTransaction = fakeIncome({
         categoryId,
         amount: 500,
@@ -647,7 +646,7 @@ describe("ByCategoryReportService", () => {
 
     it("handles multiple currencies with refunds", async () => {
       // Arrange
-      const categoryId = uuidv4();
+      const categoryId = generateId();
 
       // Expense and refund pairs in two currencies
       const transactions = [

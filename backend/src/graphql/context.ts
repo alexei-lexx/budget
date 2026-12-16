@@ -13,6 +13,7 @@ import { TransactionService } from "../services/transaction-service";
 import { TransferService } from "../services/transfer-service";
 import { TrendPresetService } from "../services/trend-preset-service";
 import { UserService } from "../services/user-service";
+import { Id } from "../types/id";
 import {
   TransactionEmbeddedAccount,
   TransactionEmbeddedCategory,
@@ -33,6 +34,6 @@ export interface GraphQLContext {
   expenseTrendService: ExpenseTrendService;
   trendPresetService: TrendPresetService;
   telegramBotService: TelegramBotService;
-  accountLoader: DataLoader<string, TransactionEmbeddedAccount>;
-  categoryLoader: DataLoader<string, TransactionEmbeddedCategory>;
+  accountLoader: DataLoader<Id, TransactionEmbeddedAccount>;
+  categoryLoader: DataLoader<Id, TransactionEmbeddedCategory>;
 }

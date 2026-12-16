@@ -7,6 +7,7 @@ import {
   AgentTraceMessage,
 } from "../ports/agent-types";
 import { toDateString } from "../types/date-string";
+import { Id } from "../types/id";
 
 export interface AssistantInput {
   question: string;
@@ -20,17 +21,13 @@ type AssistantOutput = Result.Result<
 >;
 
 export interface AssistantService {
-  call(userId: string, input: AssistantInput): Promise<AssistantOutput>;
+  call(userId: Id, input: AssistantInput): Promise<AssistantOutput>;
 }
 
 export class AssistantServiceImpl implements AssistantService {
   constructor(private assistantAgent: Agent<AgentContext>) {}
 
-  async call(userId: string, input: AssistantInput): Promise<AssistantOutput> {
-    if (!userId) {
-      return Result.fail({ message: "User ID is required", agentTrace: [] });
-    }
-
+  async call(userId: Id, input: AssistantInput): Promise<AssistantOutput> {
     const normalizedQuestion = input.question.trim();
     if (!normalizedQuestion) {
       return Result.fail({ message: "Question is required", agentTrace: [] });
