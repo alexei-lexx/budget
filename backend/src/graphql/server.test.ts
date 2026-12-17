@@ -22,7 +22,7 @@ describe("formatGraphQLError", () => {
     // Arrange
     const formattedError = {
       message: "Unauthorized",
-      path: ["accounts"],
+      path: ["field-name-1"],
       extensions: { code: "UNAUTHENTICATED" },
     };
 
@@ -40,7 +40,7 @@ describe("formatGraphQLError", () => {
   it("returns BAD_USER_INPUT for InvalidIdError", () => {
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["deleteAccount"] },
+      { message: "Unexpected error", path: ["field-name-1"] },
       new InvalidIdError(),
       createMockLogger(),
     );
@@ -48,7 +48,7 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "ID must not be empty",
-      path: ["deleteAccount"],
+      path: ["field-name-1"],
       extensions: { code: "BAD_USER_INPUT" },
     });
   });
@@ -84,7 +84,7 @@ describe("formatGraphQLError", () => {
 
     // Act
     const result = formatGraphQLError(
-      { message: "Database connection lost", path: ["accounts"] },
+      { message: "Database connection lost", path: ["field-name-1"] },
       error,
       logger,
     );
@@ -92,11 +92,11 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "Internal server error",
-      path: ["accounts"],
+      path: ["field-name-1"],
       extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
     expect(logger.error).toHaveBeenCalledWith(
-      "GraphQL error at accounts:",
+      "GraphQL error at field-name-1:",
       error,
     );
   });
