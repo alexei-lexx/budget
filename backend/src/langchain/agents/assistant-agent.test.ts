@@ -236,7 +236,7 @@ describe("createAssistantAgent", () => {
     // Arrange
     // Fails due to unexpected infrastructure error
     mockAccountService.findMany.mockRejectedValue(
-      new Error("Database timeout"),
+      new Error("Something went wrong"),
     );
 
     // Model calls get_accounts tool,

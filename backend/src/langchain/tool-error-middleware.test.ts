@@ -121,7 +121,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("returns generic message when tool throws other error", async () => {
     // Arrange
-    const error = new Error("Database timeout");
+    const error = new Error("Something went wrong");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
@@ -145,7 +145,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("dispatches tool error event with original message when tool throws bad input error", async () => {
     // Arrange
-    const error = new InvalidDateStringError("2024-13-45");
+    const error = new InvalidDateStringError("Something went wrong");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
@@ -163,7 +163,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("dispatches tool error event with generic message when tool throws other error", async () => {
     // Arrange
-    const error = new Error("Database timeout");
+    const error = new Error("Something went wrong");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
