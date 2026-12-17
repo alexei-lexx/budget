@@ -2,13 +2,13 @@ import { dispatchCustomEvent } from "@langchain/core/callbacks/dispatch";
 import { ToolInputParsingException } from "@langchain/core/tools";
 import { ToolInvocationError, toolErrorMiddleware } from "langchain";
 import { Logger } from "../ports/providers/logger";
-import { isUserFacingError } from "../services/user-facing-error";
+import { isBadInputError } from "../utils/is-bad-input-error";
 
 // Name of the custom callback event that carries
 // the tool name and the error text that the model receives
 export const TOOL_ERROR_EVENT_NAME = "tool_error";
 
-// Exposes user-facing error messages and tool input validation errors
+// Exposes bad input error messages and tool input validation errors
 // to the model so it can self-correct.
 // Logs everything else and returns a generic message instead,
 // so internal error details never reach the LLM.
@@ -27,7 +27,7 @@ export const createToolUserFacingErrorMiddleware = (logger: Logger) =>
         error.toolError instanceof ToolInputParsingException
       ) {
         message = error.toolError.message;
-      } else if (isUserFacingError(error)) {
+      } else if (isBadInputError(error)) {
         message = error.message;
       } else {
         logger.error(`Error in ${toolName} tool:`, error);

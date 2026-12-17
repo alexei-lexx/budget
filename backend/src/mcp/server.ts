@@ -7,7 +7,7 @@ import { AccountService } from "../ports/services/account-service";
 import { AggregateTransactionsService } from "../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../ports/services/category-service";
 import { TransactionService } from "../ports/services/transaction-service";
-import { isUserFacingError } from "../services/user-facing-error";
+import { isBadInputError } from "../utils/is-bad-input-error";
 import { authenticateMcpToken } from "./auth";
 import { createAggregateTransactionsTool } from "./tools/aggregate-transactions";
 import { createCreateAccountTool } from "./tools/create-account";
@@ -87,8 +87,8 @@ export async function createAuthenticatedMcpServer(
         try {
           return toToolResult(await tool.run(input));
         } catch (error) {
-          // Expose user-facing error messages to the user
-          if (isUserFacingError(error)) {
+          // Expose bad input error messages to the user
+          if (isBadInputError(error)) {
             return toToolResult(Result.fail(error.message));
           }
 

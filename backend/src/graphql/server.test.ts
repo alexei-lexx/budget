@@ -53,20 +53,28 @@ describe("formatGraphQLError", () => {
     });
   });
 
-  it("returns BAD_REQUEST for ModelError", () => {
+  it("returns INTERNAL_SERVER_ERROR for ModelError", () => {
+    // Arrange
+    const logger = createMockLogger();
+    const error = new ModelError("Ledger lookup did not return account");
+
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["createAccount"] },
-      new ModelError("Account name must not be empty"),
-      createMockLogger(),
+      { message: "Unexpected error", path: ["createTransaction"] },
+      error,
+      logger,
     );
 
     // Assert
     expect(result).toEqual({
-      message: "Account name must not be empty",
-      path: ["createAccount"],
-      extensions: { code: "BAD_REQUEST" },
+      message: "Internal server error",
+      path: ["createTransaction"],
+      extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
+    expect(logger.error).toHaveBeenCalledWith(
+      "GraphQL error at createTransaction:",
+      error,
+    );
   });
 
   it("returns INTERNAL_SERVER_ERROR for internal error", () => {

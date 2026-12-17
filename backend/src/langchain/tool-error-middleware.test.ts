@@ -8,6 +8,7 @@ import { ModelError } from "../models/model-error";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { InvalidDateStringError } from "../types/date-string";
 import { InvalidDateTimeStringError } from "../types/date-time-string";
+import { InvalidIdError } from "../types/id";
 import {
   TOOL_ERROR_EVENT_NAME,
   createToolUserFacingErrorMiddleware,
@@ -69,13 +70,13 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   // Dependency failures
 
-  it("returns original message when tool throws user-facing error", async () => {
+  it("returns original message when tool throws bad input error", async () => {
     // Arrange
-    // Randomly picks among error types considered user-facing
+    // Randomly picks among bad input error types
     const error = faker.helpers.arrayElement([
-      new ModelError("Something went wrong"),
       new InvalidDateStringError("Something went wrong"),
       new InvalidDateTimeStringError("Something went wrong"),
+      new InvalidIdError(),
     ]);
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
@@ -87,14 +88,38 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
     // Assert
     expect(result).toMatchObject({
-      content: expect.stringContaining("Something went wrong"),
+      content: expect.stringContaining(error.message),
       name: "tool-name-1",
       status: "error",
       tool_call_id: "tool-call-1",
     });
   });
 
-  it("returns generic message when tool throws non-user-facing error", async () => {
+  it("returns generic message when tool throws ModelError", async () => {
+    // Arrange
+    const error = new ModelError("Ledger lookup did not return account");
+    const handler = vi.fn().mockRejectedValue(error);
+    const request = {
+      toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
+    } as ToolCallRequest;
+
+    // Act
+    const result = await wrapToolCall(request, handler);
+
+    // Assert
+    expect(result).toMatchObject({
+      content: "Tool 'tool-name-1' failed unexpectedly.",
+      name: "tool-name-1",
+      status: "error",
+      tool_call_id: "tool-call-1",
+    });
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      "Error in tool-name-1 tool:",
+      error,
+    );
+  });
+
+  it("returns generic message when tool throws other error", async () => {
     // Arrange
     const error = new Error("Database timeout");
     const handler = vi.fn().mockRejectedValue(error);
@@ -118,9 +143,9 @@ describe("createToolUserFacingErrorMiddleware", () => {
     );
   });
 
-  it("dispatches tool error event with original message when tool throws user-facing error", async () => {
+  it("dispatches tool error event with original message when tool throws bad input error", async () => {
     // Arrange
-    const error = new ModelError("Something went wrong");
+    const error = new InvalidDateStringError("2024-13-45");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
@@ -132,11 +157,11 @@ describe("createToolUserFacingErrorMiddleware", () => {
     // Assert
     expect(dispatchCustomEvent).toHaveBeenCalledWith(TOOL_ERROR_EVENT_NAME, {
       toolName: "tool-name-1",
-      message: "Something went wrong",
+      message: error.message,
     });
   });
 
-  it("dispatches tool error event with generic message when tool throws non-user-facing error", async () => {
+  it("dispatches tool error event with generic message when tool throws other error", async () => {
     // Arrange
     const error = new Error("Database timeout");
     const handler = vi.fn().mockRejectedValue(error);
