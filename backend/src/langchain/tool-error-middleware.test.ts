@@ -74,8 +74,8 @@ describe("createToolUserFacingErrorMiddleware", () => {
     // Arrange
     // Randomly picks among bad input error types
     const error = faker.helpers.arrayElement([
-      new InvalidDateStringError("2024-13-45"),
-      new InvalidDateTimeStringError("2024-13-45T00:00:00Z"),
+      new InvalidDateStringError("Something went wrong"),
+      new InvalidDateTimeStringError("Something went wrong"),
       new InvalidIdError(),
     ]);
     const handler = vi.fn().mockRejectedValue(error);
@@ -145,7 +145,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("dispatches tool error event with original message when tool throws bad input error", async () => {
     // Arrange
-    const error = new InvalidDateStringError("2024-13-45");
+    const error = new InvalidDateStringError("Something went wrong");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
