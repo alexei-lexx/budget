@@ -22,7 +22,7 @@ describe("formatGraphQLError", () => {
     // Arrange
     const formattedError = {
       message: "Unauthorized",
-      path: ["field-name"],
+      path: ["someField"],
       extensions: { code: "UNAUTHENTICATED" },
     };
 
@@ -40,7 +40,7 @@ describe("formatGraphQLError", () => {
   it("returns BAD_USER_INPUT for InvalidIdError", () => {
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["field-name"] },
+      { message: "Unexpected error", path: ["someField"] },
       new InvalidIdError(),
       createMockLogger(),
     );
@@ -48,7 +48,7 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "ID must not be empty",
-      path: ["field-name"],
+      path: ["someField"],
       extensions: { code: "BAD_USER_INPUT" },
     });
   });
@@ -60,7 +60,7 @@ describe("formatGraphQLError", () => {
 
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["field-name"] },
+      { message: "Unexpected error", path: ["someField"] },
       error,
       logger,
     );
@@ -68,11 +68,11 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "Internal server error",
-      path: ["field-name"],
+      path: ["someField"],
       extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
     expect(logger.error).toHaveBeenCalledWith(
-      "GraphQL error at field-name:",
+      "GraphQL error at someField:",
       error,
     );
   });
@@ -84,7 +84,7 @@ describe("formatGraphQLError", () => {
 
     // Act
     const result = formatGraphQLError(
-      { message: "Database connection lost", path: ["field-name"] },
+      { message: "Database connection lost", path: ["someField"] },
       error,
       logger,
     );
@@ -92,11 +92,11 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "Internal server error",
-      path: ["field-name"],
+      path: ["someField"],
       extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
     expect(logger.error).toHaveBeenCalledWith(
-      "GraphQL error at field-name:",
+      "GraphQL error at someField:",
       error,
     );
   });
