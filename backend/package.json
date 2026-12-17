@@ -18,7 +18,7 @@
     "db:start": "docker compose --profile db up -d",
     "db:stop": "docker compose --profile db down",
     "depcruise": "depcruise src",
-    "dev": "dotenvx run --verbose -- tsx watch src/dev.ts",
+    "dev": "dotenvx run --verbose -- tsx watch src/dev/index.ts",
     "format": "npm run prettier:fix && npm run lint:fix",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
