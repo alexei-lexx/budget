@@ -97,7 +97,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("returns generic message when tool throws ModelError", async () => {
     // Arrange
-    const error = new ModelError("Ledger lookup did not return account");
+    const error = new ModelError("Something went wrong");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },

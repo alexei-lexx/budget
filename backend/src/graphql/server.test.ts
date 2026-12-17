@@ -56,11 +56,11 @@ describe("formatGraphQLError", () => {
   it("returns INTERNAL_SERVER_ERROR for ModelError", () => {
     // Arrange
     const logger = createMockLogger();
-    const error = new ModelError("Ledger lookup did not return account");
+    const error = new ModelError("Something went wrong");
 
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["createTransaction"] },
+      { message: "Unexpected error", path: ["field-name-1"] },
       error,
       logger,
     );
@@ -68,11 +68,11 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "Internal server error",
-      path: ["createTransaction"],
+      path: ["field-name-1"],
       extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
     expect(logger.error).toHaveBeenCalledWith(
-      "GraphQL error at createTransaction:",
+      "GraphQL error at field-name-1:",
       error,
     );
   });
