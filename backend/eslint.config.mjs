@@ -16,10 +16,18 @@ export default defineConfig(
   {
     ignores: ["**/dist/", "**/__generated__/"],
   },
-  // The Sheriff plugin types its config as typescript-eslint's
-  // FlatConfig.Config, which defineConfig does not accept.
-  // ESLint loads the config object without errors, so a cast is safe.
-  /** @type {import("eslint").Linter.Config} */ (sheriff.configs.all),
+  {
+    // The Sheriff plugin types its config as typescript-eslint's
+    // FlatConfig.Config, which defineConfig does not accept.
+    // ESLint loads the config object without errors, so a cast is safe.
+    .../** @type {import("eslint").Linter.Config} */ (sheriff.configs.all),
+    ignores: [
+      ...(sheriff.configs.all.ignores ?? []), // keeps "sheriff.config.ts"
+      "**/*.test.ts",
+      "src/test-utils/**",
+    ],
+  },
+
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
