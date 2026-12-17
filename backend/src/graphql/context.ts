@@ -1,18 +1,18 @@
 import DataLoader from "dataloader";
 import { AuthContext } from "../auth/jwt-auth";
 import { UserRepository } from "../ports/repositories/user-repository";
-import { AccountService } from "../services/account-service";
-import { AssistantChatService } from "../services/assistant-chat-service";
-import { ByCategoryReportService } from "../services/by-category-report-service";
-import { CategoryService } from "../services/category-service";
-import { CreateTransactionFromTextService } from "../services/create-transaction-from-text-service";
-import { CurrencyService } from "../services/currency-service";
-import { ExpenseTrendService } from "../services/expense-trend-service";
-import { TelegramBotService } from "../services/telegram-bot-service";
-import { TransactionService } from "../services/transaction-service";
-import { TransferService } from "../services/transfer-service";
-import { TrendPresetService } from "../services/trend-preset-service";
-import { UserService } from "../services/user-service";
+import { AccountService } from "../ports/services/account-service";
+import { AssistantChatService } from "../ports/services/assistant-chat-service";
+import { ByCategoryReportService } from "../ports/services/by-category-report-service";
+import { CategoryService } from "../ports/services/category-service";
+import { CreateTransactionFromTextService } from "../ports/services/create-transaction-from-text-service";
+import { CurrencyService } from "../ports/services/currency-service";
+import { ExpenseTrendService } from "../ports/services/expense-trend-service";
+import { TelegramBotService } from "../ports/services/telegram-bot-service";
+import { TransactionService } from "../ports/services/transaction-service";
+import { TransferService } from "../ports/services/transfer-service";
+import { TrendPresetService } from "../ports/services/trend-preset-service";
+import { UserService } from "../ports/services/user-service";
 import { Id } from "../types/id";
 import {
   TransactionEmbeddedAccount,

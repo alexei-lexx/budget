@@ -2,7 +2,7 @@ import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
 import { toAccountDto } from "../../agent-dtos/account-dto";
-import { AccountService } from "../../services/account-service";
+import { AccountService } from "../../ports/services/account-service";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({

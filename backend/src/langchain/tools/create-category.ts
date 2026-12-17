@@ -3,7 +3,7 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CATEGORY_TYPES } from "../../models/category";
-import { CategoryService } from "../../services/category-service";
+import { CategoryService } from "../../ports/services/category-service";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({

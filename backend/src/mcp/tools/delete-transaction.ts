@@ -4,7 +4,7 @@ import {
   TransactionDto,
   toTransactionDto,
 } from "../../agent-dtos/transaction-dto";
-import { TransactionService } from "../../services/transaction-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";

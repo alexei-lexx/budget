@@ -1,22 +1,12 @@
 import { Result } from "effect";
 import { ModelError } from "../models/model-error";
-import { CreateTrendPresetInput, TrendPreset } from "../models/trend-preset";
+import { TrendPreset } from "../models/trend-preset";
 import { TrendPresetRepository } from "../ports/repositories/trend-preset-repository";
+import {
+  CreateTrendPresetServiceInput,
+  TrendPresetService,
+} from "../ports/services/trend-preset-service";
 import { Id } from "../types/id";
-
-export type CreateTrendPresetServiceInput = Omit<
-  CreateTrendPresetInput,
-  "userId"
->;
-
-export interface TrendPresetService {
-  findMany(userId: Id): Promise<Result.Result<TrendPreset[], string>>;
-  create(
-    userId: Id,
-    input: CreateTrendPresetServiceInput,
-  ): Promise<Result.Result<TrendPreset, string>>;
-  delete(userId: Id, id: Id): Promise<Result.Result<boolean, string>>;
-}
 
 /**
  * Manages a user's saved Trends filter presets.

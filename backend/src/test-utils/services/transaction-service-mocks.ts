@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { TransactionService } from "../../services/transaction-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 
 export const createMockTransactionService = (): Mocked<TransactionService> => ({
   getById: vi.fn(),

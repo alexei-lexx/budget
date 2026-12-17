@@ -1,12 +1,12 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatMessageRepository } from "../ports/repositories/chat-message-repository";
+import { AssistantService } from "../ports/services/assistant-service";
 import { fakeChatMessage } from "../test-utils/models/chat-message-fakes";
 import { createMockChatMessageRepository } from "../test-utils/repositories/chat-message-repository-mocks";
 import { createMockAssistantService } from "../test-utils/services/assistant-service-mocks";
 import { generateId } from "../types/id";
 import { AssistantChatServiceImpl } from "./assistant-chat-service";
-import { AssistantService } from "./assistant-service";
 
 describe("AssistantChatService", () => {
   const userId = generateId();

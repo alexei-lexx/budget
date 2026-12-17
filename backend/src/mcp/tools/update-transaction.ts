@@ -11,7 +11,7 @@ import {
 import {
   TransactionService,
   UpdateTransactionServiceInput,
-} from "../../services/transaction-service";
+} from "../../ports/services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";

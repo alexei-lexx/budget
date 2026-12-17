@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { AccountService } from "../../services/account-service";
+import { AccountService } from "../../ports/services/account-service";
 
 export const createMockAccountService = (): Mocked<AccountService> => ({
   findMany: vi.fn(),

@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
-import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
+import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { generateId, toId } from "../../types/id";
 import { createAggregateTransactionsTool } from "./aggregate-transactions";

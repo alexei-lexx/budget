@@ -6,7 +6,7 @@ import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
-import { TransactionService } from "../../services/transaction-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";

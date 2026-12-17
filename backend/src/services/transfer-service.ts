@@ -5,7 +5,12 @@ import { Transaction } from "../models/transaction";
 import { AccountRepository } from "../ports/repositories/account-repository";
 import { AtomicWriter } from "../ports/repositories/atomic-writer";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
-import { DateString } from "../types/date-string";
+import {
+  CreateTransferServiceInput,
+  TransferResult,
+  TransferService,
+  UpdateTransferServiceInput,
+} from "../ports/services/transfer-service";
 import { Id, generateId } from "../types/id";
 
 const ACCOUNT_NOT_FOUND_ERROR = "Account not found or doesn't belong to user";
@@ -19,54 +24,6 @@ function currencyMismatchFailure(
   return Result.fail(
     `Cannot transfer between accounts with different currencies. Source account uses ${fromCurrency}, destination account uses ${toCurrency}`,
   );
-}
-
-/**
- * Input type for creating transfers between accounts
- */
-export interface CreateTransferServiceInput {
-  fromAccountId: Id;
-  toAccountId: Id;
-  amount: number;
-  date: DateString;
-  description?: string | null;
-}
-
-/**
- * Input type for updating transfers between accounts
- */
-export interface UpdateTransferServiceInput {
-  fromAccountId?: Id;
-  toAccountId?: Id;
-  amount?: number;
-  date?: DateString;
-  description?: string | null;
-}
-
-/**
- * Result type for transfer operations
- */
-export interface TransferResult {
-  transferId: Id;
-  outboundTransaction: Transaction;
-  inboundTransaction: Transaction;
-}
-
-export interface TransferService {
-  getById(
-    transferId: Id,
-    userId: Id,
-  ): Promise<Result.Result<TransferResult, string>>;
-  create(
-    input: CreateTransferServiceInput,
-    userId: Id,
-  ): Promise<Result.Result<TransferResult, string>>;
-  update(
-    transferId: Id,
-    userId: Id,
-    input: UpdateTransferServiceInput,
-  ): Promise<Result.Result<TransferResult, string>>;
-  delete(transferId: Id, userId: Id): Promise<Result.Result<void, string>>;
 }
 
 /**

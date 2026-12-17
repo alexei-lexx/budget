@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
-import { TransactionService } from "../../services/transaction-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { fakeCreateCompoundTransactionServiceInput } from "../../test-utils/services/transaction-service-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";

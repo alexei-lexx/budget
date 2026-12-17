@@ -4,7 +4,7 @@ import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../agent-dtos/category-dto";
 import { TransactionRepository } from "../../ports/repositories/transaction-repository";
-import { CategoryService } from "../../services/category-service";
+import { CategoryService } from "../../ports/services/category-service";
 import { toDateString } from "../../types/date-string";
 import { ENTITY_SCOPES } from "../../types/entity-scope";
 import { agentContextSchema } from "../agents/agent-context";

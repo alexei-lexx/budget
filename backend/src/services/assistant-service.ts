@@ -1,28 +1,13 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
+import { Agent, AgentContext, AgentMessage } from "../ports/agents/agent";
 import {
-  Agent,
-  AgentContext,
-  AgentMessage,
-  AgentTraceMessage,
-} from "../ports/agents/agent";
+  AssistantInput,
+  AssistantOutput,
+  AssistantService,
+} from "../ports/services/assistant-service";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
-
-export interface AssistantInput {
-  question: string;
-  history?: readonly AgentMessage[];
-  isVoiceInput?: boolean;
-}
-
-type AssistantOutput = Result.Result<
-  { answer: string; agentTrace: AgentTraceMessage[] },
-  { message: string; agentTrace: AgentTraceMessage[] }
->;
-
-export interface AssistantService {
-  call(userId: Id, input: AssistantInput): Promise<AssistantOutput>;
-}
 
 export class AssistantServiceImpl implements AssistantService {
   constructor(private assistantAgent: Agent<AgentContext>) {}

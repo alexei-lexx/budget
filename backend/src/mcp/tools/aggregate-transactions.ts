@@ -5,7 +5,7 @@ import {
   AGGREGATE_GROUP_BY,
   AggregateGroupBy,
   AggregateTransactionsService,
-} from "../../services/aggregate-transactions-service";
+} from "../../ports/services/aggregate-transactions-service";
 import { DateString, toDateString } from "../../types/date-string";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";

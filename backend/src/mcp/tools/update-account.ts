@@ -2,7 +2,7 @@ import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
 import { UpdateAccountInput } from "../../models/account";
-import { AccountService } from "../../services/account-service";
+import { AccountService } from "../../ports/services/account-service";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";

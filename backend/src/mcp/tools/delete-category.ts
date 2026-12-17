@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { z } from "zod";
 import { CategoryDto, toCategoryDto } from "../../agent-dtos/category-dto";
-import { CategoryService } from "../../services/category-service";
+import { CategoryService } from "../../ports/services/category-service";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { RECENT_WINDOW_TEXT, isRecentlyCreated } from "./recently-created";

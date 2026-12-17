@@ -2,21 +2,12 @@ import { Result } from "effect";
 import { Logger } from "../ports/providers/logger";
 import { TelegramApiClient } from "../ports/providers/telegram-api-client";
 import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
-import { Id, toId } from "../types/id";
-import { AssistantChatService } from "./assistant-chat-service";
-
-export interface ProcessTelegramMessageInput {
-  botId: Id;
-  chatId: number;
-  text: string | null;
-  userId: Id;
-}
-
-export interface ProcessTelegramMessageService {
-  call(
-    input: ProcessTelegramMessageInput,
-  ): Promise<Result.Result<void, string>>;
-}
+import { AssistantChatService } from "../ports/services/assistant-chat-service";
+import {
+  ProcessTelegramMessageInput,
+  ProcessTelegramMessageService,
+} from "../ports/services/process-telegram-message-service";
+import { toId } from "../types/id";
 
 export class ProcessTelegramMessageServiceImpl implements ProcessTelegramMessageService {
   private readonly assistantChatService: AssistantChatService;

@@ -4,47 +4,18 @@ import { Category } from "../models/category";
 import { Transaction, TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import {
+  ByCategoryReport,
+  ByCategoryReportCategory,
+  ByCategoryReportCurrencyBreakdown,
+  ByCategoryReportCurrencyTotal,
+  ByCategoryReportService,
+  ReportType,
+} from "../ports/services/by-category-report-service";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
 
 const TOP_TRANSACTIONS_LIMIT = 5;
-
-type ReportType = "INCOME" | "EXPENSE";
-
-export interface ByCategoryReportCurrencyBreakdown {
-  currency: string;
-  totalAmount: number;
-  percentage: number;
-}
-
-export interface ByCategoryReportCategory {
-  category?: Category;
-  currencyBreakdowns: ByCategoryReportCurrencyBreakdown[];
-  topTransactions: Transaction[];
-  totalTransactionCount: number;
-}
-
-export interface ByCategoryReportCurrencyTotal {
-  currency: string;
-  totalAmount: number;
-}
-
-export interface ByCategoryReport {
-  year: number;
-  month?: number;
-  type: ReportType;
-  categories: ByCategoryReportCategory[];
-  currencyTotals: ByCategoryReportCurrencyTotal[];
-}
-
-export interface ByCategoryReportService {
-  call(
-    userId: Id,
-    year: number,
-    month: number | undefined,
-    type: ReportType,
-  ): Promise<Result.Result<ByCategoryReport, string>>;
-}
 
 export class ByCategoryReportServiceImpl implements ByCategoryReportService {
   constructor(

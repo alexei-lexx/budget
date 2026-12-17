@@ -3,7 +3,7 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toAccountDto } from "../../agent-dtos/account-dto";
 import { UpdateAccountInput as UpdateAccountServiceInput } from "../../models/account";
-import { AccountService } from "../../services/account-service";
+import { AccountService } from "../../ports/services/account-service";
 import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 

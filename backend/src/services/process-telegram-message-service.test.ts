@@ -3,13 +3,13 @@ import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TelegramApiClient } from "../ports/providers/telegram-api-client";
 import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
+import { AssistantChatService } from "../ports/services/assistant-chat-service";
 import { fakeTelegramBot } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";
 import { createMockTelegramBotRepository } from "../test-utils/repositories/telegram-bot-repository-mocks";
 import { createMockAssistantChatService } from "../test-utils/services/assistant-chat-service-mocks";
 import { Id, generateId, toId } from "../types/id";
-import { AssistantChatService } from "./assistant-chat-service";
 import { ProcessTelegramMessageServiceImpl } from "./process-telegram-message-service";
 
 describe("ProcessTelegramMessageService", () => {
