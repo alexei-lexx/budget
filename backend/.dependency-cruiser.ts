@@ -26,7 +26,7 @@ const config: IConfiguration = {
       from: {
         pathNot: [
           "[.]test[.]ts$",
-          "^src/dependencies[.]ts$",
+          "^src/dependencies/",
           "^src/migration-runner/",
           "^src/migrations/",
           "^src/repositories/dyn",

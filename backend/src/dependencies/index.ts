@@ -3,60 +3,60 @@ import * as aws from "@langchain/aws";
 import * as openai from "@langchain/openai";
 import { initChatModel } from "langchain";
 import { registerProviderForBundling } from "langchain/chat_models/universal";
-import { JwtAuthService } from "./auth/jwt-auth";
-import { createContext } from "./graphql/create-context";
-import { createApolloServer } from "./graphql/server";
-import { createAssistantAgent } from "./langchain/agents/assistant-agent";
-import { createCreateTransactionAgent } from "./langchain/agents/create-transaction-agent";
-import { LangChainAgent } from "./langchain/langchain-agent";
+import { JwtAuthService } from "../auth/jwt-auth";
+import { createContext } from "../graphql/create-context";
+import { createApolloServer } from "../graphql/server";
+import { createAssistantAgent } from "../langchain/agents/assistant-agent";
+import { createCreateTransactionAgent } from "../langchain/agents/create-transaction-agent";
+import { LangChainAgent } from "../langchain/langchain-agent";
 import {
   DEFAULT_LANGCHAIN_MAX_TOKENS,
   DEFAULT_LANGCHAIN_MODEL_ID,
   DEFAULT_LANGCHAIN_TEMPERATURE,
   DEFAULT_LANGCHAIN_TIMEOUT,
-} from "./langchain/settings";
-import { createAuthenticatedMcpServer } from "./mcp/server";
+} from "../langchain/settings";
+import { createAuthenticatedMcpServer } from "../mcp/server";
 import {
   DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
   DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
-} from "./models/chat-message";
-import { UserRepository } from "./ports/user-repository";
-import { ConsoleLogger } from "./providers/console-logger";
-import { HttpTelegramApiClient } from "./providers/http-telegram-api-client";
-import { LambdaBackgroundJobDispatcher } from "./providers/lambda-background-job-dispatcher";
-import { DynAccountRepository } from "./repositories/dyn-account-repository";
-import { DynAtomicWriter } from "./repositories/dyn-atomic-writer";
-import { DynCategoryRepository } from "./repositories/dyn-category-repository";
-import { DynChatMessageRepository } from "./repositories/dyn-chat-message-repository";
-import { DynTelegramBotRepository } from "./repositories/dyn-telegram-bot-repository";
-import { DynTransactionRepository } from "./repositories/dyn-transaction-repository";
-import { DynTrendPresetRepository } from "./repositories/dyn-trend-preset-repository";
-import { DynUserRepository } from "./repositories/dyn-user-repository";
-import { AccountServiceImpl } from "./services/account-service";
-import { AggregateTransactionsServiceImpl } from "./services/aggregate-transactions-service";
-import { AssistantChatServiceImpl } from "./services/assistant-chat-service";
-import { AssistantServiceImpl } from "./services/assistant-service";
-import { ByCategoryReportServiceImpl } from "./services/by-category-report-service";
-import { CategoryServiceImpl } from "./services/category-service";
-import { CreateTransactionFromTextServiceImpl } from "./services/create-transaction-from-text-service";
-import { CurrencyServiceImpl } from "./services/currency-service";
-import { ExpenseTrendServiceImpl } from "./services/expense-trend-service";
-import { ProcessTelegramMessageServiceImpl } from "./services/process-telegram-message-service";
-import { TelegramBotServiceImpl } from "./services/telegram-bot-service";
-import { TransactionServiceImpl } from "./services/transaction-service";
-import { TransferServiceImpl } from "./services/transfer-service";
-import { TrendPresetServiceImpl } from "./services/trend-preset-service";
-import { UserServiceImpl } from "./services/user-service";
+} from "../models/chat-message";
+import { UserRepository } from "../ports/user-repository";
+import { ConsoleLogger } from "../providers/console-logger";
+import { HttpTelegramApiClient } from "../providers/http-telegram-api-client";
+import { LambdaBackgroundJobDispatcher } from "../providers/lambda-background-job-dispatcher";
+import { DynAccountRepository } from "../repositories/dyn-account-repository";
+import { DynAtomicWriter } from "../repositories/dyn-atomic-writer";
+import { DynCategoryRepository } from "../repositories/dyn-category-repository";
+import { DynChatMessageRepository } from "../repositories/dyn-chat-message-repository";
+import { DynTelegramBotRepository } from "../repositories/dyn-telegram-bot-repository";
+import { DynTransactionRepository } from "../repositories/dyn-transaction-repository";
+import { DynTrendPresetRepository } from "../repositories/dyn-trend-preset-repository";
+import { DynUserRepository } from "../repositories/dyn-user-repository";
+import { AccountServiceImpl } from "../services/account-service";
+import { AggregateTransactionsServiceImpl } from "../services/aggregate-transactions-service";
+import { AssistantChatServiceImpl } from "../services/assistant-chat-service";
+import { AssistantServiceImpl } from "../services/assistant-service";
+import { ByCategoryReportServiceImpl } from "../services/by-category-report-service";
+import { CategoryServiceImpl } from "../services/category-service";
+import { CreateTransactionFromTextServiceImpl } from "../services/create-transaction-from-text-service";
+import { CurrencyServiceImpl } from "../services/currency-service";
+import { ExpenseTrendServiceImpl } from "../services/expense-trend-service";
+import { ProcessTelegramMessageServiceImpl } from "../services/process-telegram-message-service";
+import { TelegramBotServiceImpl } from "../services/telegram-bot-service";
+import { TransactionServiceImpl } from "../services/transaction-service";
+import { TransferServiceImpl } from "../services/transfer-service";
+import { TrendPresetServiceImpl } from "../services/trend-preset-service";
+import { UserServiceImpl } from "../services/user-service";
 import {
   createAsyncSingleton,
   createSingleton,
-} from "./utils/dependency-injection";
-import { createDynamoDBClient } from "./utils/dynamodb-client";
+} from "../utils/dependency-injection";
+import { createDynamoDBClient } from "../utils/dynamodb-client";
 import {
   requireEnv,
   requireFloatEnv,
   requireIntEnv,
-} from "./utils/require-env";
+} from "../utils/require-env";
 
 registerProviderForBundling("bedrock", aws);
 registerProviderForBundling("openai", openai);

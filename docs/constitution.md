@@ -384,7 +384,7 @@ graph LR
 - Ports live in `src/ports/`, one per file (e.g., `account-repository.ts`); they are owned by the service layer
 - Adapters use a prefix naming the technology (e.g., `DynAccountRepository` implements the `AccountRepository` port for DynamoDB)
 - Services receive ports via constructor — never adapters
-- Adapters are wired to ports in `dependencies.ts`
+- Adapters are wired to ports in `src/dependencies/`
 
 **Rationale**: Hexagonal architecture. Business logic owns its contracts; infrastructure conforms. Services are testable with fake adapters and infrastructure can be swapped without touching the domain.
 

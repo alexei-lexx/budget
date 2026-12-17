@@ -28,7 +28,7 @@ The **Repository Pattern** abstracts data storage behind a collection-like inter
 
 **Input validation** — check only what's needed to execute the DB call: required parameters are present, operands are valid. Type IDs as `Id`, which is never empty, so do not check IDs for empty values.
 
-**Configuration injection** — inject configuration values (table name, TTL, etc.) via the constructor. Never read env vars inside the class. The composition root (`dependencies.ts`) is the only place that reads env vars and passes them in as primitives.
+**Configuration injection** — inject configuration values (table name, TTL, etc.) via the constructor. Never read env vars inside the class. The composition root (`src/dependencies/`) is the only place that reads env vars and passes them in as primitives.
 
 **Finder naming**:
 
