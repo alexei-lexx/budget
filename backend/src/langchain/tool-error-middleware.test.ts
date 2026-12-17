@@ -74,8 +74,8 @@ describe("createToolUserFacingErrorMiddleware", () => {
     // Arrange
     // Randomly picks among bad input error types
     const error = faker.helpers.arrayElement([
-      new InvalidDateStringError("Something went wrong"),
-      new InvalidDateTimeStringError("Something went wrong"),
+      new InvalidDateStringError("XXXX-XX-XX"),
+      new InvalidDateTimeStringError("XXXX-XX-XX"),
       new InvalidIdError(),
     ]);
     const handler = vi.fn().mockRejectedValue(error);
@@ -88,7 +88,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
     // Assert
     expect(result).toMatchObject({
-      content: expect.stringContaining(error.message),
+      content: error.message,
       name: "tool-name-1",
       status: "error",
       tool_call_id: "tool-call-1",
@@ -145,7 +145,7 @@ describe("createToolUserFacingErrorMiddleware", () => {
 
   it("dispatches tool error event with original message when tool throws bad input error", async () => {
     // Arrange
-    const error = new InvalidDateStringError("Something went wrong");
+    const error = new InvalidDateStringError("XXXX-XX-XX");
     const handler = vi.fn().mockRejectedValue(error);
     const request = {
       toolCall: { name: "tool-name-1", id: "tool-call-1", args: {} },
