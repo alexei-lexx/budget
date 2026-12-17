@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { CreateTrendPresetInput, TrendPreset } from "../models/trend-preset";
-import { TrendPresetRepository } from "../ports/trend-preset-repository";
+import { TrendPresetRepository } from "../ports/repositories/trend-preset-repository";
 import { Id } from "../types/id";
 
 export type CreateTrendPresetServiceInput = Omit<

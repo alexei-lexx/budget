@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import jwksClient from "jwks-rsa";
-import { Logger } from "../ports/logger";
+import { Logger } from "../ports/providers/logger";
 import { normalizeAndValidateEmail } from "../utils/email";
 
 /**

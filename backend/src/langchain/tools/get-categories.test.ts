@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { TransactionRepository } from "../../ports/transaction-repository";
+import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { CategoryService } from "../../services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";

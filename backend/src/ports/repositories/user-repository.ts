@@ -1,5 +1,5 @@
-import { User } from "../models/user";
-import { Id } from "../types/id";
+import { User } from "../../models/user";
+import { Id } from "../../types/id";
 
 export interface UserRepository {
   findOneByEmail(email: string): Promise<User | null>;

@@ -6,8 +6,8 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { User } from "../models/user";
-import { RepositoryError } from "../ports/repository-error";
-import { UserRepository } from "../ports/user-repository";
+import { RepositoryError } from "../ports/repositories/repository-error";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { Id } from "../types/id";
 import { normalizeEmail } from "../utils/email";
 import { DynBaseRepository } from "./dyn-base-repository";

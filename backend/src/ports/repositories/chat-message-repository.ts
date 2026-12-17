@@ -1,5 +1,5 @@
-import { ChatMessage } from "../models/chat-message";
-import { Id } from "../types/id";
+import { ChatMessage } from "../../models/chat-message";
+import { Id } from "../../types/id";
 
 /**
  * NOTE: ChatMessage does not follow the standard soft-deletion pattern.

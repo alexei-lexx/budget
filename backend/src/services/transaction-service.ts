@@ -9,14 +9,14 @@ import {
   TransactionPattern,
   TransactionPatternType,
 } from "../models/transaction";
-import { AccountRepository } from "../ports/account-repository";
-import { AtomicWriter } from "../ports/atomic-writer";
-import { CategoryRepository } from "../ports/category-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { AtomicWriter } from "../ports/repositories/atomic-writer";
+import { CategoryRepository } from "../ports/repositories/category-repository";
 import {
   TransactionConnection,
   TransactionFilterInput,
   TransactionRepository,
-} from "../ports/transaction-repository";
+} from "../ports/repositories/transaction-repository";
 import { DateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
 import {

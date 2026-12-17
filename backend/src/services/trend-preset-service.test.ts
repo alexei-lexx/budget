@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { TrendPresetRepository } from "../ports/trend-preset-repository";
+import { TrendPresetRepository } from "../ports/repositories/trend-preset-repository";
 import { fakeTrendPreset } from "../test-utils/models/trend-preset-fakes";
 import { createMockTrendPresetRepository } from "../test-utils/repositories/trend-preset-repository-mocks";
 import { fakeCreateTrendPresetServiceInput } from "../test-utils/services/trend-preset-service-fakes";

@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { User } from "../models/user";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { Id } from "../types/id";
 import {
   DEFAULT_INTERFACE_LANGUAGE,

@@ -1,8 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { Result } from "effect";
-import { Logger } from "../ports/logger";
-import { TransactionRepository } from "../ports/transaction-repository";
-import { UserRepository } from "../ports/user-repository";
+import { Logger } from "../ports/providers/logger";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { AccountService } from "../services/account-service";
 import { AggregateTransactionsService } from "../services/aggregate-transactions-service";
 import { CategoryService } from "../services/category-service";

@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId, toId } from "../types/id";

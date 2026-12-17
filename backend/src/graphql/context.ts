@@ -1,6 +1,6 @@
 import DataLoader from "dataloader";
 import { AuthContext } from "../auth/jwt-auth";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { AccountService } from "../services/account-service";
 import { AssistantChatService } from "../services/assistant-chat-service";
 import { ByCategoryReportService } from "../services/by-category-report-service";

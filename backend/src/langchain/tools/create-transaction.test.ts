@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { TransactionService } from "../../services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";

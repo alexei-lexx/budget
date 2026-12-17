@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
-import { CategoryRepository } from "../ports/category-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
   fakeExpense,

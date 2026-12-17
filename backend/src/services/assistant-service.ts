@@ -5,7 +5,7 @@ import {
   AgentContext,
   AgentMessage,
   AgentTraceMessage,
-} from "../ports/agent-types";
+} from "../ports/agents/agent";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
 

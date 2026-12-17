@@ -4,7 +4,7 @@ import {
   resolveLogger,
   resolveProcessTelegramMessageService,
 } from "../dependencies";
-import { BackgroundJob } from "../ports/background-job-dispatcher";
+import { BackgroundJob } from "../ports/providers/background-job-dispatcher";
 import { toId } from "../types/id";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";

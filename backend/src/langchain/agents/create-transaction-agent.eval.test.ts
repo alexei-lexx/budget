@@ -15,7 +15,7 @@ import {
   resolveUserRepository,
 } from "../../dependencies";
 import { TransactionType } from "../../models/transaction";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import {
   agentModelId,
   experimentName,

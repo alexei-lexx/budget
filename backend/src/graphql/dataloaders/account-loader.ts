@@ -1,7 +1,7 @@
 import DataLoader from "dataloader";
 import { Account } from "../../models/account";
-import { AccountRepository } from "../../ports/account-repository";
-import { Logger } from "../../ports/logger";
+import { Logger } from "../../ports/providers/logger";
+import { AccountRepository } from "../../ports/repositories/account-repository";
 import { Id } from "../../types/id";
 import { TransactionEmbeddedAccount } from "../embedded-types";
 

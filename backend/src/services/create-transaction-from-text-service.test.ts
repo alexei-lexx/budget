@@ -6,7 +6,7 @@ import {
   AgentContext,
   AgentTraceMessage,
   CREATE_TRANSACTION_TOOL_NAME,
-} from "../ports/agent-types";
+} from "../ports/agents/agent";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";

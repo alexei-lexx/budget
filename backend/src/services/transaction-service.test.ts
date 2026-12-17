@@ -9,13 +9,13 @@ import {
   vi,
 } from "vitest";
 import { Transaction, TransactionType } from "../models/transaction";
-import { AccountRepository } from "../ports/account-repository";
-import { AtomicWriter } from "../ports/atomic-writer";
-import { CategoryRepository } from "../ports/category-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { AtomicWriter } from "../ports/repositories/atomic-writer";
+import { CategoryRepository } from "../ports/repositories/category-repository";
 import {
   TransactionFilterInput,
   TransactionRepository,
-} from "../ports/transaction-repository";
+} from "../ports/repositories/transaction-repository";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {

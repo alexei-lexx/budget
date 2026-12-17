@@ -1,5 +1,5 @@
-import { Account } from "../models/account";
-import { Id } from "../types/id";
+import { Account } from "../../models/account";
+import { Id } from "../../types/id";
 
 export interface AccountRepository {
   findOneById(selector: { id: Id; userId: Id }): Promise<Account | null>;

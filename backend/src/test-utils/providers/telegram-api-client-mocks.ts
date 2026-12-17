@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { TelegramApiClient } from "../../ports/telegram-api-client";
+import { TelegramApiClient } from "../../ports/providers/telegram-api-client";
 
 export const createMockTelegramApiClient = (): Mocked<TelegramApiClient> => ({
   getWebhookInfo: vi.fn(),

@@ -1,8 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { TelegramApiClient } from "../ports/telegram-api-client";
-import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { TelegramApiClient } from "../ports/providers/telegram-api-client";
+import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import { fakeTelegramBot } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTelegramApiClient } from "../test-utils/providers/telegram-api-client-mocks";

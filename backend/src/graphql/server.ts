@@ -4,7 +4,7 @@ import {
   unwrapResolverError,
 } from "@apollo/server/errors";
 import { GraphQLError, GraphQLFormattedError } from "graphql";
-import { Logger } from "../ports/logger";
+import { Logger } from "../ports/providers/logger";
 import { isUserFacingError } from "../services/user-facing-error";
 import { InvalidDateStringError } from "../types/date-string";
 import { InvalidDateTimeStringError } from "../types/date-time-string";

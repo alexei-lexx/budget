@@ -8,16 +8,16 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { Account } from "../models/account";
 import { Transaction } from "../models/transaction";
+import { Logger } from "../ports/providers/logger";
 import {
   AtomicWriteOutput,
   AtomicWriter,
   AtomicWriterInput,
-} from "../ports/atomic-writer";
-import { Logger } from "../ports/logger";
+} from "../ports/repositories/atomic-writer";
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { buildUpdateAccountItem } from "./dyn-account-repository";
 import {

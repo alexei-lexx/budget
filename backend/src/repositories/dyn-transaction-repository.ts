@@ -16,13 +16,13 @@ import {
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import {
   TransactionConnection,
   TransactionEdge,
   TransactionFilterInput,
   TransactionRepository,
-} from "../ports/transaction-repository";
+} from "../ports/repositories/transaction-repository";
 import { Id } from "../types/id";
 import {
   DEFAULT_PAGE_SIZE,

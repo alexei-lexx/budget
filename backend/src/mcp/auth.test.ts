@@ -1,5 +1,5 @@
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
 import { authenticateMcpToken } from "./auth";

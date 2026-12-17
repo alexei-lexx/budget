@@ -11,7 +11,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { Logger } from "../ports/logger";
+import { Logger } from "../ports/providers/logger";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { JwtAuthService } from "./jwt-auth";
 

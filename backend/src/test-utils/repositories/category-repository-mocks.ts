@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { CategoryRepository } from "../../ports/category-repository";
+import { CategoryRepository } from "../../ports/repositories/category-repository";
 
 /**
  * Mock category repository for testing

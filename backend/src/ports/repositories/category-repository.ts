@@ -1,5 +1,5 @@
-import { Category, CategoryType } from "../models/category";
-import { Id } from "../types/id";
+import { Category, CategoryType } from "../../models/category";
+import { Id } from "../../types/id";
 
 export interface CategoryRepository {
   findOneById(selector: { id: Id; userId: Id }): Promise<Category | null>;

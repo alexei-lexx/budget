@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { UserRepository } from "../../ports/user-repository";
+import { UserRepository } from "../../ports/repositories/user-repository";
 
 /**
  * Mock user repository for testing

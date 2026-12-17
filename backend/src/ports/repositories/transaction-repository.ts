@@ -3,10 +3,10 @@ import {
   TransactionPattern,
   TransactionPatternType,
   TransactionType,
-} from "../models/transaction";
-import { DateString } from "../types/date-string";
-import { Id } from "../types/id";
-import { Connection, Edge, PaginationInput } from "../types/pagination";
+} from "../../models/transaction";
+import { DateString } from "../../types/date-string";
+import { Id } from "../../types/id";
+import { Connection, Edge, PaginationInput } from "../../types/pagination";
 
 export interface TransactionFilterInput {
   accountIds?: Id[];

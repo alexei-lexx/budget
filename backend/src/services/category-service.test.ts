@@ -1,8 +1,8 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/category";
-import { CategoryRepository } from "../ports/category-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import {
   fakeCategory,
   fakeCreateCategoryInput,

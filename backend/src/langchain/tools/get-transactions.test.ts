@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../../models/transaction";
-import { TransactionRepository } from "../../ports/transaction-repository";
+import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { MAX_DATE_RANGE_DAYS } from "../../services/date-range-policy";
 import {
   fakeExpense,

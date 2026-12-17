@@ -6,8 +6,8 @@ import {
   UpdateCategoryInput,
 } from "../models/category";
 import { ModelError } from "../models/model-error";
-import { CategoryRepository } from "../ports/category-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
 import { Id } from "../types/id";
 

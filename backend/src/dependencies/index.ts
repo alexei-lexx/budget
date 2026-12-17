@@ -20,7 +20,7 @@ import {
   DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
   DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
 } from "../models/chat-message";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { ConsoleLogger } from "../providers/console-logger";
 import { HttpTelegramApiClient } from "../providers/http-telegram-api-client";
 import { LambdaBackgroundJobDispatcher } from "../providers/lambda-background-job-dispatcher";

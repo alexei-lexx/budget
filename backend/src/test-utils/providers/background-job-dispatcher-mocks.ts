@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { BackgroundJobDispatcher } from "../../ports/background-job-dispatcher";
+import { BackgroundJobDispatcher } from "../../ports/providers/background-job-dispatcher";
 
 export const createMockBackgroundJobDispatcher =
   (): Mocked<BackgroundJobDispatcher> => ({
