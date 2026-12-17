@@ -3,13 +3,13 @@ import { RunCollectorCallbackHandler } from "@langchain/core/tracers/run_collect
 import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ModelError } from "../../models/model-error";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
+import { InvalidIdError } from "../../types/id";
 import { createAssistantAgent } from "./assistant-agent";
 
 describe("createAssistantAgent", () => {
@@ -205,12 +205,10 @@ describe("createAssistantAgent", () => {
     expect(mockAccountService.create).toHaveBeenCalledTimes(1);
   });
 
-  it("exposes original error when tool fails with user-facing error", async () => {
+  it("exposes original error when tool fails with bad input error", async () => {
     // Arrange
-    // Fails due to domain invariant violation
-    mockAccountService.findMany.mockRejectedValue(
-      new ModelError("Accounts are temporarily unavailable"),
-    );
+    // Fails due to malformed ID
+    mockAccountService.findMany.mockRejectedValue(new InvalidIdError());
 
     // Model calls get_accounts tool, then emits final text after tool result
     mockModel
@@ -230,7 +228,7 @@ describe("createAssistantAgent", () => {
       (message) =>
         message instanceof ToolMessage && message.name === "get_accounts",
     );
-    expect(toolMessage?.content).toBe("Accounts are temporarily unavailable");
+    expect(toolMessage?.content).toBe("ID must not be empty");
     expect(mockAccountService.findMany).toHaveBeenCalledTimes(1);
   });
 
@@ -238,7 +236,7 @@ describe("createAssistantAgent", () => {
     // Arrange
     // Fails due to unexpected infrastructure error
     mockAccountService.findMany.mockRejectedValue(
-      new Error("Database timeout"),
+      new Error("Something went wrong"),
     );
 
     // Model calls get_accounts tool,

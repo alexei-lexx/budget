@@ -22,7 +22,7 @@ describe("formatGraphQLError", () => {
     // Arrange
     const formattedError = {
       message: "Unauthorized",
-      path: ["accounts"],
+      path: ["someField"],
       extensions: { code: "UNAUTHENTICATED" },
     };
 
@@ -40,7 +40,7 @@ describe("formatGraphQLError", () => {
   it("returns BAD_USER_INPUT for InvalidIdError", () => {
     // Act
     const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["deleteAccount"] },
+      { message: "Unexpected error", path: ["someField"] },
       new InvalidIdError(),
       createMockLogger(),
     );
@@ -48,35 +48,19 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "ID must not be empty",
-      path: ["deleteAccount"],
+      path: ["someField"],
       extensions: { code: "BAD_USER_INPUT" },
     });
   });
 
-  it("returns BAD_REQUEST for ModelError", () => {
-    // Act
-    const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["createAccount"] },
-      new ModelError("Account name must not be empty"),
-      createMockLogger(),
-    );
-
-    // Assert
-    expect(result).toEqual({
-      message: "Account name must not be empty",
-      path: ["createAccount"],
-      extensions: { code: "BAD_REQUEST" },
-    });
-  });
-
-  it("returns INTERNAL_SERVER_ERROR for internal error", () => {
+  it("returns INTERNAL_SERVER_ERROR for ModelError", () => {
     // Arrange
     const logger = createMockLogger();
-    const error = new Error("Database connection lost");
+    const error = new ModelError("Something went wrong");
 
     // Act
     const result = formatGraphQLError(
-      { message: "Database connection lost", path: ["accounts"] },
+      { message: "Unexpected error", path: ["someField"] },
       error,
       logger,
     );
@@ -84,11 +68,35 @@ describe("formatGraphQLError", () => {
     // Assert
     expect(result).toEqual({
       message: "Internal server error",
-      path: ["accounts"],
+      path: ["someField"],
       extensions: { code: "INTERNAL_SERVER_ERROR" },
     });
     expect(logger.error).toHaveBeenCalledWith(
-      "GraphQL error at accounts:",
+      "GraphQL error at someField:",
+      error,
+    );
+  });
+
+  it("returns INTERNAL_SERVER_ERROR for internal error", () => {
+    // Arrange
+    const logger = createMockLogger();
+    const error = new Error("Something went wrong");
+
+    // Act
+    const result = formatGraphQLError(
+      { message: "Something went wrong", path: ["someField"] },
+      error,
+      logger,
+    );
+
+    // Assert
+    expect(result).toEqual({
+      message: "Internal server error",
+      path: ["someField"],
+      extensions: { code: "INTERNAL_SERVER_ERROR" },
+    });
+    expect(logger.error).toHaveBeenCalledWith(
+      "GraphQL error at someField:",
       error,
     );
   });
