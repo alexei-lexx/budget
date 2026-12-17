@@ -6,7 +6,7 @@ import {
   CategoryType,
   UpdateCategoryInput,
 } from "../../models/category";
-import { CategoryService } from "../../services/category-service";
+import { CategoryService } from "../../ports/services/category-service";
 import { Id, toId } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";

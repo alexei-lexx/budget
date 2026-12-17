@@ -11,10 +11,10 @@ import {
 } from "../../ports/agents/agent";
 import { Logger } from "../../ports/providers/logger";
 import { TransactionRepository } from "../../ports/repositories/transaction-repository";
-import { AccountService } from "../../services/account-service";
-import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
-import { CategoryService } from "../../services/category-service";
-import { TransactionService } from "../../services/transaction-service";
+import { AccountService } from "../../ports/services/account-service";
+import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
+import { CategoryService } from "../../ports/services/category-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { createToolUserFacingErrorMiddleware } from "../tool-error-middleware";
 import { createAggregateTransactionsTool } from "../tools/aggregate-transactions";
 import { createCreateTransactionTool } from "../tools/create-transaction";

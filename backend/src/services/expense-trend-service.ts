@@ -4,39 +4,16 @@ import { Transaction } from "../models/transaction";
 import { LOOKBACK_MAX, LOOKBACK_MIN } from "../models/trend-preset";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import {
+  ExpenseTrend,
+  ExpenseTrendInput,
+  ExpenseTrendService,
+  TrendPeriodUnit,
+} from "../ports/services/expense-trend-service";
 import { DateString, toDateString } from "../types/date-string";
 import { Id } from "../types/id";
 import { mean } from "../utils/mean";
 import { median } from "../utils/median";
-
-type TrendPeriodUnit = "MONTH" | "WEEK";
-
-export interface ExpenseTrendInput {
-  userId: Id;
-  periodUnit: TrendPeriodUnit;
-  lookback: number;
-  currency: string;
-  today: DateString;
-  categoryIds?: Id[];
-  includeUncategorized?: true;
-}
-
-export interface ExpenseTrend {
-  points: {
-    periodStart: DateString;
-    amount: number;
-    isCurrent: boolean;
-  }[];
-  pastMedian: number;
-  pastMedianAtSamePoint: number;
-  pastMean: number;
-  pastMeanAtSamePoint: number;
-  elapsedDays: number;
-}
-
-export interface ExpenseTrendService {
-  call(input: ExpenseTrendInput): Promise<Result.Result<ExpenseTrend, string>>;
-}
 
 /**
  * Computes net expenses per period for a slice of the user's spending,

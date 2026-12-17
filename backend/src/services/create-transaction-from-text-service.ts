@@ -1,17 +1,20 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
-import { Transaction } from "../models/transaction";
 import {
   Agent,
   AgentContext,
-  AgentTraceMessage,
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../ports/agents/agent";
 import { Logger } from "../ports/providers/logger";
+import {
+  CreateTransactionFromTextInput,
+  CreateTransactionFromTextOutput,
+  CreateTransactionFromTextService,
+} from "../ports/services/create-transaction-from-text-service";
+import { TransactionService } from "../ports/services/transaction-service";
 import { toDateString } from "../types/date-string";
-import { Id, toId } from "../types/id";
-import { TransactionService } from "./transaction-service";
+import { toId } from "../types/id";
 
 const createdTransactionSchema = z.discriminatedUnion("success", [
   z.object({
@@ -25,23 +28,6 @@ const createdTransactionSchema = z.discriminatedUnion("success", [
     error: z.string(),
   }),
 ]);
-
-interface CreateTransactionFromTextInput {
-  isVoiceInput?: boolean;
-  text: string;
-  userId: Id;
-}
-
-type CreateTransactionFromTextOutput = Result.Result<
-  { transaction: Transaction; agentTrace: AgentTraceMessage[] },
-  { message: string; agentTrace: AgentTraceMessage[] }
->;
-
-export interface CreateTransactionFromTextService {
-  call(
-    input: CreateTransactionFromTextInput,
-  ): Promise<CreateTransactionFromTextOutput>;
-}
 
 export class CreateTransactionFromTextServiceImpl implements CreateTransactionFromTextService {
   private createTransactionAgent: Agent<AgentContext>;

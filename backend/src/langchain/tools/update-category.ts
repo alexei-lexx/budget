@@ -6,7 +6,7 @@ import {
   CATEGORY_TYPES,
   UpdateCategoryInput as UpdateCategoryServiceInput,
 } from "../../models/category";
-import { CategoryService } from "../../services/category-service";
+import { CategoryService } from "../../ports/services/category-service";
 import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";
 

@@ -191,6 +191,7 @@ graph TD
   - Implement the business operations and validations
   - Call the domain, ports, and other services
 - **Ports** (`src/ports`)
+  - Define the interfaces that services offer to inbound adapters
   - Define the interfaces that services use to access the database and external services
 
 **Inbound Adapters**:
@@ -377,7 +378,7 @@ graph LR
 
 ### Backend Port Interfaces
 
-**Non-negotiable rule**: The service layer defines ports (interfaces) at its boundary with infrastructure and external systems. Repositories and external integrations are adapters that implement these ports. Services depend only on ports, never on adapters.
+**Non-negotiable rule**: The service layer owns the ports (interfaces). Callers depend on ports, never on the classes that implement them.
 
 **Implementation**:
 

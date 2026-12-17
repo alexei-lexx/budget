@@ -3,12 +3,7 @@ import { Account } from "../models/account";
 import { Category } from "../models/category";
 import { Ledger } from "../models/ledger";
 import { ModelError } from "../models/model-error";
-import {
-  NonTransferTransactionType,
-  Transaction,
-  TransactionPattern,
-  TransactionPatternType,
-} from "../models/transaction";
+import { Transaction, TransactionPatternType } from "../models/transaction";
 import { AccountRepository } from "../ports/repositories/account-repository";
 import { AtomicWriter } from "../ports/repositories/atomic-writer";
 import { CategoryRepository } from "../ports/repositories/category-repository";
@@ -17,7 +12,13 @@ import {
   TransactionFilterInput,
   TransactionRepository,
 } from "../ports/repositories/transaction-repository";
-import { DateString } from "../types/date-string";
+import {
+  CreateCompoundTransactionServiceInput,
+  CreateTransactionServiceInput,
+  EnrichedTransactionPattern,
+  TransactionService,
+  UpdateTransactionServiceInput,
+} from "../ports/services/transaction-service";
 import { Id, generateId } from "../types/id";
 import {
   MAX_PAGE_SIZE,
@@ -35,84 +36,6 @@ export const DEFAULT_DESCRIPTION_SUGGESTIONS_LIMIT = 5;
 export const MIN_DESCRIPTION_SUGGESTIONS_LIMIT = 1;
 export const MAX_DESCRIPTION_SUGGESTIONS_LIMIT = 10;
 export const DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE = 100;
-
-/**
- * Service layer input for creating transactions
- */
-export interface CreateTransactionServiceInput {
-  accountId: Id;
-  amount: number;
-  categoryId?: Id;
-  date: DateString;
-  description?: string;
-  type: NonTransferTransactionType; // INCOME, EXPENSE, or REFUND
-}
-
-/**
- * Service layer input for creating a compound transaction
- */
-export interface CreateCompoundTransactionServiceInput {
-  type: NonTransferTransactionType;
-  accountId: Id;
-  date: DateString;
-  expectedTotal: number;
-  legs: {
-    amount: number;
-    categoryId?: Id;
-    description?: string;
-  }[];
-}
-
-/**
- * Service layer input for updating transactions
- */
-export type UpdateTransactionServiceInput = Partial<
-  Omit<CreateTransactionServiceInput, "categoryId" | "description">
-> & {
-  categoryId?: Id | null; // Allow null to remove category association
-  description?: string | null; // Allow null to clear description
-};
-
-export interface EnrichedTransactionPattern extends TransactionPattern {
-  accountName: string;
-  categoryName: string;
-}
-
-export interface TransactionService {
-  getById(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
-  findManyPaginated(
-    userId: Id,
-    pagination?: PaginationInput,
-    filters?: TransactionFilterInput,
-  ): Promise<Result.Result<TransactionConnection, string>>;
-  computePatterns(
-    userId: Id,
-    type: TransactionPatternType,
-    limit?: number | null,
-    sampleSize?: number,
-  ): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
-  searchDescriptions(
-    userId: Id,
-    searchText: string,
-    limit?: number | null,
-    sampleSize?: number,
-  ): Promise<Result.Result<string[], string>>;
-  create(
-    input: CreateTransactionServiceInput,
-    userId: Id,
-  ): Promise<Result.Result<Transaction, string>>;
-  createCompound(
-    input: CreateCompoundTransactionServiceInput,
-    userId: Id,
-  ): Promise<Result.Result<Transaction[], string>>;
-
-  update(
-    id: Id,
-    userId: Id,
-    input: UpdateTransactionServiceInput,
-  ): Promise<Result.Result<Transaction, string>>;
-  delete(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
-}
 
 /**
  * Transaction service class for handling business logic and validation

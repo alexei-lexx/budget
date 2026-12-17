@@ -3,10 +3,10 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { Logger } from "../../ports/providers/logger";
 import { TransactionRepository } from "../../ports/repositories/transaction-repository";
-import { AccountService } from "../../services/account-service";
-import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
-import { CategoryService } from "../../services/category-service";
-import { TransactionService } from "../../services/transaction-service";
+import { AccountService } from "../../ports/services/account-service";
+import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
+import { CategoryService } from "../../ports/services/category-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { createCreateTransactionAgent } from "../agents/create-transaction-agent";
 import { extractLastMessageText } from "../utils";
 

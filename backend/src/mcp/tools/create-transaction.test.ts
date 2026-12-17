@@ -4,7 +4,7 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import {
   CreateTransactionServiceInput,
   TransactionService,
-} from "../../services/transaction-service";
+} from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateString } from "../../types/date-string";

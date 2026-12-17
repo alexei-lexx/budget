@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { LOOKBACK_MAX, LOOKBACK_MIN } from "../../models/trend-preset";
-import { CreateTrendPresetServiceInput } from "../../services/trend-preset-service";
+import { CreateTrendPresetServiceInput } from "../../ports/services/trend-preset-service";
 
 export const fakeCreateTrendPresetServiceInput = (
   overrides: Partial<CreateTrendPresetServiceInput> = {},

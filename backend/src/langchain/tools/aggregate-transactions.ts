@@ -4,7 +4,7 @@ import { TransactionType } from "../../models/transaction";
 import {
   AGGREGATE_GROUP_BY,
   AggregateTransactionsService,
-} from "../../services/aggregate-transactions-service";
+} from "../../ports/services/aggregate-transactions-service";
 import { MAX_DATE_RANGE_DAYS } from "../../services/date-range-policy";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";

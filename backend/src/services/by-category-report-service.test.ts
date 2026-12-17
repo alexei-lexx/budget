@@ -3,6 +3,7 @@ import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { TransactionType } from "../models/transaction";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import { ByCategoryReportService } from "../ports/services/by-category-report-service";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
   fakeExpense,
@@ -14,10 +15,7 @@ import { createMockCategoryRepository } from "../test-utils/repositories/categor
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { toDateString } from "../types/date-string";
 import { generateId } from "../types/id";
-import {
-  ByCategoryReportService,
-  ByCategoryReportServiceImpl,
-} from "./by-category-report-service";
+import { ByCategoryReportServiceImpl } from "./by-category-report-service";
 
 describe("ByCategoryReportService", () => {
   let reportService: ByCategoryReportServiceImpl;

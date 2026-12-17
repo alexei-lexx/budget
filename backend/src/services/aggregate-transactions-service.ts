@@ -1,47 +1,18 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
-import { Transaction, TransactionType } from "../models/transaction";
+import { Transaction } from "../models/transaction";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import {
+  AggregateGroupBy,
+  AggregateTransactionsInput,
+  AggregateTransactionsItem,
+  AggregateTransactionsOutput,
+  AggregateTransactionsService,
+} from "../ports/services/aggregate-transactions-service";
 import { DateString } from "../types/date-string";
 import { Id } from "../types/id";
 import { validateDateRange } from "./date-range-policy";
-
-export const AGGREGATE_GROUP_BY = ["ACCOUNT", "CATEGORY", "MONTH"] as const;
-export type AggregateGroupBy = (typeof AGGREGATE_GROUP_BY)[number];
-
-export interface AggregateTransactionsInput {
-  userId: Id;
-  startDate: DateString;
-  endDate: DateString;
-  accountIds?: Id[];
-  categoryIds?: Id[];
-  includeUncategorized?: true;
-  types?: TransactionType[];
-  includeTransactionsExcludedFromReports: boolean;
-  groupBy?: AggregateGroupBy;
-}
-
-interface AggregateTransactionsItem {
-  type: TransactionType;
-  currency: string;
-  accountId?: Id;
-  categoryId?: Id | null;
-  month?: string;
-  sum: number;
-  count: number;
-  min: number;
-  max: number;
-}
-
-export type AggregateTransactionsOutput = Result.Result<
-  AggregateTransactionsItem[],
-  string
->;
-
-export interface AggregateTransactionsService {
-  call(input: AggregateTransactionsInput): Promise<AggregateTransactionsOutput>;
-}
 
 /**
  * Computes sum/count/min/max over transactions matching a filter,

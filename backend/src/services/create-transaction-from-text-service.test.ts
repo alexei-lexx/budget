@@ -7,12 +7,12 @@ import {
   AgentTraceMessage,
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../ports/agents/agent";
+import { TransactionService } from "../ports/services/transaction-service";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";
 import { generateId } from "../types/id";
 import { CreateTransactionFromTextServiceImpl } from "./create-transaction-from-text-service";
-import { TransactionService } from "./transaction-service";
 
 const createMockCreateTransactionAgent = (): Mocked<Agent<AgentContext>> => ({
   invoke: vi.fn(),

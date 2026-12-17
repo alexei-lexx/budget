@@ -1,40 +1,15 @@
 import { Result } from "effect";
 import { ChatMessage, ChatMessageRole } from "../models/chat-message";
 import { ModelError } from "../models/model-error";
-import { AgentMessage, AgentTraceMessage } from "../ports/agents/agent";
+import { AgentMessage } from "../ports/agents/agent";
 import { ChatMessageRepository } from "../ports/repositories/chat-message-repository";
+import {
+  AssistantChatInput,
+  AssistantChatOutput,
+  AssistantChatService,
+} from "../ports/services/assistant-chat-service";
+import { AssistantService } from "../ports/services/assistant-service";
 import { Id, generateId } from "../types/id";
-import { AssistantService } from "./assistant-service";
-
-export interface AssistantChatInput {
-  question: string;
-  isVoiceInput?: boolean;
-  sessionId?: Id;
-}
-
-interface AssistantChatData {
-  agentTrace: AgentTraceMessage[];
-  answer: string;
-  sessionId: Id;
-}
-
-// sessionId is included on both success and failure
-// so the caller can continue the same session on retry,
-// without needing to independently persist it client-side.
-interface AssistantChatError {
-  agentTrace: AgentTraceMessage[];
-  message: string;
-  sessionId: Id;
-}
-
-export type AssistantChatOutput = Result.Result<
-  AssistantChatData,
-  AssistantChatError
->;
-
-export interface AssistantChatService {
-  call(userId: Id, input: AssistantChatInput): Promise<AssistantChatOutput>;
-}
 
 export class AssistantChatServiceImpl implements AssistantChatService {
   private readonly assistantService: AssistantService;

@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { z } from "zod";
 import { AccountDto, toAccountDto } from "../../agent-dtos/account-dto";
-import { AccountService } from "../../services/account-service";
+import { AccountService } from "../../ports/services/account-service";
 import { ENTITY_SCOPES, EntityScope } from "../../types/entity-scope";
 import { Id } from "../../types/id";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";

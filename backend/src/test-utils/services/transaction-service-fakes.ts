@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker";
 import {
   CreateCompoundTransactionServiceInput,
   CreateTransactionServiceInput,
-} from "../../services/transaction-service";
+} from "../../ports/services/transaction-service";
 import { dateToDateString } from "../../types/date-string";
 import { generateId } from "../../types/id";
 

@@ -16,6 +16,7 @@ import {
   TransactionFilterInput,
   TransactionRepository,
 } from "../ports/repositories/transaction-repository";
+import { CreateCompoundTransactionServiceInput } from "../ports/services/transaction-service";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
@@ -38,7 +39,6 @@ import { toDateTimeString } from "../types/date-time-string";
 import { Id, generateId, toId } from "../types/id";
 import { MAX_PAGE_SIZE, MIN_PAGE_SIZE } from "../types/pagination";
 import {
-  CreateCompoundTransactionServiceInput,
   DEFAULT_TRANSACTION_PATTERNS_LIMIT,
   DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE,
   MAX_TRANSACTION_PATTERNS_LIMIT,

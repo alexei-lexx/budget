@@ -7,7 +7,7 @@ import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import {
   CreateTransactionServiceInput,
   TransactionService,
-} from "../../services/transaction-service";
+} from "../../ports/services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";
 import { agentContextSchema } from "../agents/agent-context";

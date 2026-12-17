@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
-import { TransactionService } from "../../services/transaction-service";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateTimeString } from "../../types/date-time-string";

@@ -1,13 +1,8 @@
 import { Result } from "effect";
 import { AccountRepository } from "../ports/repositories/account-repository";
+import { CurrencyService } from "../ports/services/currency-service";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
 import { Id } from "../types/id";
-
-export interface CurrencyService {
-  computeSupportedCurrencies(params: {
-    userId: Id;
-  }): Promise<Result.Result<string[], string>>;
-}
 
 export class CurrencyServiceImpl implements CurrencyService {
   constructor(private accountRepository: AccountRepository) {}

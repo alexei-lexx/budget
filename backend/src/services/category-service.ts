@@ -8,22 +8,9 @@ import {
 import { ModelError } from "../models/model-error";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
+import { CategoryService } from "../ports/services/category-service";
 import { EntityScope } from "../types/entity-scope";
 import { Id } from "../types/id";
-
-export interface CategoryService {
-  findMany(
-    userId: Id,
-    filters: { scope: EntityScope; type?: CategoryType },
-  ): Promise<Result.Result<Category[], string>>;
-  create(input: CreateCategoryInput): Promise<Result.Result<Category, string>>;
-  update(
-    id: Id,
-    userId: Id,
-    input: UpdateCategoryInput,
-  ): Promise<Result.Result<Category, string>>;
-  delete(id: Id, userId: Id): Promise<Result.Result<Category, string>>;
-}
 
 /**
  * Category service class for handling business logic

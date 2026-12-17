@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { User } from "../models/user";
 import { UserRepository } from "../ports/repositories/user-repository";
+import { UserService, UserSettingsData } from "../ports/services/user-service";
 import { Id } from "../types/id";
 import {
   DEFAULT_INTERFACE_LANGUAGE,
@@ -12,28 +13,6 @@ import {
   MAX_TRANSACTION_PATTERNS_LIMIT,
   MIN_TRANSACTION_PATTERNS_LIMIT,
 } from "./transaction-service";
-
-export interface UserSettingsData {
-  interfaceLanguage: string;
-  transactionPatternsLimit: number;
-  voiceInputLanguage?: string;
-  mcpToken: string;
-}
-
-export interface UserService {
-  findOrCreateByEmail(email: string): Promise<Result.Result<User, string>>;
-  getSettings(userId: Id): Promise<Result.Result<UserSettingsData, string>>;
-  findMany(): Promise<Result.Result<User[], string>>;
-  updateSettings(input: {
-    userId: Id;
-    interfaceLanguage?: string;
-    transactionPatternsLimit?: number;
-    voiceInputLanguage?: string;
-  }): Promise<Result.Result<UserSettingsData, string>>;
-  regenerateMcpToken(
-    userId: Id,
-  ): Promise<Result.Result<UserSettingsData, string>>;
-}
 
 export class UserServiceImpl implements UserService {
   constructor(private readonly userRepository: UserRepository) {}
