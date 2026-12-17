@@ -80,11 +80,11 @@ describe("formatGraphQLError", () => {
   it("returns INTERNAL_SERVER_ERROR for internal error", () => {
     // Arrange
     const logger = createMockLogger();
-    const error = new Error("Database connection lost");
+    const error = new Error("Something went wrong");
 
     // Act
     const result = formatGraphQLError(
-      { message: "Database connection lost", path: ["someField"] },
+      { message: "Something went wrong", path: ["someField"] },
       error,
       logger,
     );
