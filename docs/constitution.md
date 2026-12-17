@@ -381,7 +381,7 @@ graph LR
 
 **Implementation**:
 
-- Ports live in `src/ports/`, one per file (e.g., `account-repository.ts`); they are owned by the service layer
+- Ports live in `src/ports/`, one per file (e.g., `repositories/account-repository.ts`); they are owned by the service layer
 - Adapters use a prefix naming the technology (e.g., `DynAccountRepository` implements the `AccountRepository` port for DynamoDB)
 - Services receive ports via constructor — never adapters
 - Adapters are wired to ports in `src/dependencies/`
