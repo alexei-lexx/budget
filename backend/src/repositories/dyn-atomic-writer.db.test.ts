@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { VersionConflictError } from "../ports/repository-error";
+import { VersionConflictError } from "../ports/repositories/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";

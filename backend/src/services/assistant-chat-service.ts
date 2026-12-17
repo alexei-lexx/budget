@@ -1,8 +1,8 @@
 import { Result } from "effect";
 import { ChatMessage, ChatMessageRole } from "../models/chat-message";
 import { ModelError } from "../models/model-error";
-import { AgentMessage, AgentTraceMessage } from "../ports/agent-types";
-import { ChatMessageRepository } from "../ports/chat-message-repository";
+import { AgentMessage, AgentTraceMessage } from "../ports/agents/agent";
+import { ChatMessageRepository } from "../ports/repositories/chat-message-repository";
 import { Id, generateId } from "../types/id";
 import { AssistantService } from "./assistant-service";
 

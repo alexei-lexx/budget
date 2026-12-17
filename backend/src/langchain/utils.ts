@@ -1,5 +1,5 @@
 import { AIMessage, BaseMessage, ToolMessage } from "langchain";
-import { AgentTraceMessage } from "../ports/agent-types";
+import { AgentTraceMessage } from "../ports/agents/agent";
 
 export function extractLastMessageText(
   messages: BaseMessage[],

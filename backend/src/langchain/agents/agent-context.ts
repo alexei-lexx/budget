@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AgentContext } from "../../ports/agent-types";
+import { AgentContext } from "../../ports/agents/agent";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";
 

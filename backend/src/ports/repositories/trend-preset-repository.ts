@@ -1,5 +1,5 @@
-import { TrendPreset } from "../models/trend-preset";
-import { Id } from "../types/id";
+import { TrendPreset } from "../../models/trend-preset";
+import { Id } from "../../types/id";
 
 export interface TrendPresetRepository {
   findManyByUserId(userId: Id): Promise<TrendPreset[]>;

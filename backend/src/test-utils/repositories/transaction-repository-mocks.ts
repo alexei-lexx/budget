@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { TransactionRepository } from "../../ports/transaction-repository";
+import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 
 /**
  * Mock transaction repository for testing

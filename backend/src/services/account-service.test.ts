@@ -1,8 +1,8 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from "../models/account";
-import { AccountRepository } from "../ports/account-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import {
   fakeAccount,
   fakeCreateAccountInput,

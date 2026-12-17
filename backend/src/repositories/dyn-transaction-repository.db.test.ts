@@ -1,7 +1,7 @@
 import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Transaction, TransactionType } from "../models/transaction";
-import { VersionConflictError } from "../ports/repository-error";
+import { VersionConflictError } from "../ports/repositories/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {

@@ -1,7 +1,7 @@
 import { JwtAuthService } from "../auth/jwt-auth";
-import { AccountRepository } from "../ports/account-repository";
-import { CategoryRepository } from "../ports/category-repository";
-import { Logger } from "../ports/logger";
+import { Logger } from "../ports/providers/logger";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
 import { Id } from "../types/id";
 import { GraphQLContext } from "./context";
 import { createAccountLoader } from "./dataloaders/account-loader";

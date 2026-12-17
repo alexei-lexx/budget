@@ -1,7 +1,7 @@
 import { Result } from "effect";
-import { Logger } from "../ports/logger";
-import { TelegramApiClient } from "../ports/telegram-api-client";
-import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { Logger } from "../ports/providers/logger";
+import { TelegramApiClient } from "../ports/providers/telegram-api-client";
+import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import { Id, toId } from "../types/id";
 import { AssistantChatService } from "./assistant-chat-service";
 

@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { AccountRepository } from "../ports/account-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { createMockAccountRepository } from "../test-utils/repositories/account-repository-mocks";
 import { SUPPORTED_CURRENCIES } from "../types/currency";

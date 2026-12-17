@@ -6,7 +6,7 @@ import {
   AgentMessage,
   AgentTraceMessage,
   ToolExecution,
-} from "../ports/agent-types";
+} from "../ports/agents/agent";
 import { TOOL_ERROR_EVENT_NAME } from "./tool-error-middleware";
 import {
   extractAgentTraceTexts,

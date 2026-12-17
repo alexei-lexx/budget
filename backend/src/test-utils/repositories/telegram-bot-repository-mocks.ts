@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { TelegramBotRepository } from "../../ports/telegram-bot-repository";
+import { TelegramBotRepository } from "../../ports/repositories/telegram-bot-repository";
 
 /**
  * Mock telegram bot repository for testing

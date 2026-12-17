@@ -6,11 +6,11 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { Category, CategoryType } from "../models/category";
-import { CategoryRepository } from "../ports/category-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { categoryDataSchema } from "./schemas/category";

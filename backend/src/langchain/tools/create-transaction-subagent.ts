@@ -1,8 +1,8 @@
 import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { tool } from "langchain";
 import { z } from "zod";
-import { Logger } from "../../ports/logger";
-import { TransactionRepository } from "../../ports/transaction-repository";
+import { Logger } from "../../ports/providers/logger";
+import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { AccountService } from "../../services/account-service";
 import { AggregateTransactionsService } from "../../services/aggregate-transactions-service";
 import { CategoryService } from "../../services/category-service";

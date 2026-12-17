@@ -1,8 +1,8 @@
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { TelegramBot } from "../models/telegram-bot";
-import { RepositoryError } from "../ports/repository-error";
-import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { RepositoryError } from "../ports/repositories/repository-error";
+import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { telegramBotSchema } from "./schemas/telegram-bot";

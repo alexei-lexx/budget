@@ -1,5 +1,5 @@
 import { User } from "../models/user";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 
 export async function authenticateMcpToken(
   token: string | null,

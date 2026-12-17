@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { TrendPresetRepository } from "../../ports/trend-preset-repository";
+import { TrendPresetRepository } from "../../ports/repositories/trend-preset-repository";
 
 /**
  * Mock trend preset repository for testing

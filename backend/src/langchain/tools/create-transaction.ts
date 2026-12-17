@@ -3,7 +3,7 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agent-types";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import {
   CreateTransactionServiceInput,
   TransactionService,

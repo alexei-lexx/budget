@@ -1,7 +1,7 @@
 import DataLoader from "dataloader";
 import { Category } from "../../models/category";
-import { CategoryRepository } from "../../ports/category-repository";
-import { Logger } from "../../ports/logger";
+import { Logger } from "../../ports/providers/logger";
+import { CategoryRepository } from "../../ports/repositories/category-repository";
 import { Id } from "../../types/id";
 import { TransactionEmbeddedCategory } from "../embedded-types";
 

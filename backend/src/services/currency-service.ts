@@ -1,5 +1,5 @@
 import { Result } from "effect";
-import { AccountRepository } from "../ports/account-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
 import { SUPPORTED_CURRENCIES } from "../types/currency";
 import { Id } from "../types/id";
 

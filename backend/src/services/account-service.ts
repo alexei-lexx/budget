@@ -5,8 +5,8 @@ import {
   UpdateAccountInput,
 } from "../models/account";
 import { ModelError } from "../models/model-error";
-import { AccountRepository } from "../ports/account-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { EntityScope } from "../types/entity-scope";
 import { Id } from "../types/id";
 

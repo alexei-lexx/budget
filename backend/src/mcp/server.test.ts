@@ -5,7 +5,7 @@ import {
   Tool,
 } from "@modelcontextprotocol/server";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
-import { UserRepository } from "../ports/user-repository";
+import { UserRepository } from "../ports/repositories/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";

@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChatMessageRepository } from "../ports/chat-message-repository";
+import { ChatMessageRepository } from "../ports/repositories/chat-message-repository";
 import { fakeChatMessage } from "../test-utils/models/chat-message-fakes";
 import { createMockChatMessageRepository } from "../test-utils/repositories/chat-message-repository-mocks";
 import { createMockAssistantService } from "../test-utils/services/assistant-service-mocks";

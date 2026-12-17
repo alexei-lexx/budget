@@ -2,8 +2,8 @@ import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { Category } from "../models/category";
 import { Transaction, TransactionType } from "../models/transaction";
-import { CategoryRepository } from "../ports/category-repository";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { CategoryRepository } from "../ports/repositories/category-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
 

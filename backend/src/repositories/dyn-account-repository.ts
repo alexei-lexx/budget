@@ -6,11 +6,11 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { Account } from "../models/account";
-import { AccountRepository } from "../ports/account-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { accountDataSchema } from "./schemas/account";

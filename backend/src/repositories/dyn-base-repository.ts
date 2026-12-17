@@ -4,8 +4,8 @@ import {
   QueryCommandInput,
 } from "@aws-sdk/lib-dynamodb";
 import { z } from "zod";
-import { Logger } from "../ports/logger";
-import { RepositoryError } from "../ports/repository-error";
+import { Logger } from "../ports/providers/logger";
+import { RepositoryError } from "../ports/repositories/repository-error";
 
 export interface QueryResult<TDbItem> {
   items: TDbItem[];

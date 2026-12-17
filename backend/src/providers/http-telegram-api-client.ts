@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { z } from "zod";
-import { Logger } from "../ports/logger";
-import { TelegramApiClient } from "../ports/telegram-api-client";
+import { Logger } from "../ports/providers/logger";
+import { TelegramApiClient } from "../ports/providers/telegram-api-client";
 
 const baseResponseSchema = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true) }),

@@ -1,10 +1,10 @@
 import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { TelegramBot } from "../models/telegram-bot";
-import { BackgroundJobDispatcher } from "../ports/background-job-dispatcher";
-import { Logger } from "../ports/logger";
-import { TelegramApiClient } from "../ports/telegram-api-client";
-import { TelegramBotRepository } from "../ports/telegram-bot-repository";
+import { BackgroundJobDispatcher } from "../ports/providers/background-job-dispatcher";
+import { Logger } from "../ports/providers/logger";
+import { TelegramApiClient } from "../ports/providers/telegram-api-client";
+import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import { Id } from "../types/id";
 
 export interface MaskedTelegramBot {

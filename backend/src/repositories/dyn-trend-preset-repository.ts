@@ -1,7 +1,7 @@
 import { DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { TrendPreset } from "../models/trend-preset";
-import { RepositoryError } from "../ports/repository-error";
-import { TrendPresetRepository } from "../ports/trend-preset-repository";
+import { RepositoryError } from "../ports/repositories/repository-error";
+import { TrendPresetRepository } from "../ports/repositories/trend-preset-repository";
 import { Id } from "../types/id";
 import { DynBaseRepository } from "./dyn-base-repository";
 import { trendPresetDataSchema } from "./schemas/trend-preset";

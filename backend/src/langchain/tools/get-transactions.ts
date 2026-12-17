@@ -3,7 +3,7 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
-import { TransactionRepository } from "../../ports/transaction-repository";
+import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import {
   MAX_DATE_RANGE_DAYS,
   validateDateRange,

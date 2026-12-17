@@ -1,4 +1,4 @@
-import { AgentTraceMessageType } from "../../ports/agent-types";
+import { AgentTraceMessageType } from "../../ports/agents/agent";
 import { Resolvers } from "../__generated__/resolvers-types";
 import { accountResolvers } from "./account-resolvers";
 import { assistantResolvers } from "./assistant-resolvers";

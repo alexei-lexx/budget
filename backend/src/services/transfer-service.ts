@@ -2,9 +2,9 @@ import { Result } from "effect";
 import { Ledger } from "../models/ledger";
 import { ModelError } from "../models/model-error";
 import { Transaction } from "../models/transaction";
-import { AccountRepository } from "../ports/account-repository";
-import { AtomicWriter } from "../ports/atomic-writer";
-import { TransactionRepository } from "../ports/transaction-repository";
+import { AccountRepository } from "../ports/repositories/account-repository";
+import { AtomicWriter } from "../ports/repositories/atomic-writer";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { DateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
 

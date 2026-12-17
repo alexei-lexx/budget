@@ -1,5 +1,5 @@
-import { DateString } from "../types/date-string";
-import { Id } from "../types/id";
+import { DateString } from "../../types/date-string";
+import { Id } from "../../types/id";
 
 export const CREATE_TRANSACTION_TOOL_NAME = "create_transaction";
 

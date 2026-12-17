@@ -1,7 +1,7 @@
 import DataLoader from "dataloader";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { CategoryRepository } from "../../ports/category-repository";
-import { Logger } from "../../ports/logger";
+import { Logger } from "../../ports/providers/logger";
+import { CategoryRepository } from "../../ports/repositories/category-repository";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { createMockCategoryRepository } from "../../test-utils/repositories/category-repository-mocks";

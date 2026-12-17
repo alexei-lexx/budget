@@ -1,5 +1,5 @@
-import { Account } from "../models/account";
-import { Transaction } from "../models/transaction";
+import { Account } from "../../models/account";
+import { Transaction } from "../../models/transaction";
 
 export interface AtomicWriterInput {
   transactionsToCreate?: readonly Transaction[];

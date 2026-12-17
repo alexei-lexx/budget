@@ -4,7 +4,7 @@ import { Account } from "../models/account";
 import {
   RepositoryError,
   VersionConflictError,
-} from "../ports/repository-error";
+} from "../ports/repositories/repository-error";
 import { fakeCreateAccountInput } from "../test-utils/models/account-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
