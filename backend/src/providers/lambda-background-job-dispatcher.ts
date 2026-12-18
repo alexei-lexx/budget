@@ -1,8 +1,6 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
-import {
-  BackgroundJob,
-  BackgroundJobDispatcher,
-} from "../ports/providers/background-job-dispatcher";
+import { BackgroundJob } from "../ports/jobs";
+import { BackgroundJobDispatcher } from "../ports/providers/background-job-dispatcher";
 
 export class LambdaBackgroundJobDispatcher implements BackgroundJobDispatcher {
   private client: LambdaClient;

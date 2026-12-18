@@ -6,6 +6,7 @@ import { registerProviderForBundling } from "langchain/chat_models/universal";
 import { JwtAuthService } from "../auth/jwt-auth";
 import { createContext } from "../graphql/create-context";
 import { createApolloServer } from "../graphql/server";
+import { createJobRouter } from "../job-router/job-router";
 import { createAssistantAgent } from "../langchain/agents/assistant-agent";
 import { createCreateTransactionAgent } from "../langchain/agents/create-transaction-agent";
 import { LangChainAgent } from "../langchain/langchain-agent";
@@ -57,6 +58,7 @@ import {
   requireFloatEnv,
   requireIntEnv,
 } from "../utils/require-env";
+import { createTelegramWebhook } from "../webhooks/telegram";
 
 registerProviderForBundling("bedrock", aws);
 registerProviderForBundling("openai", openai);
@@ -106,6 +108,19 @@ export const resolveMcpServerFactory = createSingleton(
       transactionService: resolveTransactionService(),
       userRepository: resolveUserRepository(),
     }),
+);
+
+// Background jobs
+export const resolveJobRouter = createAsyncSingleton(async () =>
+  createJobRouter(
+    await resolveProcessTelegramMessageService(),
+    resolveLogger(),
+  ),
+);
+
+// Telegram webhook
+export const resolveTelegramWebhook = createSingleton(() =>
+  createTelegramWebhook(resolveTelegramBotService(), resolveLogger()),
 );
 
 // Auth
