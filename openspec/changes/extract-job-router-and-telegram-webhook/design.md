@@ -79,13 +79,13 @@ The name tells this role.
 The job router factory:
 
 ```ts
-createJobRouter({ logger, processTelegramMessageService }): (rawEvent: unknown) => Promise<void>
+createJobRouter(processTelegramMessageService, logger): (rawEvent: unknown) => Promise<void>
 ```
 
 The webhook factory:
 
 ```ts
-createTelegramWebhook({ logger, telegramBotService }):
+createTelegramWebhook(telegramBotService, logger):
   (request: TelegramWebhookRequest) => Promise<TelegramWebhookResponse>
 ```
 
@@ -171,4 +171,7 @@ The `src/webhooks/` folder matches the `/webhooks/*` URL path in `lambdas/web.ts
 - **Input Validation**: the adapters validate the incoming structure with zod; the services keep their business validation
 - **Test Strategy**: the adapter tests are co-located; adapter tests are optional in the constitution, and this change adds them because the old handlers had no isolated tests
 - **Vendor Independence**: the webhook adapter has no AWS types; only the Lambda handler converts the API Gateway event
-- **Violations**: none
+- **Violations**:
+  - The constitution does not list `src/job-router` and `src/webhooks` as inbound adapter folders
+  - The constitution says that `src/ports` holds interfaces, but `src/ports/jobs/` holds message types
+  - A separate change updates the constitution text

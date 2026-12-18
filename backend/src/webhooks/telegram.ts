@@ -27,13 +27,10 @@ const telegramUpdateSchema = z.object({
 
 type TelegramUpdate = z.infer<typeof telegramUpdateSchema>;
 
-export function createTelegramWebhook({
-  logger,
-  telegramBotService,
-}: {
-  logger: Logger;
-  telegramBotService: TelegramBotService;
-}): (request: TelegramWebhookRequest) => Promise<TelegramWebhookResponse> {
+export function createTelegramWebhook(
+  telegramBotService: TelegramBotService,
+  logger: Logger,
+): (request: TelegramWebhookRequest) => Promise<TelegramWebhookResponse> {
   return async ({ secretToken, body }) => {
     if (!secretToken) {
       return { statusCode: 403, body: "Forbidden" };

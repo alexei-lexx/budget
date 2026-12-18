@@ -18,7 +18,7 @@
   - happy path: a `telegram-message` event calls `ProcessTelegramMessageService.call` with the parsed input
   - validation failures: an event that is not valid throws, logs the issues, and does not call the service
   - dependency failures: a service failure throws and logs the failure
-- [x] 3.2 Create `backend/src/job-router/job-router.ts` with `createJobRouter({ logger, processTelegramMessageService })`
+- [x] 3.2 Create `backend/src/job-router/job-router.ts` with `createJobRouter(processTelegramMessageService, logger)`
   - Move the zod schema, the routing, the log messages, and the throw behavior from `lambdas/background-job.ts`
   - Wrap the schema in `z.toZod<BackgroundJob>()`
 - [x] 3.3 Add `resolveJobRouter` to `backend/src/dependencies/index.ts` with `createAsyncSingleton`
@@ -33,7 +33,7 @@
   - validation failures: a request without a body returns 400
   - validation failures: a body that is not a valid update returns 400
   - dependency failures: a failure from `acceptMessage` throws
-- [x] 4.2 Create `backend/src/webhooks/telegram.ts` with `TelegramWebhookRequest`, `TelegramWebhookResponse`, and `createTelegramWebhook({ logger, telegramBotService })`
+- [x] 4.2 Create `backend/src/webhooks/telegram.ts` with `TelegramWebhookRequest`, `TelegramWebhookResponse`, and `createTelegramWebhook(telegramBotService, logger)`
   - Move the zod schema, the secret check, the service call, the log messages, and the responses from `lambdas/web-handlers/telegram-webhook-handler.ts`
 - [x] 4.3 Add `resolveTelegramWebhook` to `backend/src/dependencies/index.ts` with `createSingleton`
 - [x] 4.4 Reduce `lambdas/web-handlers/telegram-webhook-handler.ts` to reading the secret header and the body, calling `resolveTelegramWebhook()`, and returning its response

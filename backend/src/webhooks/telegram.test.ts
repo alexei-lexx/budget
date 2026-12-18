@@ -25,10 +25,7 @@ describe("createTelegramWebhook", () => {
     mockLogger = createMockLogger();
     mockTelegramBotService = createMockTelegramBotService();
 
-    handleUpdate = createTelegramWebhook({
-      logger: mockLogger,
-      telegramBotService: mockTelegramBotService,
-    });
+    handleUpdate = createTelegramWebhook(mockTelegramBotService, mockLogger);
   });
 
   // Happy path

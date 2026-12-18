@@ -19,13 +19,10 @@ const backgroundJobEventSchema = z.toZod<BackgroundJob>()(
   ]),
 );
 
-export function createJobRouter({
-  logger,
-  processTelegramMessageService,
-}: {
-  logger: Logger;
-  processTelegramMessageService: ProcessTelegramMessageService;
-}): (rawEvent: unknown) => Promise<void> {
+export function createJobRouter(
+  processTelegramMessageService: ProcessTelegramMessageService,
+  logger: Logger,
+): (rawEvent: unknown) => Promise<void> {
   return async (rawEvent) => {
     const parsedEvent = backgroundJobEventSchema.safeParse(rawEvent);
 

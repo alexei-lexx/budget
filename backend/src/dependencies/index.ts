@@ -112,18 +112,12 @@ export const resolveMcpServerFactory = createSingleton(
 
 // Background jobs
 export const resolveJobRouter = createAsyncSingleton(async () =>
-  createJobRouter({
-    logger: resolveLogger(),
-    processTelegramMessageService: await resolveProcessTelegramMessageService(),
-  }),
+  createJobRouter(await resolveProcessTelegramMessageService(), resolveLogger()),
 );
 
 // Telegram webhook
 export const resolveTelegramWebhook = createSingleton(() =>
-  createTelegramWebhook({
-    logger: resolveLogger(),
-    telegramBotService: resolveTelegramBotService(),
-  }),
+  createTelegramWebhook(resolveTelegramBotService(), resolveLogger()),
 );
 
 // Auth

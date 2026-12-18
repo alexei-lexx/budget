@@ -27,10 +27,7 @@ describe("createJobRouter", () => {
     mockProcessTelegramMessageService =
       createMockProcessTelegramMessageService();
 
-    routeJob = createJobRouter({
-      logger: mockLogger,
-      processTelegramMessageService: mockProcessTelegramMessageService,
-    });
+    routeJob = createJobRouter(mockProcessTelegramMessageService, mockLogger);
   });
 
   // Happy path

@@ -79,4 +79,7 @@ None. This change is a refactor. The change sets `skip_specs: true`.
 - **Test Strategy**: the new adapter tests are co-located with their source files
 - **Vendor Independence**: the webhook adapter has no AWS types; only the Lambda handler converts the API Gateway event
 - **Code Quality Validation**: the change passes tests, typecheck, format, and `depcruise`
-- **Violations**: none
+- **Violations**:
+  - The constitution does not list `src/job-router` and `src/webhooks` as inbound adapter folders
+  - The constitution says that `src/ports` holds interfaces, but `src/ports/jobs/` holds message types
+  - A separate change updates the constitution text
