@@ -1,10 +1,4 @@
-import { SheriffConfig, anyTag, sameTag } from "@sheriff-arch/sheriff-core";
-
-/**
- * Minimal configuration for Sheriff
- * Assigns the 'noTag' tag to all modules and
- * allows all modules to depend on each other.
- */
+import { SheriffConfig, sameTag } from "@sheriff-arch/sheriff-core";
 
 export const config: SheriffConfig = {
   enableBarrelLess: true,
@@ -27,7 +21,10 @@ export const config: SheriffConfig = {
       langchain: "type:agent-adapter",
       "agent-dtos": "type:presenter",
 
-      ports: "type:port",
+      "ports/agents": "type:agent-port",
+      "ports/providers": "type:outbound-port",
+      "ports/repositories": "type:outbound-port",
+      "ports/services": "type:inbound-port",
       services: "type:service",
 
       models: "type:domain",
@@ -40,44 +37,63 @@ export const config: SheriffConfig = {
     },
   },
   depRules: {
-    "type:*": sameTag, // Each module can import modules with the same tag.
+    "type:*": [sameTag, "type:shared"], // Each module can import modules with the same tag.
 
     "type:entry-point": [
       "type:composition",
-      "type:inbound-adapter",
-      "type:port",
+      "type:inbound-port",
+      // "type:outbound-port", // TODO: bg lambda imports job port.
       "type:service",
-      "type:shared",
       "type:tooling",
     ],
 
-    "type:composition": anyTag,
-
-    "type:inbound-adapter": [
+    "type:composition": [
+      "type:agent-adapter",
+      "type:agent-port",
       "type:domain",
-      "type:port",
-      "type:presenter",
+      "type:inbound-adapter",
+      "type:inbound-port",
+      "type:outbound-adapter",
+      "type:outbound-port",
       "type:service",
-      "type:shared",
     ],
 
-    "type:outbound-adapter": ["type:domain", "type:port", "type:shared"],
+    "type:inbound-adapter": [
+      "type:agent-port",
+      "type:domain",
+      "type:inbound-port",
+      "type:outbound-port", // TODO: mcp imports repositories.
+      "type:presenter",
+      "type:service",
+    ],
+
+    "type:outbound-adapter": ["type:domain", "type:outbound-port"],
 
     // TODO: add a comment explaining this type of adapter.
     "type:agent-adapter": [
+      "type:agent-port",
       "type:domain",
-      "type:port",
+      "type:inbound-port",
+      "type:outbound-port",
       "type:presenter",
       "type:service",
-      "type:shared",
     ],
 
-    "type:presenter": ["type:domain", "type:shared"],
+    "type:presenter": ["type:domain"],
 
-    "type:service": ["type:domain", "type:port", "type:shared"],
-    "type:port": ["type:domain", "type:shared"],
-    "type:domain": ["type:shared"],
+    "type:service": [
+      "type:agent-port",
+      "type:domain",
+      "type:inbound-port",
+      "type:outbound-port",
+    ],
 
-    "type:tooling": ["type:shared"],
+    "type:inbound-port": [
+      "type:agent-port", // TODO:Service port imports agent types.
+      "type:domain",
+      "type:outbound-port", // TODO:Service port imports repository port.
+    ],
+
+    "type:outbound-port": ["type:domain"],
   },
 };
