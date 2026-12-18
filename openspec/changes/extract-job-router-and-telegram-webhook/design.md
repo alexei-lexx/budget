@@ -13,7 +13,6 @@ Current state:
   - It checks the secret header, parses the Telegram update, and calls `TelegramBotService`
   - It gets `TelegramBotService` and the logger from `dependencies`
 - `apollo-handler.ts` and `mcp-handler.ts` only convert the API Gateway event, and `graphql/` and `mcp/` do the protocol work
-  - It gets `TelegramBotService` and the logger from `dependencies`
 - `LambdaBackgroundJobDispatcher` sends a `BackgroundJob` as JSON with an async Lambda invocation
 - The GraphQL and MCP adapters are built by factory functions (`createApolloServer`, `createAuthenticatedMcpServer`) that `dependencies` calls
 
