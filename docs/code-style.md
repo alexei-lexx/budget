@@ -27,7 +27,8 @@ This includes generated code and code written manually.
 
 ## Function and Method Arguments
 
-- For functions and methods with 0–2 arguments, use positional arguments
+- For functions and methods with 1–2 arguments, use positional or keyword arguments
+  - Prefer keyword arguments when arguments have the same type
 - For functions and methods with 3 or more arguments, use keyword arguments (object destructuring)
 - For functions and methods with an optional argument that is not last, use keyword arguments
 

@@ -60,15 +60,15 @@ describe("deleteTransaction", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toTransactionDto(archived)));
 
-    expect(mockTransactionService.getById).toHaveBeenCalledWith(
-      transaction.id,
+    expect(mockTransactionService.getById).toHaveBeenCalledWith({
+      id: transaction.id,
       userId,
-    );
+    });
 
-    expect(mockTransactionService.delete).toHaveBeenCalledWith(
-      transaction.id,
+    expect(mockTransactionService.delete).toHaveBeenCalledWith({
+      id: transaction.id,
       userId,
-    );
+    });
   });
 
   // Validation failures

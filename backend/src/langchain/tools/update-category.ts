@@ -59,11 +59,11 @@ export const createUpdateCategoryTool = ({
         ...(input.type !== undefined && { type: input.type }),
       };
 
-      const result = await categoryService.update(
-        input.id,
+      const result = await categoryService.update({
+        id: input.id,
         userId,
-        serviceInput,
-      );
+        input: serviceInput,
+      });
 
       return Result.map(result, toCategoryDto);
     },

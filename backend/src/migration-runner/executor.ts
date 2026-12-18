@@ -68,11 +68,11 @@ export async function executeMigrations({
       };
 
       try {
-        const alreadyExecuted = await isExecuted(
-          docClient,
+        const alreadyExecuted = await isExecuted({
+          client: docClient,
           tableName,
-          migration.timestamp,
-        );
+          timestamp: migration.timestamp,
+        });
 
         if (alreadyExecuted) {
           console.log(
@@ -90,7 +90,11 @@ export async function executeMigrations({
           result.executed = true;
           result.durationMs = migrationDuration;
 
-          await markExecuted(docClient, tableName, migration.timestamp);
+          await markExecuted({
+            client: docClient,
+            tableName,
+            timestamp: migration.timestamp,
+          });
 
           console.log(
             `Migration ${migration.timestamp} completed in ${migrationDuration}ms`,
@@ -111,11 +115,11 @@ export async function executeMigrations({
 
         stats.results.push(result);
 
-        throw new MigrationRunnerError(
-          `Migration ${migration.timestamp} failed: ${(error as Error).message}`,
-          "MIGRATION_FAILED",
-          error,
-        );
+        throw new MigrationRunnerError({
+          message: `Migration ${migration.timestamp} failed: ${(error as Error).message}`,
+          code: "MIGRATION_FAILED",
+          originalError: error,
+        });
       }
 
       stats.results.push(result);
@@ -136,11 +140,11 @@ export async function executeMigrations({
       throw error;
     }
 
-    throw new MigrationRunnerError(
-      `Migration runner failed: ${(error as Error).message}`,
-      "RUNNER_FAILED",
-      error,
-    );
+    throw new MigrationRunnerError({
+      message: `Migration runner failed: ${(error as Error).message}`,
+      code: "RUNNER_FAILED",
+      originalError: error,
+    });
   } finally {
     if (lockAcquired) {
       console.log("\nReleasing lock...");

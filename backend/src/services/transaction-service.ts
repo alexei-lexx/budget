@@ -65,10 +65,13 @@ export class TransactionServiceImpl implements TransactionService {
    * @param userId - The user ID to validate ownership
    * @returns The retrieved transaction, or a failure reason
    */
-  async getById(
-    id: Id,
-    userId: Id,
-  ): Promise<Result.Result<Transaction, string>> {
+  async getById({
+    id,
+    userId,
+  }: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Transaction, string>> {
     const transaction = await this.transactionRepository.findOneById({
       id,
       userId,
@@ -240,11 +243,15 @@ export class TransactionServiceImpl implements TransactionService {
    * @param filters - Optional filter criteria (account, category, date, type)
    * @returns Paginated transaction results with cursor information, or a failure reason
    */
-  async findManyPaginated(
-    userId: Id,
-    pagination?: PaginationInput,
-    filters?: TransactionFilterInput,
-  ): Promise<Result.Result<TransactionConnection, string>> {
+  async findManyPaginated({
+    userId,
+    pagination,
+    filters,
+  }: {
+    userId: Id;
+    pagination?: PaginationInput;
+    filters?: TransactionFilterInput;
+  }): Promise<Result.Result<TransactionConnection, string>> {
     if (
       pagination?.first !== undefined &&
       (pagination.first < MIN_PAGE_SIZE || pagination.first > MAX_PAGE_SIZE)
@@ -263,11 +270,11 @@ export class TransactionServiceImpl implements TransactionService {
     }
 
     const connection =
-      await this.transactionRepository.findManyByUserIdPaginated(
+      await this.transactionRepository.findManyByUserIdPaginated({
         userId,
         pagination,
         filters,
-      );
+      });
 
     return Result.succeed(connection);
   }
@@ -279,11 +286,15 @@ export class TransactionServiceImpl implements TransactionService {
    * @param input - Partial update input (currency automatically updated when account changes)
    * @returns The updated transaction, or a failure reason
    */
-  async update(
-    id: Id,
-    userId: Id,
-    input: UpdateTransactionServiceInput,
-  ): Promise<Result.Result<Transaction, string>> {
+  async update({
+    id,
+    userId,
+    input,
+  }: {
+    id: Id;
+    userId: Id;
+    input: UpdateTransactionServiceInput;
+  }): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
     const existingTransaction = await this.transactionRepository.findOneById({
       id,
@@ -386,10 +397,13 @@ export class TransactionServiceImpl implements TransactionService {
    * @param userId - User ID owning the transaction
    * @returns The archived transaction, or a failure reason
    */
-  async delete(
-    id: Id,
-    userId: Id,
-  ): Promise<Result.Result<Transaction, string>> {
+  async delete({
+    id,
+    userId,
+  }: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Transaction, string>> {
     // First verify the transaction exists and belongs to the user
     const existingTransaction = await this.transactionRepository.findOneById({
       id,
@@ -452,12 +466,17 @@ export class TransactionServiceImpl implements TransactionService {
    * @param sampleSize - Number of transactions to analyze (default: 100)
    * @returns Validated patterns with full account and category objects, or a failure reason
    */
-  async computePatterns(
-    userId: Id,
-    type: TransactionPatternType,
-    limit?: number | null,
+  async computePatterns({
+    userId,
+    type,
+    limit,
     sampleSize = 100,
-  ): Promise<Result.Result<EnrichedTransactionPattern[], string>> {
+  }: {
+    userId: Id;
+    type: TransactionPatternType;
+    limit?: number | null;
+    sampleSize?: number;
+  }): Promise<Result.Result<EnrichedTransactionPattern[], string>> {
     // Validate and normalize the limit parameter
     const validatedLimit = this.validateTransactionPatternsLimit(limit);
 
@@ -521,12 +540,17 @@ export class TransactionServiceImpl implements TransactionService {
    * @param sampleSize - Number of transactions to analyze for suggestions
    * @returns Descriptions ordered by frequency (most frequent first), or a failure reason
    */
-  async searchDescriptions(
-    userId: Id,
-    searchText: string,
-    limit?: number | null,
+  async searchDescriptions({
+    userId,
+    searchText,
+    limit,
     sampleSize = DESCRIPTION_SUGGESTIONS_SAMPLE_SIZE,
-  ): Promise<Result.Result<string[], string>> {
+  }: {
+    userId: Id;
+    searchText: string;
+    limit?: number | null;
+    sampleSize?: number;
+  }): Promise<Result.Result<string[], string>> {
     // Validate search text length
     const normalizedSearchText = searchText.trim();
     if (normalizedSearchText.length < MIN_SEARCH_TEXT_LENGTH) {

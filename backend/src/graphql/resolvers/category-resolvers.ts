@@ -49,11 +49,15 @@ export const categoryResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.categoryService.update(toId(id), user.id, {
-        ...updateData,
-        excludeFromReports: updateData.excludeFromReports ?? undefined,
-        name: updateData.name ?? undefined,
-        type: updateData.type ?? undefined,
+      const result = await context.categoryService.update({
+        id: toId(id),
+        userId: user.id,
+        input: {
+          ...updateData,
+          excludeFromReports: updateData.excludeFromReports ?? undefined,
+          name: updateData.name ?? undefined,
+          type: updateData.type ?? undefined,
+        },
       });
 
       return getOrThrowBadRequest(result);
@@ -64,10 +68,10 @@ export const categoryResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.categoryService.delete(
-        toId(args.id),
-        user.id,
-      );
+      const result = await context.categoryService.delete({
+        id: toId(args.id),
+        userId: user.id,
+      });
 
       return getOrThrowBadRequest(result);
     },

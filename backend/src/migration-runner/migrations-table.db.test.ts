@@ -19,7 +19,11 @@ describe("Migrations Table Operations", () => {
 
   beforeEach(async () => {
     // Clean up migrations table before each test
-    await truncateTable(client, tableName, { partitionKey: "PK" });
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: { partitionKey: "PK" },
+    });
   });
 
   describe("isExecuted", () => {
@@ -27,7 +31,11 @@ describe("Migrations Table Operations", () => {
 
     it("returns false when migration has not been executed", async () => {
       // Act
-      const executed = await isExecuted(client, tableName, "20231203120000");
+      const executed = await isExecuted({
+        client,
+        tableName,
+        timestamp: "20231203120000",
+      });
 
       // Assert
       expect(executed).toBe(false);
@@ -35,10 +43,14 @@ describe("Migrations Table Operations", () => {
 
     it("returns true when migration has been executed", async () => {
       // Arrange
-      await markExecuted(client, tableName, "20231203120000");
+      await markExecuted({ client, tableName, timestamp: "20231203120000" });
 
       // Act
-      const executed = await isExecuted(client, tableName, "20231203120000");
+      const executed = await isExecuted({
+        client,
+        tableName,
+        timestamp: "20231203120000",
+      });
 
       // Assert
       expect(executed).toBe(true);
@@ -50,35 +62,49 @@ describe("Migrations Table Operations", () => {
 
     it("creates migration history record", async () => {
       // Act
-      await markExecuted(client, tableName, "20231203120000");
+      await markExecuted({ client, tableName, timestamp: "20231203120000" });
 
       // Assert
-      const executed = await isExecuted(client, tableName, "20231203120000");
+      const executed = await isExecuted({
+        client,
+        tableName,
+        timestamp: "20231203120000",
+      });
       expect(executed).toBe(true);
     });
 
     it("handles marking same migration multiple times", async () => {
       // Arrange
-      await markExecuted(client, tableName, "20231203120000");
+      await markExecuted({ client, tableName, timestamp: "20231203120000" });
 
       // Act
-      await markExecuted(client, tableName, "20231203120000");
+      await markExecuted({ client, tableName, timestamp: "20231203120000" });
 
       // Assert
-      const executed = await isExecuted(client, tableName, "20231203120000");
+      const executed = await isExecuted({
+        client,
+        tableName,
+        timestamp: "20231203120000",
+      });
       expect(executed).toBe(true);
     });
 
     it("creates records for multiple migrations", async () => {
       // Act
-      await markExecuted(client, tableName, "20231203120000");
-      await markExecuted(client, tableName, "20231203130000");
-      await markExecuted(client, tableName, "20231204090000");
+      await markExecuted({ client, tableName, timestamp: "20231203120000" });
+      await markExecuted({ client, tableName, timestamp: "20231203130000" });
+      await markExecuted({ client, tableName, timestamp: "20231204090000" });
 
       // Assert
-      expect(await isExecuted(client, tableName, "20231203120000")).toBe(true);
-      expect(await isExecuted(client, tableName, "20231203130000")).toBe(true);
-      expect(await isExecuted(client, tableName, "20231204090000")).toBe(true);
+      expect(
+        await isExecuted({ client, tableName, timestamp: "20231203120000" }),
+      ).toBe(true);
+      expect(
+        await isExecuted({ client, tableName, timestamp: "20231203130000" }),
+      ).toBe(true);
+      expect(
+        await isExecuted({ client, tableName, timestamp: "20231204090000" }),
+      ).toBe(true);
     });
   });
 

@@ -26,8 +26,12 @@ describe("DynUserRepository", () => {
 
   beforeEach(async () => {
     // Clean up users table before each test
-    await truncateTable(client, tableName, {
-      partitionKey: "id",
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: {
+        partitionKey: "id",
+      },
     });
   });
 

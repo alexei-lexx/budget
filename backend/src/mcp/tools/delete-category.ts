@@ -45,7 +45,7 @@ export async function deleteCategory(
     );
   }
 
-  const result = await categoryService.delete(id, userId);
+  const result = await categoryService.delete({ id, userId });
 
   return Result.map(result, toCategoryDto);
 }

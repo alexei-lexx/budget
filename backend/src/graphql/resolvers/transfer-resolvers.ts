@@ -18,10 +18,10 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.getById(
-        toId(args.id),
-        user.id,
-      );
+      const result = await context.transferService.getById({
+        transferId: toId(args.id),
+        userId: user.id,
+      });
 
       const transferResult = getOrThrowBadRequest(result);
 
@@ -66,12 +66,16 @@ export const transferResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.transferService.update(toId(id), user.id, {
-        ...updateData,
-        amount: updateData.amount ?? undefined,
-        date: toDateStringOrUndefined(updateData.date),
-        fromAccountId: toIdOrUndefined(updateData.fromAccountId),
-        toAccountId: toIdOrUndefined(updateData.toAccountId),
+      const result = await context.transferService.update({
+        transferId: toId(id),
+        userId: user.id,
+        input: {
+          ...updateData,
+          amount: updateData.amount ?? undefined,
+          date: toDateStringOrUndefined(updateData.date),
+          fromAccountId: toIdOrUndefined(updateData.fromAccountId),
+          toAccountId: toIdOrUndefined(updateData.toAccountId),
+        },
       });
 
       const transferResult = getOrThrowBadRequest(result);
@@ -88,10 +92,10 @@ export const transferResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transferService.delete(
-        toId(args.id),
-        user.id,
-      );
+      const result = await context.transferService.delete({
+        transferId: toId(args.id),
+        userId: user.id,
+      });
 
       getOrThrowBadRequest(result);
 

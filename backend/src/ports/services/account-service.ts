@@ -13,10 +13,13 @@ export interface AccountService {
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>>;
   create(input: CreateAccountInput): Promise<Result.Result<Account, string>>;
-  update(
-    id: Id,
-    userId: Id,
-    input: UpdateAccountInput,
-  ): Promise<Result.Result<Account, string>>;
-  delete(id: Id, userId: Id): Promise<Result.Result<Account, string>>;
+  update(params: {
+    id: Id;
+    userId: Id;
+    input: UpdateAccountInput;
+  }): Promise<Result.Result<Account, string>>;
+  delete(params: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Account, string>>;
 }

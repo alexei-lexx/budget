@@ -74,7 +74,12 @@ export class CategoryServiceImpl implements CategoryService {
 
     const category = categoryResult.success;
 
-    if (await this.isDuplicateName(category.userId, category.name)) {
+    if (
+      await this.isDuplicateName({
+        userId: category.userId,
+        name: category.name,
+      })
+    ) {
       return Result.fail(`Category "${category.name}" already exists`);
     }
 
@@ -89,11 +94,15 @@ export class CategoryServiceImpl implements CategoryService {
    * @param input - Category update input
    * @returns The updated category, or a failure reason
    */
-  async update(
-    id: Id,
-    userId: Id,
-    input: UpdateCategoryInput,
-  ): Promise<Result.Result<Category, string>> {
+  async update({
+    id,
+    userId,
+    input,
+  }: {
+    id: Id;
+    userId: Id;
+    input: UpdateCategoryInput;
+  }): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
       id,
       userId,
@@ -117,7 +126,11 @@ export class CategoryServiceImpl implements CategoryService {
     // Check for duplicate names if name is being updated
     if (
       updatedCategory.name !== existingCategory.name &&
-      (await this.isDuplicateName(userId, updatedCategory.name, id))
+      (await this.isDuplicateName({
+        userId,
+        name: updatedCategory.name,
+        excludeId: id,
+      }))
     ) {
       return Result.fail(`Category "${updatedCategory.name}" already exists`);
     }
@@ -143,7 +156,13 @@ export class CategoryServiceImpl implements CategoryService {
    * @param userId - User ID for authorization
    * @returns The archived category, or a failure reason
    */
-  async delete(id: Id, userId: Id): Promise<Result.Result<Category, string>> {
+  async delete({
+    id,
+    userId,
+  }: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Category, string>> {
     const existingCategory = await this.categoryRepository.findOneById({
       id,
       userId,
@@ -169,11 +188,15 @@ export class CategoryServiceImpl implements CategoryService {
     );
   }
 
-  private async isDuplicateName(
-    userId: Id,
-    name: string,
-    excludeId?: Id,
-  ): Promise<boolean> {
+  private async isDuplicateName({
+    userId,
+    name,
+    excludeId,
+  }: {
+    userId: Id;
+    name: string;
+    excludeId?: Id;
+  }): Promise<boolean> {
     const existingCategories =
       await this.categoryRepository.findManyByUserId(userId);
 

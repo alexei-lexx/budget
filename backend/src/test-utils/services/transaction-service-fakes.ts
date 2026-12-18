@@ -22,11 +22,10 @@ export function fakeCreateTransactionServiceInput(
 
 export function fakeCreateCompoundTransactionServiceInput(
   overrides: Partial<CreateCompoundTransactionServiceInput> = {},
-  legCount = 2,
 ): CreateCompoundTransactionServiceInput {
   const legs =
     overrides.legs ??
-    Array.from({ length: legCount }, () => ({
+    Array.from({ length: 2 }, () => ({
       amount: faker.number.int({ min: 1, max: 100 }),
       categoryId: generateId(),
       description: faker.commerce.product(),

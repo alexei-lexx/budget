@@ -274,7 +274,9 @@ export const resolveTrendPresetService = createSingleton(
 // Providers
 const resolveBackgroundJobDispatcher = createSingleton(() =>
   process.env["BACKGROUND_JOB_FUNCTION_NAME"]
-    ? new LambdaBackgroundJobDispatcher()
+    ? new LambdaBackgroundJobDispatcher(
+        process.env["BACKGROUND_JOB_FUNCTION_NAME"],
+      )
     : {
         dispatch: async (job: unknown) =>
           resolveLogger().info("[dev] background job skipped:", job),

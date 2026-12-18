@@ -52,9 +52,13 @@ describe("updateAccount", () => {
         isArchived: false,
       }),
     );
-    expect(mockAccountService.update).toHaveBeenCalledWith(updated.id, userId, {
-      name: "Renamed Account",
-      currency: "EUR",
+    expect(mockAccountService.update).toHaveBeenCalledWith({
+      id: updated.id,
+      userId,
+      input: {
+        name: "Renamed Account",
+        currency: "EUR",
+      },
     });
   });
 
@@ -71,8 +75,12 @@ describe("updateAccount", () => {
     );
 
     // Assert
-    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
-      name: "Renamed Only",
+    expect(mockAccountService.update).toHaveBeenCalledWith({
+      id: accountId,
+      userId,
+      input: {
+        name: "Renamed Only",
+      },
     });
   });
 

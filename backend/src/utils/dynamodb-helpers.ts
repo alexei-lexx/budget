@@ -13,11 +13,15 @@ import { requireEnv } from "./require-env";
  * @param tableName - The name of the table to truncate
  * @param keySchema - The partition key and sort key names for the table
  */
-export async function truncateTable(
-  client: DynamoDBDocumentClient,
-  tableName: string,
-  keySchema: { partitionKey: string; sortKey?: string },
-): Promise<void> {
+export async function truncateTable({
+  client,
+  tableName,
+  keySchema,
+}: {
+  client: DynamoDBDocumentClient;
+  tableName: string;
+  keySchema: { partitionKey: string; sortKey?: string };
+}): Promise<void> {
   try {
     // Scan all items in the table
     const scanResult = await client.send(
@@ -80,13 +84,21 @@ export async function truncateAllTables(client: DynamoDBDocumentClient) {
   ];
 
   for (const tableName of tables) {
-    await truncateTable(client, tableName, {
-      partitionKey: "userId",
-      sortKey: "id",
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: {
+        partitionKey: "userId",
+        sortKey: "id",
+      },
     });
   }
 
-  await truncateTable(client, requireEnv("USERS_TABLE_NAME"), {
-    partitionKey: "id",
+  await truncateTable({
+    client,
+    tableName: requireEnv("USERS_TABLE_NAME"),
+    keySchema: {
+      partitionKey: "id",
+    },
   });
 }

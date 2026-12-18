@@ -17,11 +17,15 @@ import {
  * @param timestamp - Migration timestamp
  * @returns True if migration record exists, false otherwise
  */
-export async function isExecuted(
-  client: DynamoDBDocumentClient,
-  tableName: string,
-  timestamp: string,
-): Promise<boolean> {
+export async function isExecuted({
+  client,
+  tableName,
+  timestamp,
+}: {
+  client: DynamoDBDocumentClient;
+  tableName: string;
+  timestamp: string;
+}): Promise<boolean> {
   const result = await client.send(
     new GetCommand({
       TableName: tableName,
@@ -41,11 +45,15 @@ export async function isExecuted(
  * @param tableName - Migration history table name
  * @param timestamp - Migration timestamp
  */
-export async function markExecuted(
-  client: DynamoDBDocumentClient,
-  tableName: string,
-  timestamp: string,
-): Promise<void> {
+export async function markExecuted({
+  client,
+  tableName,
+  timestamp,
+}: {
+  client: DynamoDBDocumentClient;
+  tableName: string;
+  timestamp: string;
+}): Promise<void> {
   await client.send(
     new PutCommand({
       TableName: tableName,

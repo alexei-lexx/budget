@@ -142,11 +142,11 @@ export class ExpenseTrendServiceImpl implements ExpenseTrendService {
 
     const periodStarts: DateString[] = [];
     for (let nPeriodsAgo = lookback; nPeriodsAgo >= 0; nPeriodsAgo -= 1) {
-      const periodStart = this.subtractPeriods(
+      const periodStart = this.subtractPeriods({
         periodUnit,
-        currentPeriodStart,
-        nPeriodsAgo,
-      );
+        plainDate: currentPeriodStart,
+        nPeriods: nPeriodsAgo,
+      });
 
       periodStarts.push(toDateString(periodStart.toString()));
     }
@@ -228,11 +228,15 @@ export class ExpenseTrendServiceImpl implements ExpenseTrendService {
     }
   }
 
-  private subtractPeriods(
-    periodUnit: TrendPeriodUnit,
-    plainDate: Temporal.PlainDate,
-    nPeriods: number,
-  ): Temporal.PlainDate {
+  private subtractPeriods({
+    periodUnit,
+    plainDate,
+    nPeriods,
+  }: {
+    periodUnit: TrendPeriodUnit;
+    plainDate: Temporal.PlainDate;
+    nPeriods: number;
+  }): Temporal.PlainDate {
     switch (periodUnit) {
       case "MONTH":
         return plainDate.subtract({ months: nPeriods });

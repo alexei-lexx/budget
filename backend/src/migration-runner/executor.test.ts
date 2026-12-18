@@ -97,7 +97,7 @@ describe("executeMigrations", () => {
     const migration2 = vi.fn<MigrationFunction>().mockResolvedValue(undefined);
 
     // First migration is already in history
-    mockIsExecuted.mockImplementation(async (_, __, timestamp) => {
+    mockIsExecuted.mockImplementation(async ({ timestamp }) => {
       return timestamp === "20231203120000";
     });
 
@@ -220,7 +220,7 @@ describe("executeMigrations", () => {
   it("records all results in order", async () => {
     // Arrange
     // Second migration is already in history
-    mockIsExecuted.mockImplementation(async (_, __, timestamp) => {
+    mockIsExecuted.mockImplementation(async ({ timestamp }) => {
       return timestamp === "20231203130000";
     });
 
@@ -493,10 +493,10 @@ describe("executeMigrations", () => {
     );
 
     expect(migrationUp).toHaveBeenCalledWith(mockClient);
-    expect(mockMarkExecuted).toHaveBeenCalledWith(
-      mockDocClient,
+    expect(mockMarkExecuted).toHaveBeenCalledWith({
+      client: mockDocClient,
       tableName,
-      "20231203120000",
-    );
+      timestamp: "20231203120000",
+    });
   });
 });

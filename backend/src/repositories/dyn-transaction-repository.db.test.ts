@@ -36,9 +36,13 @@ describe("DynTransactionRepository", () => {
 
   beforeEach(async () => {
     // Truncate transactions table before each test
-    await truncateTable(client, tableName, {
-      partitionKey: "userId",
-      sortKey: "id",
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: {
+        partitionKey: "userId",
+        sortKey: "id",
+      },
     });
   });
 
@@ -142,7 +146,7 @@ describe("DynTransactionRepository", () => {
       await repository.create(fakeTransaction({ userId: generateId() }));
 
       // Act
-      const result = await repository.findManyByUserIdPaginated(userId);
+      const result = await repository.findManyByUserIdPaginated({ userId });
 
       // Assert
       expect(result.edges).toHaveLength(2);
@@ -171,13 +175,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             accountIds: [account1],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -209,13 +212,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             accountIds: [account1, account2],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(3);
@@ -237,13 +239,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             accountIds: [nonExistentAccount],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(0);
@@ -283,13 +284,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             categoryIds: [category1],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -331,13 +331,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             categoryIds: [category1, category2],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -378,13 +377,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             includeUncategorized: true,
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -432,14 +430,13 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             categoryIds: [category1],
             includeUncategorized: true,
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(3);
@@ -465,13 +462,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             categoryIds: [nonExistentCategory],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(0);
@@ -508,13 +504,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             dateAfter: toDateString("2024-01-15"),
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -551,13 +546,12 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             dateBefore: toDateString("2024-01-20"),
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(2);
@@ -608,14 +602,13 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             dateAfter: toDateString("2024-01-10"),
             dateBefore: toDateString("2024-01-20"),
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(3);
@@ -655,9 +648,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, undefined, {
-            dateAfter: toDateString("2024-12-31"),
-            dateBefore: toDateString("2024-01-01"),
+          repository.findManyByUserIdPaginated({
+            userId,
+            filters: {
+              dateAfter: toDateString("2024-12-31"),
+              dateBefore: toDateString("2024-01-01"),
+            },
           }),
         ).rejects.toThrow();
       });
@@ -688,13 +684,12 @@ describe("DynTransactionRepository", () => {
       );
 
       // Act
-      const result = await repository.findManyByUserIdPaginated(
+      const result = await repository.findManyByUserIdPaginated({
         userId,
-        undefined,
-        {
+        filters: {
           types: ["INCOME"],
         },
-      );
+      });
 
       // Assert
       expect(result.edges).toHaveLength(2);
@@ -735,13 +730,12 @@ describe("DynTransactionRepository", () => {
       );
 
       // Act
-      const result = await repository.findManyByUserIdPaginated(
+      const result = await repository.findManyByUserIdPaginated({
         userId,
-        undefined,
-        {
+        filters: {
           types: ["INCOME", "EXPENSE"],
         },
-      );
+      });
 
       // Assert
       expect(result.edges).toHaveLength(2);
@@ -792,15 +786,14 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             accountIds: [account1],
             dateAfter: toDateString("2024-01-12"),
             dateBefore: toDateString("2024-01-22"),
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(1);
@@ -846,14 +839,13 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             categoryIds: [category1],
             types: ["EXPENSE"],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(1);
@@ -920,17 +912,16 @@ describe("DynTransactionRepository", () => {
         );
 
         // Act
-        const result = await repository.findManyByUserIdPaginated(
+        const result = await repository.findManyByUserIdPaginated({
           userId,
-          undefined,
-          {
+          filters: {
             accountIds: [account1],
             categoryIds: [category1],
             dateAfter: toDateString("2024-01-18"),
             dateBefore: toDateString("2024-01-22"),
             types: ["EXPENSE"],
           },
-        );
+        });
 
         // Assert
         expect(result.edges).toHaveLength(1);
@@ -987,14 +978,14 @@ describe("DynTransactionRepository", () => {
       }
 
       // Act
-      const page1 = await repository.findManyByUserIdPaginated(
+      const page1 = await repository.findManyByUserIdPaginated({
         userId,
-        { first: 3 },
-        {
+        pagination: { first: 3 },
+        filters: {
           dateAfter: toDateString("2024-01-01"),
           dateBefore: toDateString("2024-01-31"),
         },
-      );
+      });
 
       // Assert
       expect(page1.edges).toHaveLength(3);
@@ -1003,14 +994,14 @@ describe("DynTransactionRepository", () => {
       expect(page1.totalCount).toBe(6);
 
       // Act
-      const page2 = await repository.findManyByUserIdPaginated(
+      const page2 = await repository.findManyByUserIdPaginated({
         userId,
-        { first: 3, after: page1.pageInfo.endCursor },
-        {
+        pagination: { first: 3, after: page1.pageInfo.endCursor },
+        filters: {
           dateAfter: toDateString("2024-01-01"),
           dateBefore: toDateString("2024-01-31"),
         },
-      );
+      });
 
       // Assert
       expect(page2.edges).toHaveLength(3);
@@ -1080,11 +1071,11 @@ describe("DynTransactionRepository", () => {
       }
 
       // Act
-      const page1 = await repository.findManyByUserIdPaginated(
+      const page1 = await repository.findManyByUserIdPaginated({
         userId,
-        { first: 3 },
-        {},
-      );
+        pagination: { first: 3 },
+        filters: {},
+      });
 
       // Assert
       expect(page1.edges).toHaveLength(3);
@@ -1093,11 +1084,11 @@ describe("DynTransactionRepository", () => {
       expect(page1.totalCount).toBe(6);
 
       // Act
-      const page2 = await repository.findManyByUserIdPaginated(
+      const page2 = await repository.findManyByUserIdPaginated({
         userId,
-        { first: 3, after: page1.pageInfo.endCursor },
-        {},
-      );
+        pagination: { first: 3, after: page1.pageInfo.endCursor },
+        filters: {},
+      });
 
       // Assert
       expect(page2.edges).toHaveLength(3);
@@ -1125,9 +1116,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, {
-            first: 10,
-            after: invalidCursor,
+          repository.findManyByUserIdPaginated({
+            userId,
+            pagination: {
+              first: 10,
+              after: invalidCursor,
+            },
           }),
         ).rejects.toThrow("Invalid cursor format");
       });
@@ -1140,9 +1134,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, {
-            first: 10,
-            after: corruptedCursor,
+          repository.findManyByUserIdPaginated({
+            userId,
+            pagination: {
+              first: 10,
+              after: corruptedCursor,
+            },
           }),
         ).rejects.toThrow("Invalid cursor format");
       });
@@ -1156,9 +1153,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, {
-            first: 10,
-            after: cursorWithoutCreatedAtSortable,
+          repository.findManyByUserIdPaginated({
+            userId,
+            pagination: {
+              first: 10,
+              after: cursorWithoutCreatedAtSortable,
+            },
           }),
         ).rejects.toThrow("Invalid cursor format");
       });
@@ -1175,9 +1175,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, {
-            first: 10,
-            after: cursorWithoutDate,
+          repository.findManyByUserIdPaginated({
+            userId,
+            pagination: {
+              first: 10,
+              after: cursorWithoutDate,
+            },
           }),
         ).rejects.toThrow("Invalid cursor format");
       });
@@ -1194,9 +1197,12 @@ describe("DynTransactionRepository", () => {
 
         // Act & Assert
         await expect(
-          repository.findManyByUserIdPaginated(userId, {
-            first: 10,
-            after: cursorWithoutId,
+          repository.findManyByUserIdPaginated({
+            userId,
+            pagination: {
+              first: 10,
+              after: cursorWithoutId,
+            },
           }),
         ).rejects.toThrow("Invalid cursor format");
       });

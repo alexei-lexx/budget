@@ -39,11 +39,11 @@ describe("transactionResolvers", () => {
       // Assert
       expect(result).toBe(transaction);
 
-      expect(transactionService.update).toHaveBeenCalledWith(
-        transaction.id,
-        user.id,
-        expect.objectContaining({ categoryId: null }),
-      );
+      expect(transactionService.update).toHaveBeenCalledWith({
+        id: transaction.id,
+        userId: user.id,
+        input: expect.objectContaining({ categoryId: null }),
+      });
     });
   });
 });

@@ -164,7 +164,7 @@ export class Guide {
   }
 
   get token(): string {
-    return buildGuideToken(this.name, this.instruction, Date.now());
+    return buildGuideToken(this, Date.now());
   }
 }
 
@@ -193,17 +193,13 @@ export function verifyGuideTokens({
 }): Result.Result<true, string> {
   const missingGuides = requiredGuides.filter((name) => {
     const guide = GUIDES[name];
-    const currentToken = buildGuideToken(name, guide.instruction, Date.now());
+    const currentToken = buildGuideToken(guide, Date.now());
 
     if (guideTokens.includes(currentToken)) {
       return false;
     }
 
-    const previousToken = buildGuideToken(
-      name,
-      guide.instruction,
-      Date.now() - HOUR_MS,
-    );
+    const previousToken = buildGuideToken(guide, Date.now() - HOUR_MS);
 
     return !guideTokens.includes(previousToken);
   });
@@ -228,17 +224,13 @@ export function buildGuideTokensField(requiredGuides: readonly GuideName[]) {
     );
 }
 
-function buildGuideToken(
-  name: GuideName,
-  instruction: string,
-  timestamp: number,
-): string {
+function buildGuideToken(guide: Guide, timestamp: number): string {
   const bucket = Math.floor(timestamp / HOUR_MS);
   const hash = createHash("sha256")
-    .update(`${instruction}${bucket}`)
+    .update(`${guide.instruction}${bucket}`)
     .digest("hex")
     .slice(0, 8)
     .toUpperCase();
 
-  return `${name}.${hash}`;
+  return `${guide.name}.${hash}`;
 }

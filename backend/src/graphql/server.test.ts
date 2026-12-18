@@ -27,11 +27,11 @@ describe("formatGraphQLError", () => {
     };
 
     // Act
-    const result = formatGraphQLError(
+    const result = formatGraphQLError({
       formattedError,
-      new GraphQLError("Unauthorized"),
-      createMockLogger(),
-    );
+      error: new GraphQLError("Unauthorized"),
+      logger: createMockLogger(),
+    });
 
     // Assert
     expect(result).toBe(formattedError);
@@ -39,11 +39,11 @@ describe("formatGraphQLError", () => {
 
   it("returns BAD_USER_INPUT for InvalidIdError", () => {
     // Act
-    const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["someField"] },
-      new InvalidIdError(),
-      createMockLogger(),
-    );
+    const result = formatGraphQLError({
+      formattedError: { message: "Unexpected error", path: ["someField"] },
+      error: new InvalidIdError(),
+      logger: createMockLogger(),
+    });
 
     // Assert
     expect(result).toEqual({
@@ -59,11 +59,11 @@ describe("formatGraphQLError", () => {
     const error = new ModelError("Something went wrong");
 
     // Act
-    const result = formatGraphQLError(
-      { message: "Unexpected error", path: ["someField"] },
+    const result = formatGraphQLError({
+      formattedError: { message: "Unexpected error", path: ["someField"] },
       error,
       logger,
-    );
+    });
 
     // Assert
     expect(result).toEqual({
@@ -83,11 +83,11 @@ describe("formatGraphQLError", () => {
     const error = new Error("Something went wrong");
 
     // Act
-    const result = formatGraphQLError(
-      { message: "Something went wrong", path: ["someField"] },
+    const result = formatGraphQLError({
+      formattedError: { message: "Something went wrong", path: ["someField"] },
       error,
       logger,
-    );
+    });
 
     // Assert
     expect(result).toEqual({

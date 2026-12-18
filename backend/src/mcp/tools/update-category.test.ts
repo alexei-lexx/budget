@@ -55,15 +55,15 @@ describe("updateCategory", () => {
         isArchived: false,
       }),
     );
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      updated.id,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: updated.id,
       userId,
-      {
+      input: {
         name: "Renamed Category",
         type: "INCOME",
         excludeFromReports: true,
       },
-    );
+    });
   });
 
   it("passes only supplied fields to service", async () => {
@@ -81,11 +81,11 @@ describe("updateCategory", () => {
     );
 
     // Assert
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      categoryId,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: categoryId,
       userId,
-      { name: "Renamed Only" },
-    );
+      input: { name: "Renamed Only" },
+    });
   });
 
   // Validation failures

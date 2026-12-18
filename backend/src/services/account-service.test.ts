@@ -231,8 +231,12 @@ describe("AccountService", () => {
       );
 
       // Act
-      const result = await service.update(accountId, userId, {
-        name: "New Name",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          name: "New Name",
+        },
       });
 
       // Assert
@@ -265,8 +269,12 @@ describe("AccountService", () => {
       );
 
       // Act
-      const result = await service.update(accountId, userId, {
-        name: "Savings",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          name: "Savings",
+        },
       });
 
       // Assert
@@ -297,8 +305,12 @@ describe("AccountService", () => {
       );
 
       // Act
-      const result = await service.update(accountId, userId, {
-        currency: "EUR",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          currency: "EUR",
+        },
       });
 
       // Assert
@@ -320,8 +332,12 @@ describe("AccountService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.update(accountId, userId, {
-        name: "Test",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          name: "Test",
+        },
       });
 
       // Assert
@@ -338,7 +354,7 @@ describe("AccountService", () => {
       const input = { name: "" };
 
       // Act
-      const result = await service.update(accountId, userId, input);
+      const result = await service.update({ id: accountId, userId, input });
 
       // Assert
       expect(result).toEqual(
@@ -360,8 +376,12 @@ describe("AccountService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(currentAccount);
 
       // Act
-      const result = await service.update(accountId, userId, {
-        name: "New Name",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          name: "New Name",
+        },
       });
 
       // Assert
@@ -387,8 +407,12 @@ describe("AccountService", () => {
       ]);
 
       // Act
-      const result = await service.update(accountId, userId, {
-        name: "Savings",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          name: "Savings",
+        },
       });
 
       // Assert
@@ -412,8 +436,12 @@ describe("AccountService", () => {
       );
 
       // Act
-      const result = await service.update(accountId, userId, {
-        currency: "EUR",
+      const result = await service.update({
+        id: accountId,
+        userId,
+        input: {
+          currency: "EUR",
+        },
       });
 
       // Assert
@@ -444,7 +472,7 @@ describe("AccountService", () => {
 
       // Act & Assert
       await expect(
-        service.update(accountId, userId, { name: "New Name" }),
+        service.update({ id: accountId, userId, input: { name: "New Name" } }),
       ).rejects.toThrow("Database error");
     });
   });
@@ -467,7 +495,7 @@ describe("AccountService", () => {
       );
 
       // Act
-      const result = await service.delete(accountId, userId);
+      const result = await service.delete({ id: accountId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -487,7 +515,7 @@ describe("AccountService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.delete(accountId, userId);
+      const result = await service.delete({ id: accountId, userId });
 
       // Assert
       expect(result).toEqual(Result.fail("Account not found"));
@@ -506,7 +534,7 @@ describe("AccountService", () => {
       mockAccountRepository.findOneById.mockResolvedValue(currentAccount);
 
       // Act
-      const result = await service.delete(accountId, userId);
+      const result = await service.delete({ id: accountId, userId });
 
       // Assert
       expect(result).toEqual(Result.fail("Cannot archive archived account"));
@@ -527,7 +555,7 @@ describe("AccountService", () => {
       );
 
       // Act & Assert
-      await expect(service.delete(accountId, userId)).rejects.toThrow(
+      await expect(service.delete({ id: accountId, userId })).rejects.toThrow(
         "Database error",
       );
     });

@@ -56,7 +56,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -87,7 +87,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -108,7 +108,7 @@ describe("TransferService", () => {
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -125,7 +125,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -144,7 +144,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -162,7 +162,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -180,7 +180,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.getById(transferId, userId);
+      const result = await service.getById({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -504,8 +504,12 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        amount: 250,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          amount: 250,
+        },
       });
 
       // Assert
@@ -575,8 +579,12 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        amount: 150,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          amount: 150,
+        },
       });
 
       // Assert
@@ -651,9 +659,13 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: newSourceAccount.id,
-        toAccountId: newDestAccount.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: newSourceAccount.id,
+          toAccountId: newDestAccount.id,
+        },
       });
 
       // Assert
@@ -727,9 +739,13 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: accountB.id,
-        toAccountId: accountA.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: accountB.id,
+          toAccountId: accountA.id,
+        },
       });
 
       // Assert
@@ -808,9 +824,13 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: sourceAccount.id,
-        toAccountId: newDestAccount.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: sourceAccount.id,
+          toAccountId: newDestAccount.id,
+        },
       });
 
       // Assert
@@ -892,9 +912,13 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: newSourceAccount.id,
-        toAccountId: destAccount.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: newSourceAccount.id,
+          toAccountId: destAccount.id,
+        },
       });
 
       // Assert
@@ -950,8 +974,12 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        description: "Updated note",
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          description: "Updated note",
+        },
       });
 
       // Assert
@@ -999,8 +1027,12 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.update(transferId, userId, {
-        date: toDateString("2024-06-01"),
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          date: toDateString("2024-06-01"),
+        },
       });
 
       // Assert
@@ -1035,8 +1067,12 @@ describe("TransferService", () => {
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
       // Act
-      const result = await service.update(transferId, userId, {
-        amount: 50,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          amount: 50,
+        },
       });
 
       // Assert
@@ -1070,9 +1106,13 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: sourceAccount.id,
-        toAccountId: sourceAccount.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: sourceAccount.id,
+          toAccountId: sourceAccount.id,
+        },
       });
 
       // Assert
@@ -1110,8 +1150,12 @@ describe("TransferService", () => {
       mockAccountRepository.findOneById.mockResolvedValueOnce(null);
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: generateId(),
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: generateId(),
+        },
       });
 
       // Assert
@@ -1149,8 +1193,12 @@ describe("TransferService", () => {
       mockAccountRepository.findOneById.mockResolvedValueOnce(null);
 
       // Act
-      const result = await service.update(transferId, userId, {
-        toAccountId: generateId(),
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          toAccountId: generateId(),
+        },
       });
 
       // Assert
@@ -1191,8 +1239,12 @@ describe("TransferService", () => {
       mockAccountRepository.findOneById.mockResolvedValueOnce(newSourceAccount);
 
       // Act
-      const result = await service.update(transferId, userId, {
-        fromAccountId: newSourceAccount.id,
+      const result = await service.update({
+        transferId,
+        userId,
+        input: {
+          fromAccountId: newSourceAccount.id,
+        },
       });
 
       // Assert
@@ -1235,7 +1287,7 @@ describe("TransferService", () => {
       const input = { amount: -1 };
 
       // Act
-      const result = await service.update(transferId, userId, input);
+      const result = await service.update({ transferId, userId, input });
 
       // Assert
       expect(result).toEqual(Result.fail("Amount must be positive"));
@@ -1277,8 +1329,12 @@ describe("TransferService", () => {
 
       // Act & Assert
       await expect(
-        service.update(transferId, userId, {
-          amount: 50,
+        service.update({
+          transferId,
+          userId,
+          input: {
+            amount: 50,
+          },
         }),
       ).rejects.toThrow("DB down");
     });
@@ -1330,7 +1386,7 @@ describe("TransferService", () => {
       });
 
       // Act
-      const result = await service.delete(transferId, userId);
+      const result = await service.delete({ transferId, userId });
 
       // Assert
       expect(Result.isSuccess(result)).toBe(true);
@@ -1368,7 +1424,7 @@ describe("TransferService", () => {
       mockTransactionRepository.findManyByTransferId.mockResolvedValue([]);
 
       // Act
-      const result = await service.delete(transferId, userId);
+      const result = await service.delete({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -1387,7 +1443,7 @@ describe("TransferService", () => {
       ]);
 
       // Act
-      const result = await service.delete(transferId, userId);
+      const result = await service.delete({ transferId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -1418,7 +1474,7 @@ describe("TransferService", () => {
       ]);
 
       // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
+      await expect(service.delete({ transferId, userId })).rejects.toThrow(
         `Ledger lookup did not return account ${outboundTransaction.accountId}`,
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
@@ -1446,7 +1502,7 @@ describe("TransferService", () => {
       ]);
 
       // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
+      await expect(service.delete({ transferId, userId })).rejects.toThrow(
         `Ledger lookup did not return account ${inboundTransaction.accountId}`,
       );
       expect(mockAtomicWriter.commit).not.toHaveBeenCalled();
@@ -1483,7 +1539,7 @@ describe("TransferService", () => {
       mockAtomicWriter.commit.mockRejectedValue(new Error("DB down"));
 
       // Act & Assert
-      await expect(service.delete(transferId, userId)).rejects.toThrow(
+      await expect(service.delete({ transferId, userId })).rejects.toThrow(
         "DB down",
       );
     });

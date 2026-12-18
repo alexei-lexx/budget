@@ -37,7 +37,7 @@ describe("createCompoundTransaction", () => {
       Result.succeed(createdTransactions),
     );
 
-    const input = fakeCreateCompoundTransactionServiceInput({}, legCount);
+    const input = fakeCreateCompoundTransactionServiceInput();
 
     // Act
     const result = await createCompoundTransaction(

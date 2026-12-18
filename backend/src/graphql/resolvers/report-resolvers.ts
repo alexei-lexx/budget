@@ -12,12 +12,12 @@ export const reportResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.byCategoryReportService.call(
-        user.id,
-        args.year,
-        args.month ?? undefined,
-        args.type,
-      );
+      const result = await context.byCategoryReportService.call({
+        userId: user.id,
+        year: args.year,
+        month: args.month ?? undefined,
+        type: args.type,
+      });
 
       return getOrThrowBadRequest(result);
     },

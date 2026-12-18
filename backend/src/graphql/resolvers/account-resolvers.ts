@@ -57,11 +57,15 @@ export const accountResolvers = {
       const user = await getAuthenticatedUser(context);
       const { id, ...updateData } = args.input;
 
-      const result = await context.accountService.update(toId(id), user.id, {
-        ...updateData,
-        currency: updateData.currency ?? undefined,
-        initialBalance: updateData.initialBalance ?? undefined,
-        name: updateData.name ?? undefined,
+      const result = await context.accountService.update({
+        id: toId(id),
+        userId: user.id,
+        input: {
+          ...updateData,
+          currency: updateData.currency ?? undefined,
+          initialBalance: updateData.initialBalance ?? undefined,
+          name: updateData.name ?? undefined,
+        },
       });
 
       return getOrThrowBadRequest(result);
@@ -72,10 +76,10 @@ export const accountResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.accountService.delete(
-        toId(args.id),
-        user.id,
-      );
+      const result = await context.accountService.delete({
+        id: toId(args.id),
+        userId: user.id,
+      });
 
       getOrThrowBadRequest(result);
 

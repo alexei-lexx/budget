@@ -35,18 +35,21 @@ export interface TransferResult {
 }
 
 export interface TransferService {
-  getById(
-    transferId: Id,
-    userId: Id,
-  ): Promise<Result.Result<TransferResult, string>>;
+  getById(params: {
+    transferId: Id;
+    userId: Id;
+  }): Promise<Result.Result<TransferResult, string>>;
   create(
     input: CreateTransferServiceInput,
     userId: Id,
   ): Promise<Result.Result<TransferResult, string>>;
-  update(
-    transferId: Id,
-    userId: Id,
-    input: UpdateTransferServiceInput,
-  ): Promise<Result.Result<TransferResult, string>>;
-  delete(transferId: Id, userId: Id): Promise<Result.Result<void, string>>;
+  update(params: {
+    transferId: Id;
+    userId: Id;
+    input: UpdateTransferServiceInput;
+  }): Promise<Result.Result<TransferResult, string>>;
+  delete(params: {
+    transferId: Id;
+    userId: Id;
+  }): Promise<Result.Result<void, string>>;
 }

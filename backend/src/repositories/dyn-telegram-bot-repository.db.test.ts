@@ -29,9 +29,13 @@ describe("DynTelegramBotRepository", () => {
   });
 
   beforeEach(async () => {
-    await truncateTable(client, tableName, {
-      partitionKey: "userId",
-      sortKey: "id",
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: {
+        partitionKey: "userId",
+        sortKey: "id",
+      },
     });
   });
 

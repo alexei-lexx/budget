@@ -16,15 +16,19 @@ export function createApolloServer(logger: Logger) {
     resolvers,
     introspection: process.env["NODE_ENV"] === "development", // Enable introspection for development
     formatError: (formattedError, error) =>
-      formatGraphQLError(formattedError, error, logger),
+      formatGraphQLError({ formattedError, error, logger }),
   });
 }
 
-export function formatGraphQLError(
-  formattedError: GraphQLFormattedError,
-  error: unknown,
-  logger: Logger,
-): GraphQLFormattedError {
+export function formatGraphQLError({
+  formattedError,
+  error,
+  logger,
+}: {
+  formattedError: GraphQLFormattedError;
+  error: unknown;
+  logger: Logger;
+}): GraphQLFormattedError {
   const original = unwrapResolverError(error);
 
   // Already an intentional GraphQLError (auth checks, inline validation) — pass through as-is

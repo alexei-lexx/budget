@@ -6,19 +6,9 @@ export class LambdaBackgroundJobDispatcher implements BackgroundJobDispatcher {
   private client: LambdaClient;
 
   constructor(
-    private readonly backgroundJobFunctionName?: string,
+    private readonly backgroundJobFunctionName: string,
     lambdaClient?: LambdaClient,
   ) {
-    this.backgroundJobFunctionName =
-      this.backgroundJobFunctionName ??
-      (process.env["BACKGROUND_JOB_FUNCTION_NAME"] || undefined);
-
-    if (!this.backgroundJobFunctionName) {
-      throw new Error(
-        "BACKGROUND_JOB_FUNCTION_NAME environment variable is required",
-      );
-    }
-
     this.client = lambdaClient ?? new LambdaClient({});
   }
 

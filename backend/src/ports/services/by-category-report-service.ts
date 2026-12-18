@@ -32,10 +32,10 @@ export interface ByCategoryReport {
 }
 
 export interface ByCategoryReportService {
-  call(
-    userId: Id,
-    year: number,
-    month: number | undefined,
-    type: ReportType,
-  ): Promise<Result.Result<ByCategoryReport, string>>;
+  call(params: {
+    userId: Id;
+    year: number;
+    month: number | undefined;
+    type: ReportType;
+  }): Promise<Result.Result<ByCategoryReport, string>>;
 }

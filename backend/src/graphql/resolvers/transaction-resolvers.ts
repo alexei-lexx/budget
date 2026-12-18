@@ -43,14 +43,14 @@ export const transactionResolvers = {
       const { filters, pagination } = args;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.findManyPaginated(
-        user.id,
-        (pagination ?? undefined) && {
+      const result = await context.transactionService.findManyPaginated({
+        userId: user.id,
+        pagination: (pagination ?? undefined) && {
           ...pagination,
           first: pagination?.first ?? undefined,
           after: pagination?.after ?? undefined,
         },
-        (filters ?? undefined) && {
+        filters: (filters ?? undefined) && {
           ...filters,
           accountIds: filters?.accountIds?.map(toId),
           categoryIds: filters?.categoryIds?.map(toId),
@@ -59,7 +59,7 @@ export const transactionResolvers = {
           includeUncategorized: filters?.includeUncategorized || undefined,
           types: filters?.types ?? undefined,
         },
-      );
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -70,11 +70,11 @@ export const transactionResolvers = {
     ) => {
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.computePatterns(
-        user.id,
-        args.type,
-        user.transactionPatternsLimit,
-      );
+      const result = await context.transactionService.computePatterns({
+        userId: user.id,
+        type: args.type,
+        limit: user.transactionPatternsLimit,
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -92,10 +92,10 @@ export const transactionResolvers = {
 
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.searchDescriptions(
-        user.id,
+      const result = await context.transactionService.searchDescriptions({
+        userId: user.id,
         searchText,
-      );
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -131,10 +131,10 @@ export const transactionResolvers = {
       const { id, type, ...rest } = args.input;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.update(
-        toId(id),
-        user.id,
-        {
+      const result = await context.transactionService.update({
+        id: toId(id),
+        userId: user.id,
+        input: {
           // categoryId and description pass null through intentionally:
           // null means "clear this field"; undefined means "leave unchanged"
           ...rest,
@@ -148,7 +148,7 @@ export const transactionResolvers = {
               ? parseNonTransferType(type)
               : undefined,
         },
-      );
+      });
 
       return getOrThrowBadRequest(result);
     },
@@ -158,10 +158,10 @@ export const transactionResolvers = {
       context: GraphQLContext,
     ) => {
       const user = await getAuthenticatedUser(context);
-      const result = await context.transactionService.delete(
-        toId(args.id),
-        user.id,
-      );
+      const result = await context.transactionService.delete({
+        id: toId(args.id),
+        userId: user.id,
+      });
 
       return getOrThrowBadRequest(result);
     },

@@ -47,10 +47,10 @@ describe("updateTransaction", () => {
 
     // Assert
     expect(result).toEqual(Result.succeed(toTransactionDto(updated)));
-    expect(mockTransactionService.update).toHaveBeenCalledWith(
-      "transaction-id-123",
+    expect(mockTransactionService.update).toHaveBeenCalledWith({
+      id: "transaction-id-123",
       userId,
-      {
+      input: {
         accountId: "account-id-456",
         amount: 12.34,
         categoryId: "category-id-789",
@@ -58,7 +58,7 @@ describe("updateTransaction", () => {
         description: "Updated description",
         type: TransactionType.EXPENSE,
       },
-    );
+    });
   });
 
   it("passes only supplied fields to service", async () => {
@@ -75,11 +75,11 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(mockTransactionService.update).toHaveBeenCalledWith(
-      transactionId,
+    expect(mockTransactionService.update).toHaveBeenCalledWith({
+      id: transactionId,
       userId,
-      { amount: 20 },
-    );
+      input: { amount: 20 },
+    });
   });
 
   it("passes explicit null through for categoryId and description to clear them", async () => {
@@ -101,11 +101,11 @@ describe("updateTransaction", () => {
     );
 
     // Assert
-    expect(mockTransactionService.update).toHaveBeenCalledWith(
-      transactionId,
+    expect(mockTransactionService.update).toHaveBeenCalledWith({
+      id: transactionId,
       userId,
-      { categoryId: null, description: null },
-    );
+      input: { categoryId: null, description: null },
+    });
   });
 
   // Validation failures
