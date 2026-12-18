@@ -51,10 +51,13 @@ export class TransferServiceImpl implements TransferService {
    * @param userId - The user ID owning the transfer
    * @returns The transfer result, or a failure reason if not found or invalid
    */
-  async getById(
-    transferId: Id,
-    userId: Id,
-  ): Promise<Result.Result<TransferResult, string>> {
+  async getById({
+    transferId,
+    userId,
+  }: {
+    transferId: Id;
+    userId: Id;
+  }): Promise<Result.Result<TransferResult, string>> {
     const transferTransactions =
       await this.transactionRepository.findManyByTransferId({
         transferId,
@@ -207,13 +210,17 @@ export class TransferServiceImpl implements TransferService {
    * @param input - Transfer update input
    * @returns The updated transfer with ID and transaction pair, or a failure reason
    */
-  async update(
-    transferId: Id,
-    userId: Id,
-    input: UpdateTransferServiceInput,
-  ): Promise<Result.Result<TransferResult, string>> {
+  async update({
+    transferId,
+    userId,
+    input,
+  }: {
+    transferId: Id;
+    userId: Id;
+    input: UpdateTransferServiceInput;
+  }): Promise<Result.Result<TransferResult, string>> {
     // Find and validate the existing transfer
-    const existingTransferResult = await this.getById(transferId, userId);
+    const existingTransferResult = await this.getById({ transferId, userId });
     if (Result.isFailure(existingTransferResult)) {
       return Result.fail(existingTransferResult.failure);
     }
@@ -366,12 +373,15 @@ export class TransferServiceImpl implements TransferService {
    * @param userId - The user ID requesting the deletion
    * @returns Success, or a failure reason if the transfer wasn't found or couldn't be deleted
    */
-  async delete(
-    transferId: Id,
-    userId: Id,
-  ): Promise<Result.Result<void, string>> {
+  async delete({
+    transferId,
+    userId,
+  }: {
+    transferId: Id;
+    userId: Id;
+  }): Promise<Result.Result<void, string>> {
     // Find the existing transfer
-    const existingTransferResult = await this.getById(transferId, userId);
+    const existingTransferResult = await this.getById({ transferId, userId });
     if (Result.isFailure(existingTransferResult)) {
       return Result.fail(existingTransferResult.failure);
     }

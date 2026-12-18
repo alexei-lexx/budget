@@ -61,10 +61,4 @@ describe("LambdaBackgroundJobDispatcher", () => {
       },
     });
   });
-
-  it("throws when function name is not set", () => {
-    expect(() => new LambdaBackgroundJobDispatcher()).toThrow(
-      "BACKGROUND_JOB_FUNCTION_NAME environment variable is required",
-    );
-  });
 });

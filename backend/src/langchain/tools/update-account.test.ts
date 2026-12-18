@@ -51,8 +51,12 @@ describe("createUpdateAccountTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toAccountDto(updated)));
 
-    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
-      name: "Renamed",
+    expect(mockAccountService.update).toHaveBeenCalledWith({
+      id: accountId,
+      userId,
+      input: {
+        name: "Renamed",
+      },
     });
   });
 
@@ -77,8 +81,12 @@ describe("createUpdateAccountTool", () => {
     await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
-      currency: "EUR",
+    expect(mockAccountService.update).toHaveBeenCalledWith({
+      id: accountId,
+      userId,
+      input: {
+        currency: "EUR",
+      },
     });
   });
 
@@ -108,9 +116,13 @@ describe("createUpdateAccountTool", () => {
     await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(mockAccountService.update).toHaveBeenCalledWith(accountId, userId, {
-      name: "Renamed",
-      currency: "EUR",
+    expect(mockAccountService.update).toHaveBeenCalledWith({
+      id: accountId,
+      userId,
+      input: {
+        name: "Renamed",
+        currency: "EUR",
+      },
     });
   });
 

@@ -40,7 +40,7 @@ export async function updateAccount(
     ...(currency !== undefined && { currency }),
   };
 
-  const result = await accountService.update(id, userId, input);
+  const result = await accountService.update({ id, userId, input });
 
   return Result.map(result, toAccountDto);
 }

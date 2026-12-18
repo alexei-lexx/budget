@@ -64,10 +64,10 @@ describe("deleteCategory", () => {
       scope: "ACTIVE",
     });
 
-    expect(mockCategoryService.delete).toHaveBeenCalledWith(
-      category.id,
+    expect(mockCategoryService.delete).toHaveBeenCalledWith({
+      id: category.id,
       userId,
-    );
+    });
   });
 
   // Validation failures

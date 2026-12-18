@@ -302,11 +302,15 @@ export class DynTransactionRepository
     }
   }
 
-  async findManyByUserIdPaginated(
-    userId: Id,
-    pagination?: PaginationInput,
-    filters?: TransactionFilterInput,
-  ): Promise<TransactionConnection> {
+  async findManyByUserIdPaginated({
+    userId,
+    pagination,
+    filters,
+  }: {
+    userId: Id;
+    pagination?: PaginationInput;
+    filters?: TransactionFilterInput;
+  }): Promise<TransactionConnection> {
     // Default pagination values
     const first = pagination?.first || DEFAULT_PAGE_SIZE;
     const after = pagination?.after;

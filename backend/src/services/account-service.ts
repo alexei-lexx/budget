@@ -66,7 +66,9 @@ export class AccountServiceImpl implements AccountService {
 
     const account = accountResult.success;
 
-    if (await this.isDuplicateName(account.userId, account.name)) {
+    if (
+      await this.isDuplicateName({ userId: account.userId, name: account.name })
+    ) {
       return Result.fail(`Account "${account.name}" already exists`);
     }
 
@@ -82,11 +84,15 @@ export class AccountServiceImpl implements AccountService {
    * @param input - Account update input
    * @returns The updated account, or a failure reason
    */
-  async update(
-    id: Id,
-    userId: Id,
-    input: UpdateAccountInput,
-  ): Promise<Result.Result<Account, string>> {
+  async update({
+    id,
+    userId,
+    input,
+  }: {
+    id: Id;
+    userId: Id;
+    input: UpdateAccountInput;
+  }): Promise<Result.Result<Account, string>> {
     // Fetch existing account
     const existingAccount = await this.accountRepository.findOneById({
       id,
@@ -111,7 +117,11 @@ export class AccountServiceImpl implements AccountService {
     // Check for duplicate names if name is being updated
     if (
       updatedAccount.name !== existingAccount.name &&
-      (await this.isDuplicateName(userId, updatedAccount.name, id))
+      (await this.isDuplicateName({
+        userId,
+        name: updatedAccount.name,
+        excludeId: id,
+      }))
     ) {
       return Result.fail(`Account "${updatedAccount.name}" already exists`);
     }
@@ -140,7 +150,13 @@ export class AccountServiceImpl implements AccountService {
    * @param userId - User ID for authorization
    * @returns The archived account, or a failure reason
    */
-  async delete(id: Id, userId: Id): Promise<Result.Result<Account, string>> {
+  async delete({
+    id,
+    userId,
+  }: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Account, string>> {
     const existingAccount = await this.accountRepository.findOneById({
       id,
       userId,
@@ -164,11 +180,15 @@ export class AccountServiceImpl implements AccountService {
     );
   }
 
-  private async isDuplicateName(
-    userId: Id,
-    name: string,
-    excludeId?: Id,
-  ): Promise<boolean> {
+  private async isDuplicateName({
+    userId,
+    name,
+    excludeId,
+  }: {
+    userId: Id;
+    name: string;
+    excludeId?: Id;
+  }): Promise<boolean> {
     const existingAccounts =
       await this.accountRepository.findManyByUserId(userId);
 

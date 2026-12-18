@@ -30,19 +30,31 @@ const userService = resolveUserService();
 async function truncateTables(): Promise<void> {
   console.log("Clearing existing data...\n");
 
-  await truncateTable(dynamoClient, requireEnv("ACCOUNTS_TABLE_NAME"), {
-    partitionKey: "userId",
-    sortKey: "id",
+  await truncateTable({
+    client: dynamoClient,
+    tableName: requireEnv("ACCOUNTS_TABLE_NAME"),
+    keySchema: {
+      partitionKey: "userId",
+      sortKey: "id",
+    },
   });
 
-  await truncateTable(dynamoClient, requireEnv("CATEGORIES_TABLE_NAME"), {
-    partitionKey: "userId",
-    sortKey: "id",
+  await truncateTable({
+    client: dynamoClient,
+    tableName: requireEnv("CATEGORIES_TABLE_NAME"),
+    keySchema: {
+      partitionKey: "userId",
+      sortKey: "id",
+    },
   });
 
-  await truncateTable(dynamoClient, requireEnv("TRANSACTIONS_TABLE_NAME"), {
-    partitionKey: "userId",
-    sortKey: "id",
+  await truncateTable({
+    client: dynamoClient,
+    tableName: requireEnv("TRANSACTIONS_TABLE_NAME"),
+    keySchema: {
+      partitionKey: "userId",
+      sortKey: "id",
+    },
   });
 
   console.log();
@@ -148,11 +160,15 @@ function pickRandom<T>(items: readonly T[]): T {
   return item;
 }
 
-async function createTransactions(
-  userId: Id,
-  accountIds: Id[],
-  categoryIds: { income: Id[]; expense: Id[] },
-): Promise<void> {
+async function createTransactions({
+  userId,
+  accountIds,
+  categoryIds,
+}: {
+  userId: Id;
+  accountIds: Id[];
+  categoryIds: { income: Id[]; expense: Id[] };
+}): Promise<void> {
   console.log("Creating sample transactions for current and previous month...");
 
   const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
@@ -337,7 +353,7 @@ async function main() {
 
       const accountIds = await createAccounts(user.id);
       const categoryIds = await createCategories(user.id);
-      await createTransactions(user.id, accountIds, categoryIds);
+      await createTransactions({ userId: user.id, accountIds, categoryIds });
 
       console.log(`✓ Completed for user: ${user.email}\n`);
     }

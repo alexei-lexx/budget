@@ -51,11 +51,11 @@ export const createUpdateAccountTool = ({
         ...(input.currency !== undefined && { currency: input.currency }),
       };
 
-      const result = await accountService.update(
-        input.id,
+      const result = await accountService.update({
+        id: input.id,
         userId,
-        serviceInput,
-      );
+        input: serviceInput,
+      });
 
       return Result.map(result, toAccountDto);
     },

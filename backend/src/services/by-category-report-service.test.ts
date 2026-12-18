@@ -46,7 +46,12 @@ describe("ByCategoryReportService", () => {
       mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -92,7 +97,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       // topTransactions and totalTransactionCount populated per category
@@ -145,7 +155,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       // Top 5 transactions only, sorted by amount descending
@@ -182,7 +197,12 @@ describe("ByCategoryReportService", () => {
       );
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -224,7 +244,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       // Categories sorted alphabetically: Food, Uncategorized
@@ -266,7 +291,12 @@ describe("ByCategoryReportService", () => {
       );
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -304,7 +334,12 @@ describe("ByCategoryReportService", () => {
       mockCategoryRepository.findManyWithArchivedByUserId.mockResolvedValue([]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -339,7 +374,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -374,7 +414,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -419,7 +464,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -452,7 +502,12 @@ describe("ByCategoryReportService", () => {
       );
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -497,7 +552,12 @@ describe("ByCategoryReportService", () => {
       );
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -541,7 +601,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2025, 11, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2025,
+        month: 11,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -580,7 +645,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2025, 11, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2025,
+        month: 11,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -619,7 +689,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2025, 11, "INCOME");
+      const result = await reportService.call({
+        userId,
+        year: 2025,
+        month: 11,
+        type: "INCOME",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -682,7 +757,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2025, 11, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2025,
+        month: 11,
+        type: "EXPENSE",
+      });
 
       // Assert
       // Currency breakdowns sorted alphabetically: EUR, USD
@@ -728,7 +808,12 @@ describe("ByCategoryReportService", () => {
       );
 
       // Act
-      const result = await reportService.call(userId, 2025, 11, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2025,
+        month: 11,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -788,7 +873,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       // Categories sorted alphabetically: Groceries, Uncategorized
@@ -844,7 +934,12 @@ describe("ByCategoryReportService", () => {
       ]);
 
       // Act
-      const result = await reportService.call(userId, 2000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(
@@ -873,12 +968,12 @@ describe("ByCategoryReportService", () => {
 
       // Act & Assert
       for (let month = 1; month <= 12; month++) {
-        const result = await reportService.call(
+        const result = await reportService.call({
           userId,
-          currentYear,
+          year: currentYear,
           month,
-          "EXPENSE",
-        );
+          type: "EXPENSE",
+        });
         expect(Result.isSuccess(result)).toBe(true);
       }
     });
@@ -887,7 +982,12 @@ describe("ByCategoryReportService", () => {
 
     it("fails when year is not integer", async () => {
       // Act
-      const result = await reportService.call(userId, 2000.5, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 2000.5,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(Result.fail("Year must be a valid integer"));
@@ -898,7 +998,12 @@ describe("ByCategoryReportService", () => {
       mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
       // Act
-      const result = await reportService.call(userId, 999, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 999,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(Result.fail("Year must be a valid integer"));
@@ -909,7 +1014,12 @@ describe("ByCategoryReportService", () => {
       mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
       // Act
-      const result = await reportService.call(userId, 10000, 1, "EXPENSE");
+      const result = await reportService.call({
+        userId,
+        year: 10000,
+        month: 1,
+        type: "EXPENSE",
+      });
 
       // Assert
       expect(result).toEqual(Result.fail("Year must be a valid integer"));
@@ -922,12 +1032,12 @@ describe("ByCategoryReportService", () => {
 
       // Act & Assert
       for (const invalidMonth of invalidMonths) {
-        const result = await reportService.call(
+        const result = await reportService.call({
           userId,
-          currentYear,
-          invalidMonth,
-          "EXPENSE",
-        );
+          year: currentYear,
+          month: invalidMonth,
+          type: "EXPENSE",
+        });
         expect(result).toEqual(
           Result.fail("Month must be a valid integer between 1 and 12"),
         );
@@ -936,12 +1046,14 @@ describe("ByCategoryReportService", () => {
 
     it("fails when report type is invalid", async () => {
       // Act
-      const result = await reportService.call(
+      const result = await reportService.call({
         userId,
-        2000,
-        1,
-        "INVALID" as Parameters<ByCategoryReportService["call"]>[3],
-      );
+        year: 2000,
+        month: 1,
+        type: "INVALID" as Parameters<
+          ByCategoryReportService["call"]
+        >[0]["type"],
+      });
 
       // Assert
       expect(result).toEqual(Result.fail("Invalid report type"));
@@ -956,7 +1068,12 @@ describe("ByCategoryReportService", () => {
         mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
         // Act
-        await reportService.call(userId, 2000, undefined, "EXPENSE");
+        await reportService.call({
+          userId,
+          year: 2000,
+          month: undefined,
+          type: "EXPENSE",
+        });
 
         // Assert
         expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
@@ -975,12 +1092,12 @@ describe("ByCategoryReportService", () => {
         mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
         // Act
-        const result = await reportService.call(
+        const result = await reportService.call({
           userId,
-          2000,
-          undefined,
-          "EXPENSE",
-        );
+          year: 2000,
+          month: undefined,
+          type: "EXPENSE",
+        });
 
         // Assert
         expect(result).toEqual(
@@ -1008,12 +1125,12 @@ describe("ByCategoryReportService", () => {
         );
 
         // Act
-        const result = await reportService.call(
+        const result = await reportService.call({
           userId,
-          2000,
-          undefined,
-          "EXPENSE",
-        );
+          year: 2000,
+          month: undefined,
+          type: "EXPENSE",
+        });
 
         // Assert
         expect(result).toEqual(

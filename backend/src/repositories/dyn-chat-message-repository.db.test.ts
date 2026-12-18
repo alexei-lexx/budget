@@ -30,9 +30,13 @@ describe("DynChatMessageRepository", () => {
   });
 
   beforeEach(async () => {
-    await truncateTable(client, tableName, {
-      partitionKey: "userId",
-      sortKey: "sessionSortKey",
+    await truncateTable({
+      client,
+      tableName,
+      keySchema: {
+        partitionKey: "userId",
+        sortKey: "sessionSortKey",
+      },
     });
   });
 

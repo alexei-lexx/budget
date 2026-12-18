@@ -41,12 +41,17 @@ export class ByCategoryReportServiceImpl implements ByCategoryReportService {
    * @param type - The report type (EXPENSE or INCOME)
    * @returns Monthly report with categories and currency totals, or a failure reason
    */
-  async call(
-    userId: Id,
-    year: number,
-    month: number | undefined,
-    type: ReportType,
-  ): Promise<Result.Result<ByCategoryReport, string>> {
+  async call({
+    userId,
+    year,
+    month,
+    type,
+  }: {
+    userId: Id;
+    year: number;
+    month: number | undefined;
+    type: ReportType;
+  }): Promise<Result.Result<ByCategoryReport, string>> {
     if (!this.isValidYear(year)) {
       return Result.fail("Year must be a valid integer");
     }
@@ -193,11 +198,11 @@ export class ByCategoryReportServiceImpl implements ByCategoryReportService {
       category,
       transactions: categoryTransactions,
     } of categoryGroups.values()) {
-      const currencyBreakdowns = this.calculateCurrencyBreakdowns(
-        categoryTransactions,
+      const currencyBreakdowns = this.calculateCurrencyBreakdowns({
+        transactions: categoryTransactions,
         currencyTotals,
         amountGetter,
-      );
+      });
 
       // Get top 5 transactions by amount
       const topTransactions = categoryTransactions
@@ -220,11 +225,15 @@ export class ByCategoryReportServiceImpl implements ByCategoryReportService {
     });
   }
 
-  private calculateCurrencyBreakdowns(
-    transactions: Transaction[],
-    currencyTotals: ByCategoryReportCurrencyTotal[],
-    amountGetter: (t: Transaction) => number,
-  ): ByCategoryReportCurrencyBreakdown[] {
+  private calculateCurrencyBreakdowns({
+    transactions,
+    currencyTotals,
+    amountGetter,
+  }: {
+    transactions: Transaction[];
+    currencyTotals: ByCategoryReportCurrencyTotal[];
+    amountGetter: (t: Transaction) => number;
+  }): ByCategoryReportCurrencyBreakdown[] {
     const categoryTotals = new Map<string, number>();
 
     for (const transaction of transactions) {

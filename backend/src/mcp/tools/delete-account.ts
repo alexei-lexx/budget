@@ -43,7 +43,7 @@ export async function deleteAccount(
     );
   }
 
-  const result = await accountService.delete(id, userId);
+  const result = await accountService.delete({ id, userId });
 
   return Result.map(result, toAccountDto);
 }

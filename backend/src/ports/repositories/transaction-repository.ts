@@ -28,11 +28,11 @@ export interface TransactionRepository {
     userId: Id,
     filters?: TransactionFilterInput,
   ): Promise<Transaction[]>;
-  findManyByUserIdPaginated(
-    userId: Id,
-    pagination?: PaginationInput,
-    filters?: TransactionFilterInput,
-  ): Promise<TransactionConnection>;
+  findManyByUserIdPaginated(params: {
+    userId: Id;
+    pagination?: PaginationInput;
+    filters?: TransactionFilterInput;
+  }): Promise<TransactionConnection>;
   findManyByAccountId(selector: {
     accountId: Id;
     userId: Id;

@@ -140,10 +140,10 @@ export class CreateTransactionFromTextServiceImpl implements CreateTransactionFr
 
     const transactionId = parsedTransactionData.data.data.id;
 
-    const transactionResult = await this.transactionService.getById(
-      transactionId,
+    const transactionResult = await this.transactionService.getById({
+      id: transactionId,
       userId,
-    );
+    });
 
     if (Result.isFailure(transactionResult)) {
       return Result.fail({ message: transactionResult.failure, agentTrace });

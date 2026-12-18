@@ -51,11 +51,11 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      categoryId,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: categoryId,
       userId,
-      { excludeFromReports: input.excludeFromReports },
-    );
+      input: { excludeFromReports: input.excludeFromReports },
+    });
   });
 
   it("updates category name", async () => {
@@ -81,11 +81,11 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      categoryId,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: categoryId,
       userId,
-      { name: "Renamed" },
-    );
+      input: { name: "Renamed" },
+    });
   });
 
   it("updates category type", async () => {
@@ -111,11 +111,11 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      categoryId,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: categoryId,
       userId,
-      { type: "INCOME" },
-    );
+      input: { type: "INCOME" },
+    });
   });
 
   it("updates all fields at once", async () => {
@@ -143,15 +143,15 @@ describe("createUpdateCategoryTool", () => {
     // Assert
     expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
 
-    expect(mockCategoryService.update).toHaveBeenCalledWith(
-      categoryId,
+    expect(mockCategoryService.update).toHaveBeenCalledWith({
+      id: categoryId,
       userId,
-      {
+      input: {
         excludeFromReports: true,
         name: "Renamed",
         type: "INCOME",
       },
-    );
+    });
   });
 
   // Validation failures

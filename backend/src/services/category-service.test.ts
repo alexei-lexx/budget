@@ -250,9 +250,13 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "New Name",
-        type: "INCOME",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "New Name",
+          type: "INCOME",
+        },
       });
 
       // Assert
@@ -286,8 +290,12 @@ describe("CategoryService", () => {
       );
 
       // Act
-      await service.update(categoryId, userId, {
-        name: "  Groceries  ",
+      await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "  Groceries  ",
+        },
       });
 
       // Assert
@@ -311,8 +319,12 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "Groceries",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "Groceries",
+        },
       });
 
       // Assert
@@ -345,8 +357,12 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        type: "INCOME",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          type: "INCOME",
+        },
       });
 
       // Assert
@@ -383,10 +399,14 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "New Name",
-        type: "EXPENSE",
-        excludeFromReports: true,
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "New Name",
+          type: "EXPENSE",
+          excludeFromReports: true,
+        },
       });
 
       // Assert
@@ -414,8 +434,12 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "New Name",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "New Name",
+        },
       });
 
       // Assert
@@ -432,7 +456,7 @@ describe("CategoryService", () => {
       const input = { name: "" };
 
       // Act
-      const result = await service.update(categoryId, userId, input);
+      const result = await service.update({ id: categoryId, userId, input });
 
       // Assert
       expect(result).toEqual(
@@ -455,8 +479,12 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(currentCategory);
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "New Name",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "New Name",
+        },
       });
 
       // Assert
@@ -482,8 +510,12 @@ describe("CategoryService", () => {
       ]);
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        name: "Groceries",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          name: "Groceries",
+        },
       });
 
       // Assert
@@ -510,8 +542,12 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.update(categoryId, userId, {
-        type: "INCOME",
+      const result = await service.update({
+        id: categoryId,
+        userId,
+        input: {
+          type: "INCOME",
+        },
       });
 
       // Assert
@@ -543,7 +579,7 @@ describe("CategoryService", () => {
       );
 
       // Act
-      const result = await service.delete(categoryId, userId);
+      const result = await service.delete({ id: categoryId, userId });
 
       // Assert
       expect(result).toEqual(
@@ -563,7 +599,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(null);
 
       // Act
-      const result = await service.delete(categoryId, userId);
+      const result = await service.delete({ id: categoryId, userId });
 
       // Assert
       expect(result).toEqual(Result.fail("Category not found"));
@@ -583,7 +619,7 @@ describe("CategoryService", () => {
       mockCategoryRepository.findOneById.mockResolvedValue(currentCategory);
 
       // Act
-      const result = await service.delete(categoryId, userId);
+      const result = await service.delete({ id: categoryId, userId });
 
       // Assert
       expect(result).toEqual(Result.fail("Cannot archive archived category"));

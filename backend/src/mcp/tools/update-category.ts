@@ -47,7 +47,7 @@ export async function updateCategory(
     ...(excludeFromReports !== undefined && { excludeFromReports }),
   };
 
-  const result = await categoryService.update(id, userId, input);
+  const result = await categoryService.update({ id, userId, input });
 
   return Result.map(result, toCategoryDto);
 }

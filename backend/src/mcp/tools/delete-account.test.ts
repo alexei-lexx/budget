@@ -62,7 +62,10 @@ describe("deleteAccount", () => {
 
     expect(mockAccountService.findMany).toHaveBeenCalledWith(userId, "ACTIVE");
 
-    expect(mockAccountService.delete).toHaveBeenCalledWith(account.id, userId);
+    expect(mockAccountService.delete).toHaveBeenCalledWith({
+      id: account.id,
+      userId,
+    });
   });
 
   // Validation failures

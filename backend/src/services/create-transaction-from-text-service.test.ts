@@ -75,10 +75,10 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.succeed({ transaction: createdTransaction }),
       );
-      expect(mockTransactionService.getById).toHaveBeenCalledWith(
-        transactionId,
+      expect(mockTransactionService.getById).toHaveBeenCalledWith({
+        id: transactionId,
         userId,
-      );
+      });
     });
 
     it("returns agentTrace from agent response", async () => {
@@ -164,10 +164,10 @@ describe("CreateTransactionFromTextService", () => {
       expect(result).toMatchObject(
         Result.succeed({ transaction: createdTransaction }),
       );
-      expect(mockTransactionService.getById).toHaveBeenCalledWith(
-        lastTransactionId,
+      expect(mockTransactionService.getById).toHaveBeenCalledWith({
+        id: lastTransactionId,
         userId,
-      );
+      });
     });
 
     describe("agent call parameters", () => {

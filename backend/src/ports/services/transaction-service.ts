@@ -56,24 +56,27 @@ export interface EnrichedTransactionPattern extends TransactionPattern {
 }
 
 export interface TransactionService {
-  getById(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
-  findManyPaginated(
-    userId: Id,
-    pagination?: PaginationInput,
-    filters?: TransactionFilterInput,
-  ): Promise<Result.Result<TransactionConnection, string>>;
-  computePatterns(
-    userId: Id,
-    type: TransactionPatternType,
-    limit?: number | null,
-    sampleSize?: number,
-  ): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
-  searchDescriptions(
-    userId: Id,
-    searchText: string,
-    limit?: number | null,
-    sampleSize?: number,
-  ): Promise<Result.Result<string[], string>>;
+  getById(params: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Transaction, string>>;
+  findManyPaginated(params: {
+    userId: Id;
+    pagination?: PaginationInput;
+    filters?: TransactionFilterInput;
+  }): Promise<Result.Result<TransactionConnection, string>>;
+  computePatterns(params: {
+    userId: Id;
+    type: TransactionPatternType;
+    limit?: number | null;
+    sampleSize?: number;
+  }): Promise<Result.Result<EnrichedTransactionPattern[], string>>;
+  searchDescriptions(params: {
+    userId: Id;
+    searchText: string;
+    limit?: number | null;
+    sampleSize?: number;
+  }): Promise<Result.Result<string[], string>>;
   create(
     input: CreateTransactionServiceInput,
     userId: Id,
@@ -83,10 +86,13 @@ export interface TransactionService {
     userId: Id,
   ): Promise<Result.Result<Transaction[], string>>;
 
-  update(
-    id: Id,
-    userId: Id,
-    input: UpdateTransactionServiceInput,
-  ): Promise<Result.Result<Transaction, string>>;
-  delete(id: Id, userId: Id): Promise<Result.Result<Transaction, string>>;
+  update(params: {
+    id: Id;
+    userId: Id;
+    input: UpdateTransactionServiceInput;
+  }): Promise<Result.Result<Transaction, string>>;
+  delete(params: {
+    id: Id;
+    userId: Id;
+  }): Promise<Result.Result<Transaction, string>>;
 }

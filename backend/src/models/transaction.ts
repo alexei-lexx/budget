@@ -135,14 +135,17 @@ export class Transaction implements TransactionData {
       updatedAt: now,
     };
 
-    return new Transaction(data, {
-      newAccount: account,
-      newCategory: category,
+    return new Transaction({
+      data,
+      transientRelations: {
+        newAccount: account,
+        newCategory: category,
+      },
     });
   }
 
   static fromPersistence(data: Readonly<TransactionData>): Transaction {
-    return new Transaction(data);
+    return new Transaction({ data });
   }
 
   get signedAmount(): number {
@@ -175,15 +178,14 @@ export class Transaction implements TransactionData {
   }
 
   bumpVersion(): Transaction {
-    return new Transaction(
-      {
+    return new Transaction({
+      data: {
         ...this.data,
         version: this.nextVersion(),
       },
-      undefined,
       // Version bump leaves all invariant-bearing fields unchanged.
-      { skipInvariants: true },
-    );
+      skipInvariants: true,
+    });
   }
 
   update(
@@ -238,9 +240,12 @@ export class Transaction implements TransactionData {
           ? {}
           : { newCategory: input.category };
 
-    return new Transaction(data, {
-      newAccount: input.account,
-      ...categoryRelation,
+    return new Transaction({
+      data,
+      transientRelations: {
+        newAccount: input.account,
+        ...categoryRelation,
+      },
     });
   }
 
@@ -257,18 +262,22 @@ export class Transaction implements TransactionData {
       updatedAt: now,
     };
 
-    return new Transaction(data);
+    return new Transaction({ data });
   }
 
-  private constructor(
-    data: Readonly<TransactionData>,
+  private constructor({
+    data,
+    transientRelations,
+    skipInvariants = false,
+  }: {
+    data: Readonly<TransactionData>;
     // A new category or a kept current category, never both.
     transientRelations?: { newAccount?: Account } & (
       | { newCategory?: Category; currentCategory?: never }
       | { newCategory?: never; currentCategory?: Category }
-    ),
-    { skipInvariants = false }: { skipInvariants?: boolean } = {},
-  ) {
+    );
+    skipInvariants?: boolean;
+  }) {
     this.data = { ...data };
 
     if (!skipInvariants) {

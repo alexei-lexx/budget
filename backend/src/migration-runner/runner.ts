@@ -24,10 +24,10 @@ export async function runMigrations(
   const tableName = process.env["MIGRATIONS_TABLE_NAME"];
 
   if (!tableName) {
-    throw new MigrationRunnerError(
-      "MIGRATIONS_TABLE_NAME environment variable not set",
-      "ENV_VAR_MISSING",
-    );
+    throw new MigrationRunnerError({
+      message: "MIGRATIONS_TABLE_NAME environment variable not set",
+      code: "ENV_VAR_MISSING",
+    });
   }
 
   console.log("Parsing migrations...");
