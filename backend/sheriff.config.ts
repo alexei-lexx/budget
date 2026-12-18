@@ -11,9 +11,11 @@ export const config: SheriffConfig = {
       dependencies: "type:composition",
 
       "graphql/resolvers": "type:inbound-adapter",
+      "job-router": "type:inbound-adapter",
       auth: "type:inbound-adapter",
       graphql: "type:inbound-adapter",
       mcp: "type:inbound-adapter",
+      webhooks: "type:inbound-adapter",
 
       providers: "type:outbound-adapter",
       repositories: "type:outbound-adapter",
@@ -22,6 +24,7 @@ export const config: SheriffConfig = {
       "agent-dtos": "type:presenter",
 
       "ports/agents": "type:agent-port",
+      "ports/jobs": "type:job-port",
       "ports/providers": "type:outbound-port",
       "ports/repositories": "type:outbound-port",
       "ports/services": "type:inbound-port",
@@ -32,25 +35,18 @@ export const config: SheriffConfig = {
       types: "type:shared",
       utils: "type:shared",
 
-      "migration-runner": "type:tooling",
-      migrations: "type:tooling",
+      "migration-runner": "type:tool",
+      migrations: "type:tool",
     },
   },
   depRules: {
     "type:*": [sameTag, "type:shared"], // Each module can import modules with the same tag.
 
-    "type:entry-point": [
-      "type:composition",
-      "type:inbound-port",
-      // "type:outbound-port", // TODO: bg lambda imports job port.
-      "type:service",
-      "type:tooling",
-    ],
+    "type:entry-point": ["type:composition", "type:tool"],
 
     "type:composition": [
       "type:agent-adapter",
       "type:agent-port",
-      "type:domain",
       "type:inbound-adapter",
       "type:inbound-port",
       "type:outbound-adapter",
@@ -62,12 +58,17 @@ export const config: SheriffConfig = {
       "type:agent-port",
       "type:domain",
       "type:inbound-port",
+      "type:job-port",
       "type:outbound-port", // TODO: mcp imports repositories.
       "type:presenter",
       "type:service",
     ],
 
-    "type:outbound-adapter": ["type:domain", "type:outbound-port"],
+    "type:outbound-adapter": [
+      "type:domain",
+      "type:job-port",
+      "type:outbound-port",
+    ],
 
     // TODO: add a comment explaining this type of adapter.
     "type:agent-adapter": [
@@ -94,6 +95,6 @@ export const config: SheriffConfig = {
       "type:outbound-port", // TODO:Service port imports repository port.
     ],
 
-    "type:outbound-port": ["type:domain"],
+    "type:outbound-port": ["type:domain", "type:job-port"],
   },
 };

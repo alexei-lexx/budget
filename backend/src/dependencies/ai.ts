@@ -11,10 +11,6 @@ import {
   DEFAULT_LANGCHAIN_TEMPERATURE,
   DEFAULT_LANGCHAIN_TIMEOUT,
 } from "../langchain/settings";
-import {
-  DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
-  DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
-} from "../models/chat-message";
 import { AssistantChatServiceImpl } from "../services/assistant-chat-service";
 import { AssistantServiceImpl } from "../services/assistant-service";
 import { CreateTransactionFromTextServiceImpl } from "../services/create-transaction-from-text-service";
@@ -24,6 +20,10 @@ import {
   requireFloatEnv,
   requireIntEnv,
 } from "../utils/require-env";
+import {
+  DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
+  DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
+} from "./defaults";
 import { resolveLogger } from "./logger";
 import { resolveChatMessageRepository } from "./repositories";
 import {
