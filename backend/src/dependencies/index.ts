@@ -112,7 +112,10 @@ export const resolveMcpServerFactory = createSingleton(
 
 // Background jobs
 export const resolveJobRouter = createAsyncSingleton(async () =>
-  createJobRouter(await resolveProcessTelegramMessageService(), resolveLogger()),
+  createJobRouter(
+    await resolveProcessTelegramMessageService(),
+    resolveLogger(),
+  ),
 );
 
 // Telegram webhook
