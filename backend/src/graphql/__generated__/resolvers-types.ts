@@ -1,4 +1,5 @@
 import { GraphQLResolveInfo } from 'graphql';
+import { TransactionConnectionParent } from '../resolvers/transaction-connection-parent';
 import { GraphQLContext } from '../context';
 export type Maybe<T> = T | undefined;
 export type InputMaybe<T> = T | null | undefined;
@@ -710,7 +711,7 @@ export type ResolversTypes = {
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   TelegramBot: ResolverTypeWrapper<TelegramBot>;
   Transaction: ResolverTypeWrapper<Omit<Transaction, 'account' | 'category'>>;
-  TransactionConnection: ResolverTypeWrapper<Omit<TransactionConnection, 'edges'> & { edges: Array<ResolversTypes['TransactionEdge']> }>;
+  TransactionConnection: ResolverTypeWrapper<TransactionConnectionParent>;
   TransactionEdge: ResolverTypeWrapper<Omit<TransactionEdge, 'node'> & { node: ResolversTypes['Transaction'] }>;
   TransactionEmbeddedAccount: ResolverTypeWrapper<TransactionEmbeddedAccount>;
   TransactionEmbeddedCategory: ResolverTypeWrapper<TransactionEmbeddedCategory>;
@@ -772,7 +773,7 @@ export type ResolversParentTypes = {
   String: Scalars['String']['output'];
   TelegramBot: TelegramBot;
   Transaction: Omit<Transaction, 'account' | 'category'>;
-  TransactionConnection: Omit<TransactionConnection, 'edges'> & { edges: Array<ResolversParentTypes['TransactionEdge']> };
+  TransactionConnection: TransactionConnectionParent;
   TransactionEdge: Omit<TransactionEdge, 'node'> & { node: ResolversParentTypes['Transaction'] };
   TransactionEmbeddedAccount: TransactionEmbeddedAccount;
   TransactionEmbeddedCategory: TransactionEmbeddedCategory;
