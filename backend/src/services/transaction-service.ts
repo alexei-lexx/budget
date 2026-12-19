@@ -7,18 +7,17 @@ import { Transaction, TransactionPatternType } from "../models/transaction";
 import { AccountRepository } from "../ports/repositories/account-repository";
 import { AtomicWriter } from "../ports/repositories/atomic-writer";
 import { CategoryRepository } from "../ports/repositories/category-repository";
-import {
-  TransactionConnection,
-  TransactionFilterInput,
-  TransactionRepository,
-} from "../ports/repositories/transaction-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import {
   CreateCompoundTransactionServiceInput,
   CreateTransactionServiceInput,
   EnrichedTransactionPattern,
+  TransactionFilterServiceInput,
   TransactionService,
+  TransactionServiceConnection,
   UpdateTransactionServiceInput,
 } from "../ports/services/transaction-service";
+import { DateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
 import {
   MAX_PAGE_SIZE,
@@ -250,8 +249,8 @@ export class TransactionServiceImpl implements TransactionService {
   }: {
     userId: Id;
     pagination?: PaginationInput;
-    filters?: TransactionFilterInput;
-  }): Promise<Result.Result<TransactionConnection, string>> {
+    filters?: TransactionFilterServiceInput;
+  }): Promise<Result.Result<TransactionServiceConnection, string>> {
     if (
       pagination?.first !== undefined &&
       (pagination.first < MIN_PAGE_SIZE || pagination.first > MAX_PAGE_SIZE)
@@ -261,12 +260,12 @@ export class TransactionServiceImpl implements TransactionService {
       );
     }
 
-    if (
-      filters?.dateAfter &&
-      filters?.dateBefore &&
-      filters.dateAfter > filters.dateBefore
-    ) {
-      return Result.fail("Filter dateAfter cannot be later than dateBefore");
+    const dateOrderResult = this.validateDateOrder({
+      dateAfter: filters?.dateAfter,
+      dateBefore: filters?.dateBefore,
+    });
+    if (Result.isFailure(dateOrderResult)) {
+      return Result.fail(dateOrderResult.failure);
     }
 
     const connection =
@@ -277,6 +276,32 @@ export class TransactionServiceImpl implements TransactionService {
       });
 
     return Result.succeed(connection);
+  }
+
+  /**
+   * Count active transactions of a user that match the filters.
+   * @param userId - The user ID to count transactions for
+   * @param filters - Optional filter criteria (account, category, date, type)
+   * @returns Number of matching transactions, or a failure reason
+   */
+  async count(
+    userId: Id,
+    filters?: TransactionFilterServiceInput,
+  ): Promise<Result.Result<number, string>> {
+    const dateOrderResult = this.validateDateOrder({
+      dateAfter: filters?.dateAfter,
+      dateBefore: filters?.dateBefore,
+    });
+    if (Result.isFailure(dateOrderResult)) {
+      return Result.fail(dateOrderResult.failure);
+    }
+
+    const count = await this.transactionRepository.countByUserId(
+      userId,
+      filters,
+    );
+
+    return Result.succeed(count);
   }
 
   /**
@@ -641,6 +666,26 @@ export class TransactionServiceImpl implements TransactionService {
     }
 
     return Result.succeed(category);
+  }
+
+  /**
+   * Validate that dateAfter is not later than dateBefore.
+   * @param dateAfter - Optional start of the date range
+   * @param dateBefore - Optional end of the date range
+   * @returns Success, or a failure reason
+   */
+  private validateDateOrder({
+    dateAfter,
+    dateBefore,
+  }: {
+    dateAfter?: DateString;
+    dateBefore?: DateString;
+  }): Result.Result<void, string> {
+    if (dateAfter && dateBefore && dateAfter > dateBefore) {
+      return Result.fail("Filter dateAfter cannot be later than dateBefore");
+    }
+
+    return Result.void;
   }
 
   /**

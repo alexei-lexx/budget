@@ -46,6 +46,7 @@ export interface TransactionRepository {
     searchText: string;
     limit: number;
   }): Promise<Transaction[]>;
+  countByUserId(userId: Id, filters?: TransactionFilterInput): Promise<number>;
   create(transaction: Readonly<Transaction>): Promise<void>;
   update(transaction: Readonly<Transaction>): Promise<Transaction>;
   hasTransactionsForAccount(selector: {

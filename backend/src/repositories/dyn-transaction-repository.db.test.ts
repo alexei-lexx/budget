@@ -1,4 +1,4 @@
-import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Transaction, TransactionType } from "../models/transaction";
 import { VersionConflictError } from "../ports/repositories/repository-error";
@@ -150,7 +150,6 @@ describe("DynTransactionRepository", () => {
 
       // Assert
       expect(result.edges).toHaveLength(2);
-      expect(result.totalCount).toBe(2);
       expect(result.edges.map((edge) => edge.node)).toEqual(
         expect.arrayContaining([transaction1, transaction2]),
       );
@@ -184,7 +183,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         result.edges.forEach((edge) => {
           expect(edge.node.accountId).toBe(account1);
         });
@@ -221,7 +219,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(3);
-        expect(result.totalCount).toBe(3);
         const accountIds = result.edges.map((edge) => edge.node.accountId);
         expect(accountIds).toEqual(
           expect.arrayContaining([account1, account1, account2]),
@@ -248,7 +245,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(0);
-        expect(result.totalCount).toBe(0);
       });
     });
 
@@ -293,7 +289,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         result.edges.forEach((edge) => {
           expect(edge.node.categoryId).toBe(category1);
         });
@@ -340,7 +335,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         const categoryIds = result.edges.map((edge) => edge.node.categoryId);
         expect(categoryIds).toEqual(
           expect.arrayContaining([category1, category2]),
@@ -386,7 +380,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         result.edges.forEach((edge) => {
           expect(edge.node.categoryId).toBeUndefined();
         });
@@ -440,7 +433,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(3);
-        expect(result.totalCount).toBe(3);
         const categoryIds = result.edges.map((edge) => edge.node.categoryId);
         expect(categoryIds.filter((id) => id === category1)).toHaveLength(2);
         expect(categoryIds.filter((id) => id === undefined)).toHaveLength(1);
@@ -471,7 +463,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(0);
-        expect(result.totalCount).toBe(0);
       });
     });
 
@@ -513,7 +504,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         const dates = result.edges.map((edge) => edge.node.date).sort();
         expect(dates).toEqual(["2024-01-15", "2024-01-20"]);
       });
@@ -555,7 +545,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(2);
-        expect(result.totalCount).toBe(2);
         const dates = result.edges.map((edge) => edge.node.date).sort();
         expect(dates).toEqual(["2024-01-10", "2024-01-20"]);
       });
@@ -612,7 +601,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(3);
-        expect(result.totalCount).toBe(3);
         const dates = result.edges.map((edge) => edge.node.date).sort();
         expect(dates).toEqual(["2024-01-10", "2024-01-15", "2024-01-20"]);
       });
@@ -693,7 +681,6 @@ describe("DynTransactionRepository", () => {
 
       // Assert
       expect(result.edges).toHaveLength(2);
-      expect(result.totalCount).toBe(2);
       result.edges.forEach((edge) => {
         expect(edge.node.type).toBe(TransactionType.INCOME);
       });
@@ -739,7 +726,6 @@ describe("DynTransactionRepository", () => {
 
       // Assert
       expect(result.edges).toHaveLength(2);
-      expect(result.totalCount).toBe(2);
       const types = result.edges.map((edge) => edge.node.type);
       expect(types).toEqual(
         expect.arrayContaining([
@@ -797,7 +783,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(1);
-        expect(result.totalCount).toBe(1);
         expect(result.edges[0]?.node.accountId).toBe(account1);
         expect(result.edges[0]?.node.date).toBe("2024-01-20");
       });
@@ -849,7 +834,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(1);
-        expect(result.totalCount).toBe(1);
         expect(result.edges[0]?.node.categoryId).toBe(category1);
         expect(result.edges[0]?.node.type).toBe(TransactionType.EXPENSE);
       });
@@ -925,7 +909,6 @@ describe("DynTransactionRepository", () => {
 
         // Assert
         expect(result.edges).toHaveLength(1);
-        expect(result.totalCount).toBe(1);
         expect(result.edges[0]?.node.accountId).toBe(account1);
         expect(result.edges[0]?.node.categoryId).toBe(category1);
         expect(result.edges[0]?.node.date).toBe("2024-01-20");
@@ -991,7 +974,6 @@ describe("DynTransactionRepository", () => {
       expect(page1.edges).toHaveLength(3);
       expect(page1.pageInfo.hasNextPage).toBe(true);
       expect(page1.pageInfo.endCursor).toBeDefined();
-      expect(page1.totalCount).toBe(6);
 
       // Act
       const page2 = await repository.findManyByUserIdPaginated({
@@ -1007,7 +989,6 @@ describe("DynTransactionRepository", () => {
       expect(page2.edges).toHaveLength(3);
       // hasNextPage may be true due to DynamoDB returning LastEvaluatedKey when Limit is reached;
       // acceptable as long as there are no duplicates or missing items
-      expect(page2.totalCount).toBe(6);
 
       // No duplicates between pages
       const page1Ids = page1.edges.map((edge) => edge.node.id);
@@ -1081,7 +1062,6 @@ describe("DynTransactionRepository", () => {
       expect(page1.edges).toHaveLength(3);
       expect(page1.pageInfo.hasNextPage).toBe(true);
       expect(page1.pageInfo.endCursor).toBeDefined();
-      expect(page1.totalCount).toBe(6);
 
       // Act
       const page2 = await repository.findManyByUserIdPaginated({
@@ -1092,7 +1072,6 @@ describe("DynTransactionRepository", () => {
 
       // Assert
       expect(page2.edges).toHaveLength(3);
-      expect(page2.totalCount).toBe(6);
 
       // No duplicates between pages
       const page1Ids = page1.edges.map((edge) => edge.node.id);
@@ -1671,6 +1650,313 @@ describe("DynTransactionRepository", () => {
           limit: 3.5,
         }),
       ).rejects.toThrow("Limit must be a positive integer");
+    });
+  });
+
+  describe("countByUserId", () => {
+    // Happy path
+
+    it("counts non-archived transactions for user", async () => {
+      // Arrange
+      const userId = generateId();
+
+      // Active transactions for user
+      await repository.create(fakeTransaction({ userId }));
+      await repository.create(fakeTransaction({ userId }));
+
+      // Archived transaction for user
+      await repository.create(fakeTransaction({ userId, isArchived: true }));
+
+      // Transaction belonging to another user
+      await repository.create(fakeTransaction({ userId: generateId() }));
+
+      // Act
+      const result = await repository.countByUserId(userId);
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("returns zero when no transactions exist", async () => {
+      // Act
+      const result = await repository.countByUserId(generateId());
+
+      // Assert
+      expect(result).toBe(0);
+    });
+
+    it("counts transactions in requested accounts", async () => {
+      // Arrange
+      const userId = generateId();
+      const account1 = generateId();
+      const account2 = generateId();
+
+      await repository.create(fakeTransaction({ userId, accountId: account1 }));
+      await repository.create(fakeTransaction({ userId, accountId: account2 }));
+      await repository.create(fakeTransaction({ userId, accountId: account1 }));
+
+      // Transaction in account that is not requested
+      await repository.create(fakeTransaction({ userId }));
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        accountIds: [account1, account2],
+      });
+
+      // Assert
+      expect(result).toBe(3);
+    });
+
+    it("counts transactions in requested categories", async () => {
+      // Arrange
+      const userId = generateId();
+      const category1 = generateId();
+      const category2 = generateId();
+
+      await repository.create(
+        fakeTransaction({ userId, categoryId: category1 }),
+      );
+      await repository.create(
+        fakeTransaction({ userId, categoryId: category2 }),
+      );
+
+      // Transactions in category that is not requested and without category
+      await repository.create(
+        fakeTransaction({ userId, categoryId: generateId() }),
+      );
+      await repository.create(
+        fakeTransaction({ userId, categoryId: undefined }),
+      );
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        categoryIds: [category1, category2],
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts only uncategorized transactions when includeUncategorized is true and no categoryIds", async () => {
+      // Arrange
+      const userId = generateId();
+
+      await repository.create(
+        fakeTransaction({ userId, categoryId: undefined }),
+      );
+      await repository.create(
+        fakeTransaction({ userId, categoryId: undefined }),
+      );
+
+      // Transaction with category
+      await repository.create(
+        fakeTransaction({ userId, categoryId: generateId() }),
+      );
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        includeUncategorized: true,
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions in requested categories and uncategorized transactions", async () => {
+      // Arrange
+      const userId = generateId();
+      const category1 = generateId();
+
+      await repository.create(
+        fakeTransaction({ userId, categoryId: category1 }),
+      );
+      await repository.create(
+        fakeTransaction({ userId, categoryId: undefined }),
+      );
+
+      // Transaction in category that is not requested
+      await repository.create(
+        fakeTransaction({ userId, categoryId: generateId() }),
+      );
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        categoryIds: [category1],
+        includeUncategorized: true,
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions in requested currencies", async () => {
+      // Arrange
+      const userId = generateId();
+
+      await repository.create(fakeTransaction({ userId, currency: "EUR" }));
+      await repository.create(fakeTransaction({ userId, currency: "EUR" }));
+      await repository.create(fakeTransaction({ userId, currency: "USD" }));
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        currencies: ["EUR"],
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions on or after dateAfter", async () => {
+      // Arrange
+      const userId = generateId();
+
+      for (const date of ["2024-01-05", "2024-01-15", "2024-01-20"]) {
+        await repository.create(
+          fakeTransaction({ userId, date: toDateString(date) }),
+        );
+      }
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        dateAfter: toDateString("2024-01-15"),
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions on or before dateBefore", async () => {
+      // Arrange
+      const userId = generateId();
+
+      for (const date of ["2024-01-10", "2024-01-20", "2024-01-25"]) {
+        await repository.create(
+          fakeTransaction({ userId, date: toDateString(date) }),
+        );
+      }
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        dateBefore: toDateString("2024-01-20"),
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions in date range (both boundaries inclusive)", async () => {
+      // Arrange
+      const userId = generateId();
+
+      for (const date of [
+        "2024-01-05",
+        "2024-01-10",
+        "2024-01-15",
+        "2024-01-20",
+        "2024-01-25",
+      ]) {
+        await repository.create(
+          fakeTransaction({ userId, date: toDateString(date) }),
+        );
+      }
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        dateAfter: toDateString("2024-01-10"),
+        dateBefore: toDateString("2024-01-20"),
+      });
+
+      // Assert
+      expect(result).toBe(3);
+    });
+
+    it("counts transactions of requested types", async () => {
+      // Arrange
+      const userId = generateId();
+
+      await repository.create(fakeIncome({ userId }));
+      await repository.create(fakeExpense({ userId }));
+      await repository.create(fakeTransferIn({ userId }));
+      await repository.create(fakeTransferOut({ userId }));
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        types: ["INCOME", "EXPENSE"],
+      });
+
+      // Assert
+      expect(result).toBe(2);
+    });
+
+    it("counts transactions that match all combined filters", async () => {
+      // Arrange
+      const userId = generateId();
+      const accountId = generateId();
+      const date = toDateString("2024-01-15");
+
+      // Matching transaction
+      await repository.create(fakeIncome({ userId, accountId, date }));
+
+      // Transactions that miss one filter each
+      await repository.create(fakeIncome({ userId, date }));
+      await repository.create(fakeExpense({ userId, accountId, date }));
+      await repository.create(
+        fakeIncome({ userId, accountId, date: toDateString("2024-02-15") }),
+      );
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        accountIds: [accountId],
+        dateAfter: toDateString("2024-01-01"),
+        dateBefore: toDateString("2024-01-31"),
+        types: ["INCOME"],
+      });
+
+      // Assert
+      expect(result).toBe(1);
+    });
+
+    it("returns zero when filters match no transactions", async () => {
+      // Arrange
+      const userId = generateId();
+
+      await repository.create(fakeTransaction({ userId }));
+
+      // Act
+      const result = await repository.countByUserId(userId, {
+        accountIds: [generateId()],
+        categoryIds: [generateId()],
+      });
+
+      // Assert
+      expect(result).toBe(0);
+    });
+
+    it("counts all transactions when they take more than 1 MB", async () => {
+      // Arrange
+      const userId = generateId();
+      const itemCount = 30;
+
+      // 30 raw items of about 40 KB each make 1.2 MB in all.
+      // One query reads at most 1 MB of them.
+      const items = Array.from({ length: itemCount }, (_, index) => ({
+        userId,
+        id: generateId(),
+        createdAtSortable: `2000-01-01T00:00:00.000Z#${String(index).padStart(4, "0")}`,
+        date: "2024-01-01",
+        isArchived: false,
+        padding: "x".repeat(40000),
+      }));
+
+      for (const item of items) {
+        await client.send(new PutCommand({ TableName: tableName, Item: item }));
+      }
+
+      // Act
+      const result = await repository.countByUserId(userId);
+
+      // Assert
+      expect(result).toBe(itemCount);
     });
   });
 
