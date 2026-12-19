@@ -63,3 +63,7 @@ Methods in a class MUST follow a consistent order.
   - For example, keep an adjective on the same line as its noun
 - Prefer short sentences over long compound ones
 - Comment lines MUST NOT exceed the project's line-length limit
+- Start each comment with a capital letter, unless it starts with code
+- End each sentence with a period
+- Do not end a heading comment with a period, for example `// Helpers` or `// Constants`
+- Write `TODO:` in uppercase, and start the text after it with a capital letter
