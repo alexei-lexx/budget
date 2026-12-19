@@ -4,6 +4,7 @@ import {
   Transaction as TransactionModel,
   TransactionType,
 } from "../../models/transaction";
+import { TransactionFilterServiceInput } from "../../ports/services/transaction-service";
 
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
 import { toId, toIdOrUndefined } from "../../types/id";
@@ -21,6 +22,7 @@ import type {
   TransactionEmbeddedCategory,
 } from "../embedded-types";
 import { getAuthenticatedUser, getOrThrowBadRequest } from "./shared";
+import { TransactionConnectionParent } from "./transaction-connection-parent";
 
 function parseNonTransferType(
   type: TransactionType,
@@ -43,14 +45,8 @@ export const transactionResolvers = {
       const { filters, pagination } = args;
       const user = await getAuthenticatedUser(context);
 
-      const result = await context.transactionService.findManyPaginated({
-        userId: user.id,
-        pagination: (pagination ?? undefined) && {
-          ...pagination,
-          first: pagination?.first ?? undefined,
-          after: pagination?.after ?? undefined,
-        },
-        filters: (filters ?? undefined) && {
+      const serviceFilters: TransactionFilterServiceInput | undefined =
+        (filters ?? undefined) && {
           ...filters,
           accountIds: filters?.accountIds?.map(toId),
           categoryIds: filters?.categoryIds?.map(toId),
@@ -58,10 +54,27 @@ export const transactionResolvers = {
           dateBefore: toDateStringOrUndefined(filters?.dateBefore),
           includeUncategorized: filters?.includeUncategorized || undefined,
           types: filters?.types ?? undefined,
+        };
+
+      const result = await context.transactionService.findManyPaginated({
+        userId: user.id,
+        pagination: (pagination ?? undefined) && {
+          ...pagination,
+          first: pagination?.first ?? undefined,
+          after: pagination?.after ?? undefined,
         },
+        filters: serviceFilters,
       });
 
-      return getOrThrowBadRequest(result);
+      const connection = getOrThrowBadRequest(result);
+
+      // The totalCount field resolver needs the filters of this query.
+      const parent: TransactionConnectionParent = {
+        ...connection,
+        filters: serviceFilters,
+      };
+
+      return parent;
     },
     transactionPatterns: async (
       _parent: unknown,
@@ -208,6 +221,30 @@ export const transactionResolvers = {
       );
 
       return category;
+    },
+  },
+
+  /**
+   * Field resolvers for TransactionConnection type
+   */
+  TransactionConnection: {
+    /**
+     * Resolver for totalCount field
+     * Runs the count only when a query selects this field.
+     */
+    totalCount: async (
+      parent: TransactionConnectionParent,
+      _args: unknown,
+      context: GraphQLContext,
+    ): Promise<number> => {
+      const user = await getAuthenticatedUser(context);
+
+      const result = await context.transactionService.count(
+        user.id,
+        parent.filters,
+      );
+
+      return getOrThrowBadRequest(result);
     },
   },
 };

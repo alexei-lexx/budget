@@ -12,6 +12,7 @@ export const createMockTransactionRepository =
     findManyByAccountId: vi.fn(),
     findManyByTransferId: vi.fn(),
     findManyByDescription: vi.fn(),
+    countByUserId: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     hasTransactionsForAccount: vi.fn(),

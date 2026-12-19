@@ -370,13 +370,9 @@ export class DynTransactionRepository
         endCursor: edges.at(-1)?.cursor,
       };
 
-      // Get total count (this is a separate query for accuracy)
-      const totalCount = await this.countActiveTransactions(queryParams);
-
       return {
         edges,
         pageInfo,
-        totalCount,
       };
     } catch (error) {
       if (error instanceof RepositoryError) {
@@ -502,6 +498,42 @@ export class DynTransactionRepository
         "Failed to search transactions by description",
         error,
       );
+    }
+  }
+
+  async countByUserId(
+    userId: Id,
+    filters?: TransactionFilterInput,
+  ): Promise<number> {
+    try {
+      const queryParams = this.buildQueryParams(userId, filters);
+      let count = 0;
+      let exclusiveStartKey: Record<string, unknown> | undefined;
+
+      // Each call reads at most 1 MB, so follow LastEvaluatedKey to the end.
+      do {
+        const command = new QueryCommand({
+          TableName: this.tableName,
+          IndexName: queryParams.indexName,
+          KeyConditionExpression: queryParams.keyConditionExpression,
+          FilterExpression: queryParams.filterExpression,
+          ...(Object.keys(queryParams.expressionAttributeNames).length > 0 && {
+            ExpressionAttributeNames: queryParams.expressionAttributeNames,
+          }),
+          ExpressionAttributeValues: queryParams.expressionAttributeValues,
+          Select: "COUNT",
+          ExclusiveStartKey: exclusiveStartKey,
+        });
+
+        const result = await this.client.send(command);
+        count += result.Count || 0;
+        exclusiveStartKey = result.LastEvaluatedKey;
+      } while (exclusiveStartKey);
+
+      return count;
+    } catch (error) {
+      this.logger.error("Error counting transactions:", error);
+      throw new RepositoryError("Failed to count transactions", error);
     }
   }
 
@@ -850,32 +882,5 @@ export class DynTransactionRepository
       expressionAttributeNames,
       expressionAttributeValues,
     };
-  }
-
-  private async countActiveTransactions(
-    queryParams: TransactionQueryParams,
-  ): Promise<number> {
-    try {
-      const command = new QueryCommand({
-        TableName: this.tableName,
-        IndexName: queryParams.indexName,
-        KeyConditionExpression: queryParams.keyConditionExpression,
-        FilterExpression: queryParams.filterExpression,
-        ...(Object.keys(queryParams.expressionAttributeNames).length > 0 && {
-          ExpressionAttributeNames: queryParams.expressionAttributeNames,
-        }),
-        ExpressionAttributeValues: queryParams.expressionAttributeValues,
-        Select: "COUNT",
-      });
-
-      const result = await this.client.send(command);
-      return result.Count || 0;
-    } catch (error) {
-      this.logger.error("Error getting active transaction count:", error);
-      throw new RepositoryError(
-        "Failed to get active transaction count",
-        error,
-      );
-    }
   }
 }

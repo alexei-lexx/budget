@@ -14,6 +14,16 @@ import {
 } from "../repositories/transaction-repository";
 
 /**
+ * Service layer page of transactions
+ */
+export type TransactionServiceConnection = TransactionConnection;
+
+/**
+ * Service layer filters for transaction queries
+ */
+export type TransactionFilterServiceInput = TransactionFilterInput;
+
+/**
  * Service layer input for creating transactions
  */
 export interface CreateTransactionServiceInput {
@@ -63,8 +73,12 @@ export interface TransactionService {
   findManyPaginated(params: {
     userId: Id;
     pagination?: PaginationInput;
-    filters?: TransactionFilterInput;
-  }): Promise<Result.Result<TransactionConnection, string>>;
+    filters?: TransactionFilterServiceInput;
+  }): Promise<Result.Result<TransactionServiceConnection, string>>;
+  count(
+    userId: Id,
+    filters?: TransactionFilterServiceInput,
+  ): Promise<Result.Result<number, string>>;
   computePatterns(params: {
     userId: Id;
     type: TransactionPatternType;
