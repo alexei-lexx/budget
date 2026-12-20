@@ -22,6 +22,10 @@ const config: CodegenConfig = {
           Account: "Account",
           // Transaction account and category are computed by field resolvers via DataLoaders, exclude from parent type
           Transaction: "Omit<Transaction, 'account' | 'category'>",
+          // TransactionConnection totalCount is computed by a field resolver.
+          // The parent carries the query filters for that resolver.
+          TransactionConnection:
+            "../resolvers/transaction-connection-parent#TransactionConnectionParent",
         },
       },
     },

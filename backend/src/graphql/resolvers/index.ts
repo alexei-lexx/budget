@@ -34,6 +34,7 @@ export const resolvers: Resolvers = {
     ...userResolvers.Mutation,
   },
   Transaction: transactionResolvers.Transaction,
+  TransactionConnection: transactionResolvers.TransactionConnection,
   AgentTraceMessage: {
     // GraphQL requires a __resolveType function for union types so it knows
     // which concrete type to use when serialising each item in agentTrace[].

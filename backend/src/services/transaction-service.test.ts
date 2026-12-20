@@ -118,7 +118,6 @@ describe("TransactionService", () => {
       const expectedResult = {
         edges: [],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
-        totalCount: 0,
       };
       const pagination = { first: 10 };
       const filters: TransactionFilterInput = {
@@ -201,6 +200,47 @@ describe("TransactionService", () => {
           `Pagination first must be between ${MIN_PAGE_SIZE} and ${MAX_PAGE_SIZE}`,
         ),
       );
+    });
+  });
+
+  describe("count", () => {
+    // Happy path
+
+    it("passes filters to repository and returns count", async () => {
+      // Arrange
+      const filters: TransactionFilterInput = {
+        accountIds: [toId("account-1")],
+        dateAfter: toDateString("2024-01-10"),
+        dateBefore: toDateString("2024-01-20"),
+      };
+      // Returns number of matching transactions.
+      mockTransactionRepository.countByUserId.mockResolvedValue(42);
+
+      // Act
+      const result = await service.count(userId, filters);
+
+      // Assert
+      expect(result).toEqual(Result.succeed(42));
+      expect(mockTransactionRepository.countByUserId).toHaveBeenCalledWith(
+        userId,
+        filters,
+      );
+    });
+
+    // Validation failures
+
+    it("fails when dateAfter is after dateBefore", async () => {
+      // Act
+      const result = await service.count(userId, {
+        dateAfter: toDateString("2024-12-31"),
+        dateBefore: toDateString("2024-01-01"),
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.fail("Filter dateAfter cannot be later than dateBefore"),
+      );
+      expect(mockTransactionRepository.countByUserId).not.toHaveBeenCalled();
     });
   });
 
