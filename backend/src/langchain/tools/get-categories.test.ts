@@ -1,29 +1,19 @@
 import { Result } from "effect";
-import { Temporal } from "temporal-polyfill";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { CategoryService } from "../../ports/services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
-import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
-import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { generateId } from "../../types/id";
-import {
-  CATEGORY_HISTORY_LOOKBACK_DAYS,
-  CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY,
-  createGetCategoriesTool,
-} from "./get-categories";
+import { createGetCategoriesTool } from "./get-categories";
 
 describe("createGetCategoriesTool", () => {
   let mockCategoryService: Mocked<CategoryService>;
-  let mockTransactionRepository: Mocked<TransactionRepository>;
   const userId = generateId();
   const today = "2000-01-02";
   const context = { userId, today };
 
   beforeEach(() => {
     mockCategoryService = createMockCategoryService();
-    mockTransactionRepository = createMockTransactionRepository();
   });
 
   // Happy path
@@ -32,58 +22,58 @@ describe("createGetCategoriesTool", () => {
     // Act
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Assert
     expect(categoriesTool.name).toBe("get_categories");
   });
 
-  it("calls category service with user id and scope", async () => {
+  it("calls category service with user id, scope, and today", async () => {
     // Arrange
     // Service returns no categories
-    mockCategoryService.findMany.mockResolvedValue(Result.succeed([]));
+    mockCategoryService.findManyWithKeywords.mockResolvedValue(
+      Result.succeed([]),
+    );
 
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Act
     await categoriesTool.invoke({ scope: "ALL" }, { context });
 
     // Assert
-    expect(mockCategoryService.findMany).toHaveBeenCalledWith(userId, {
+    expect(mockCategoryService.findManyWithKeywords).toHaveBeenCalledWith({
+      userId,
       scope: "ALL",
+      today,
     });
   });
 
-  it("returns required fields only", async () => {
+  it("returns required fields with keywords", async () => {
     // Arrange
-    const mockCategories = [
-      fakeCategory({
-        userId,
-        name: "Groceries",
-        type: "EXPENSE",
-        isArchived: false,
-      }),
-      fakeCategory({
-        userId,
-        name: "Salary",
-        type: "INCOME",
-        isArchived: true,
-      }),
-    ];
-    // Service returns two fully populated categories
-    mockCategoryService.findMany.mockResolvedValue(
-      Result.succeed(mockCategories),
+    const groceries = fakeCategory({
+      userId,
+      name: "Groceries",
+      type: "EXPENSE",
+      isArchived: false,
+    });
+    const salary = fakeCategory({
+      userId,
+      name: "Salary",
+      type: "INCOME",
+      isArchived: true,
+    });
+    // Service returns two fully populated categories with keywords.
+    mockCategoryService.findManyWithKeywords.mockResolvedValue(
+      Result.succeed([
+        { category: groceries, keywords: ["whole foods", "costco"] },
+        { category: salary, keywords: [] },
+      ]),
     );
-    // No transactions to enrich keywords
-    mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
 
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Act
@@ -93,16 +83,16 @@ describe("createGetCategoriesTool", () => {
     expect(result).toEqual(
       Result.succeed([
         {
-          excludeFromReports: mockCategories[0]?.excludeFromReports,
-          id: mockCategories[0]?.id,
+          excludeFromReports: groceries.excludeFromReports,
+          id: groceries.id,
           name: "Groceries",
           type: "EXPENSE",
           isArchived: false,
-          keywords: [],
+          keywords: ["whole foods", "costco"],
         },
         {
-          excludeFromReports: mockCategories[1]?.excludeFromReports,
-          id: mockCategories[1]?.id,
+          excludeFromReports: salary.excludeFromReports,
+          id: salary.id,
           name: "Salary",
           type: "INCOME",
           isArchived: true,
@@ -115,13 +105,12 @@ describe("createGetCategoriesTool", () => {
   it("returns empty array when user has no categories", async () => {
     // Arrange
     // Service returns no categories
-    mockCategoryService.findMany.mockResolvedValue(Result.succeed([]));
-    // No transactions exist either
-    mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+    mockCategoryService.findManyWithKeywords.mockResolvedValue(
+      Result.succeed([]),
+    );
 
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Act
@@ -137,7 +126,6 @@ describe("createGetCategoriesTool", () => {
     // Arrange
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Act & Assert
@@ -153,7 +141,6 @@ describe("createGetCategoriesTool", () => {
     // Arrange
     const categoriesTool = createGetCategoriesTool({
       categoryService: mockCategoryService,
-      transactionRepository: mockTransactionRepository,
     });
 
     // Act & Assert
@@ -165,335 +152,23 @@ describe("createGetCategoriesTool", () => {
     ).rejects.toThrow();
   });
 
-  describe("when extracting keywords", () => {
-    // Happy path
+  // Dependency failures
 
-    it("returns empty keywords when no transactions exist", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-      // No transactions to enrich keywords
-      mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+  it("fails when category service fails", async () => {
+    // Arrange
+    // Service returns failure.
+    mockCategoryService.findManyWithKeywords.mockResolvedValue(
+      Result.fail("Something went wrong"),
+    );
 
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed([
-          expect.objectContaining({
-            id: category.id,
-            keywords: [],
-          }),
-        ]),
-      );
+    const categoriesTool = createGetCategoriesTool({
+      categoryService: mockCategoryService,
     });
 
-    it("excludes transactions without categoryId", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-      // Transactions lack categoryId so cannot contribute keywords
-      mockTransactionRepository.findManyByUserId.mockResolvedValue([
-        fakeTransaction({
-          categoryId: undefined,
-          description: "should be ignored",
-        }),
-        fakeTransaction({ categoryId: undefined, description: "also ignored" }),
-      ]);
+    // Act
+    const result = await categoriesTool.invoke({ scope: "ALL" }, { context });
 
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed([
-          expect.objectContaining({
-            id: category.id,
-            keywords: [],
-          }),
-        ]),
-      );
-    });
-
-    it("excludes transactions without description", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-      // Transactions lack description so cannot contribute keywords
-      mockTransactionRepository.findManyByUserId.mockResolvedValue([
-        fakeTransaction({ categoryId: category.id, description: undefined }),
-        fakeTransaction({ categoryId: category.id, description: undefined }),
-      ]);
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed([
-          expect.objectContaining({
-            id: category.id,
-            keywords: [],
-          }),
-        ]),
-      );
-    });
-
-    it("excludes transactions with unknown categoryId", async () => {
-      // Arrange
-      const activeCategory = fakeCategory({ isArchived: false });
-      const archivedCategory = fakeCategory({ isArchived: true });
-
-      // Service returns one active category (already scope-filtered)
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([activeCategory]),
-      );
-      // Transaction tied to archived category should not enrich active scope result
-      mockTransactionRepository.findManyByUserId.mockResolvedValue([
-        fakeTransaction({
-          categoryId: activeCategory.id,
-          description: "milk and eggs",
-        }),
-        fakeTransaction({
-          categoryId: archivedCategory.id,
-          description: "should be filtered out",
-        }),
-      ]);
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed([
-          expect.objectContaining({
-            id: activeCategory.id,
-            keywords: ["milk and eggs"],
-          }),
-        ]),
-      );
-    });
-
-    it("caps keywords per category", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-
-      const transactions = Array.from(
-        { length: CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY + 5 },
-        (_, index) =>
-          fakeTransaction({
-            categoryId: category.id,
-            description: `description ${index}`,
-          }),
-      );
-      // Transactions exceed maximum keyword cap
-      mockTransactionRepository.findManyByUserId.mockResolvedValue(
-        transactions,
-      );
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(Result.isSuccess(result)).toBe(true);
-
-      const categories = Result.getOrThrow(result);
-
-      expect(categories[0]?.keywords).toHaveLength(
-        CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY,
-      );
-      expect(categories[0]?.keywords[0]).toEqual("description 0");
-      expect(
-        categories[0]?.keywords[CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY - 1],
-      ).toEqual(
-        `description ${CATEGORY_HISTORY_MAX_KEYWORDS_PER_CATEGORY - 1}`,
-      );
-    });
-
-    it("groups multiple keywords by categoryId", async () => {
-      // Arrange
-      const groceryCategory = fakeCategory({ isArchived: false });
-      const eatingOutCategory = fakeCategory({ isArchived: false });
-
-      const transactions = [
-        fakeTransaction({
-          categoryId: groceryCategory.id,
-          description: "whole foods",
-        }),
-        fakeTransaction({
-          categoryId: eatingOutCategory.id,
-          description: "pizza place",
-        }),
-        fakeTransaction({
-          categoryId: groceryCategory.id,
-          description: "costco",
-        }),
-        fakeTransaction({
-          categoryId: eatingOutCategory.id,
-          description: "sushi restaurant",
-        }),
-      ];
-
-      // Service returns two active categories
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([groceryCategory, eatingOutCategory]),
-      );
-      // Transactions interleave between both categories
-      mockTransactionRepository.findManyByUserId.mockResolvedValue(
-        transactions,
-      );
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed(
-          expect.arrayContaining([
-            expect.objectContaining({
-              id: groceryCategory.id,
-              keywords: ["whole foods", "costco"],
-            }),
-            expect.objectContaining({
-              id: eatingOutCategory.id,
-              keywords: ["pizza place", "sushi restaurant"],
-            }),
-          ]),
-        ),
-      );
-    });
-
-    it("deduplicates repeated keywords", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-
-      const transactions = [
-        fakeTransaction({ categoryId: category.id, description: "ice cream" }),
-        fakeTransaction({ categoryId: category.id, description: "ice cream" }),
-        fakeTransaction({ categoryId: category.id, description: "milk" }),
-        fakeTransaction({ categoryId: category.id, description: "milk" }),
-      ];
-      // Transactions repeat same descriptions
-      mockTransactionRepository.findManyByUserId.mockResolvedValue(
-        transactions,
-      );
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      const result = await categoriesTool.invoke(
-        { scope: "ACTIVE" },
-        { context },
-      );
-
-      // Assert
-      expect(result).toEqual(
-        Result.succeed([
-          expect.objectContaining({
-            id: category.id,
-            keywords: ["ice cream", "milk"],
-          }),
-        ]),
-      );
-    });
-
-    it("fetches transactions within history lookback window", async () => {
-      // Arrange
-      const category = fakeCategory({ isArchived: false });
-      // Service returns single active category
-      mockCategoryService.findMany.mockResolvedValue(
-        Result.succeed([category]),
-      );
-      // No transactions to enrich keywords
-      mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
-
-      const categoriesTool = createGetCategoriesTool({
-        categoryService: mockCategoryService,
-        transactionRepository: mockTransactionRepository,
-      });
-
-      // Act
-      await categoriesTool.invoke({ scope: "ACTIVE" }, { context });
-
-      // Assert
-      expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
-        userId,
-        {
-          dateAfter: Temporal.PlainDate.from(today)
-            .subtract({ days: CATEGORY_HISTORY_LOOKBACK_DAYS })
-            .toString(),
-          dateBefore: today,
-        },
-      );
-    });
+    // Assert
+    expect(result).toEqual(Result.fail("Something went wrong"));
   });
 });

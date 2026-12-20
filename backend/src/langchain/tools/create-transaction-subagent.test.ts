@@ -2,7 +2,6 @@ import { faker } from "@faker-js/faker";
 import { AIMessage, HumanMessage, fakeModel } from "langchain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
-import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
@@ -30,7 +29,6 @@ describe("createCreateTransactionSubagentTool", () => {
       aggregateTransactionsService: createMockAggregateTransactionsService(),
       categoryService: createMockCategoryService(),
       logger: createMockLogger(),
-      transactionRepository: createMockTransactionRepository(),
       transactionService: createMockTransactionService(),
     });
   });

@@ -10,7 +10,6 @@ import {
   resolveAccountService,
   resolveAggregateTransactionsService,
   resolveCategoryService,
-  resolveTransactionRepository,
   resolveTransactionService,
   resolveUserRepository,
 } from "../../dependencies";
@@ -44,7 +43,6 @@ px.describe(
     beforeAll(async () => {
       agent = createCreateTransactionAgent({
         model: await createChatModel(agentModelId),
-        transactionRepository: resolveTransactionRepository(),
         accountService: resolveAccountService(),
         aggregateTransactionsService: resolveAggregateTransactionsService(),
         categoryService: resolveCategoryService(),
