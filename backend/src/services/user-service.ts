@@ -18,6 +18,10 @@ export class UserServiceImpl implements UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
   async getByEmail(email: string): Promise<Result.Result<User, string>> {
+    if (!email) {
+      return Result.fail("Email is required");
+    }
+
     const user = await this.userRepository.findOneByEmail(email);
 
     if (!user) {

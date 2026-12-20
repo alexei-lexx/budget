@@ -24,6 +24,7 @@ See proposal.md - Why.
 ### 1. Lookups fail when no user is found
 
 The new service methods return a failure when no user matches.
+They also fail on an empty email or token before they read the database, because services validate their input.
 Each adapter converts the failure to its own response.
 
 Alternative: return `User | null` in a Result.

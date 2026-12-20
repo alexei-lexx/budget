@@ -41,6 +41,15 @@ describe("UserService", () => {
 
     // Validation failures
 
+    it("fails when email is empty", async () => {
+      // Act
+      const result = await service.getByEmail("");
+
+      // Assert
+      expect(result).toEqual(Result.fail("Email is required"));
+      expect(mockUserRepository.findOneByEmail).not.toHaveBeenCalled();
+    });
+
     it("fails when no user matches email", async () => {
       // Arrange
       // Finds no user by email.

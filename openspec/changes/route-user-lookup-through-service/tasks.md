@@ -7,7 +7,7 @@ All paths are relative to `backend/src/`.
 ## 1. Service Lookups
 
 - [x] 1.1 Add `getByEmail(email)` and `getByMcpToken(token)` that return `Result<User, string>` to `ports/services/user-service.ts`, and create `test-utils/services/user-service-mocks.ts` with `createMockUserService()`; verify `npm run typecheck` fails only because `UserServiceImpl` does not implement the new methods
-- [x] 1.2 In `services/user-service.test.ts`, add tests for `getByEmail` (returns user, fails when no user matches, fails when repository throws) and `getByMcpToken` (returns user, fails when token is empty without repository read, fails when no user matches, fails when repository throws); follow the `testing` skill; verify the new tests fail
+- [x] 1.2 In `services/user-service.test.ts`, add tests for `getByEmail` (returns user, fails when email is empty without repository read, fails when no user matches, fails when repository throws) and `getByMcpToken` (returns user, fails when token is empty without repository read, fails when no user matches, fails when repository throws); follow the `testing` skill; verify the new tests fail
 - [x] 1.3 Implement `getByEmail` and `getByMcpToken` in `services/user-service.ts` as design.md decisions 1 and 2 describe; verify `npm test -- src/services/user-service.test.ts` passes
 
 ## 2. GraphQL
