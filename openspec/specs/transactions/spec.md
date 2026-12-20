@@ -337,6 +337,12 @@ The system SHALL load transactions in batches using a "Load More" button, suppor
 - **WHEN** the user clicks "Load More"
 - **THEN** the next page of date-filtered transactions loads without errors or duplicates
 
+#### Scenario: Page shows how many of the matching transactions are loaded
+
+- **GIVEN** a user with more matching transactions than one batch shows, with or without active filters
+- **WHEN** they view the Transactions page
+- **THEN** the page shows the number of loaded transactions and the number of all transactions that match the active filters
+
 ### Requirement: Transaction Filtering
 
 The system SHALL allow users to filter transactions by account, category (including uncategorized), date range, and transaction type. Multiple filters combine with AND logic. Filters are applied explicitly via an "Apply" button. The filter panel is toggled open and closed via a dedicated Filter button in the page header action bar; the panel is hidden by default.
