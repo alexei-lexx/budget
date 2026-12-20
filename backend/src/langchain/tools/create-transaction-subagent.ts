@@ -2,7 +2,6 @@ import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { tool } from "langchain";
 import { z } from "zod";
 import { Logger } from "../../ports/providers/logger";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
@@ -26,7 +25,6 @@ export const createCreateTransactionSubagentTool = ({
   aggregateTransactionsService,
   categoryService,
   logger,
-  transactionRepository,
   transactionService,
 }: {
   model: BaseChatModel;
@@ -34,7 +32,6 @@ export const createCreateTransactionSubagentTool = ({
   aggregateTransactionsService: AggregateTransactionsService;
   categoryService: CategoryService;
   logger: Logger;
-  transactionRepository: TransactionRepository;
   transactionService: TransactionService;
 }) => {
   const agent = createCreateTransactionAgent({
@@ -43,7 +40,6 @@ export const createCreateTransactionSubagentTool = ({
     aggregateTransactionsService,
     categoryService,
     logger,
-    transactionRepository,
     transactionService,
   });
 

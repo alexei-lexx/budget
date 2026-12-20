@@ -2,7 +2,6 @@ import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { AgentContext } from "../../ports/agents/agent";
 import { Logger } from "../../ports/providers/logger";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
@@ -103,7 +102,6 @@ export function createAssistantAgent({
   aggregateTransactionsService,
   categoryService,
   logger,
-  transactionRepository,
   transactionService,
 }: {
   model: BaseChatModel;
@@ -111,14 +109,12 @@ export function createAssistantAgent({
   aggregateTransactionsService: AggregateTransactionsService;
   categoryService: CategoryService;
   logger: Logger;
-  transactionRepository: TransactionRepository;
   transactionService: TransactionService;
 }) {
   const dataTools = [
     createGetAccountsTool(accountService),
     createGetCategoriesTool({
       categoryService,
-      transactionRepository,
     }),
     createGetTransactionsTool({
       transactionService,
@@ -142,7 +138,6 @@ export function createAssistantAgent({
       aggregateTransactionsService,
       categoryService,
       logger,
-      transactionRepository,
       transactionService,
     }),
   ];

@@ -7,8 +7,10 @@ import {
   fakeCategory,
   fakeCreateCategoryInput,
 } from "../test-utils/models/category-fakes";
+import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockCategoryRepository } from "../test-utils/repositories/category-repository-mocks";
 import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
+import { toDateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
 import { CategoryServiceImpl } from "./category-service";
 
@@ -33,6 +35,329 @@ describe("CategoryService", () => {
     mockTransactionRepository.hasTransactionsForCategory.mockResolvedValue(
       false,
     );
+  });
+
+  describe("findManyWithKeywords", () => {
+    const today = toDateString("2000-04-01");
+
+    // Happy path
+
+    it("returns categories with empty keywords when no transactions exist", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // No transactions in lookback window.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([{ category, keywords: [] }]));
+      expect(mockCategoryRepository.findManyByUserId).toHaveBeenCalledWith(
+        userId,
+        { type: undefined },
+      );
+    });
+
+    it("excludes transactions without categoryId", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // Transactions lack categoryId so cannot contribute keywords.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({
+          categoryId: undefined,
+          description: "should be ignored",
+        }),
+        fakeTransaction({ categoryId: undefined, description: "also ignored" }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([{ category, keywords: [] }]));
+    });
+
+    it("excludes transactions without description", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // Transactions lack description so cannot contribute keywords.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({ categoryId: category.id, description: undefined }),
+        fakeTransaction({ categoryId: category.id, description: undefined }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([{ category, keywords: [] }]));
+    });
+
+    it("excludes transactions with unknown categoryId", async () => {
+      // Arrange
+      const activeCategory = fakeCategory({ isArchived: false });
+      const archivedCategory = fakeCategory({ isArchived: true });
+      // Repository returns only active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([
+        activeCategory,
+      ]);
+      // Transaction of archived category must not add keywords.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({
+          categoryId: activeCategory.id,
+          description: "milk and eggs",
+        }),
+        fakeTransaction({
+          categoryId: archivedCategory.id,
+          description: "should be filtered out",
+        }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.succeed([
+          { category: activeCategory, keywords: ["milk and eggs"] },
+        ]),
+      );
+    });
+
+    it("groups keywords by categoryId", async () => {
+      // Arrange
+      const groceryCategory = fakeCategory();
+      const eatingOutCategory = fakeCategory();
+      // Repository returns two active categories.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([
+        groceryCategory,
+        eatingOutCategory,
+      ]);
+      // Transactions interleave between both categories.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({
+          categoryId: groceryCategory.id,
+          description: "whole foods",
+        }),
+        fakeTransaction({
+          categoryId: eatingOutCategory.id,
+          description: "pizza place",
+        }),
+        fakeTransaction({
+          categoryId: groceryCategory.id,
+          description: "costco",
+        }),
+        fakeTransaction({
+          categoryId: eatingOutCategory.id,
+          description: "sushi restaurant",
+        }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.succeed([
+          { category: groceryCategory, keywords: ["whole foods", "costco"] },
+          {
+            category: eatingOutCategory,
+            keywords: ["pizza place", "sushi restaurant"],
+          },
+        ]),
+      );
+    });
+
+    it("deduplicates repeated keywords", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // Transactions repeat same descriptions.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({ categoryId: category.id, description: "ice cream" }),
+        fakeTransaction({ categoryId: category.id, description: "ice cream" }),
+        fakeTransaction({ categoryId: category.id, description: "milk" }),
+        fakeTransaction({ categoryId: category.id, description: "milk" }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.succeed([{ category, keywords: ["ice cream", "milk"] }]),
+      );
+    });
+
+    it("returns empty array without reading transactions when no categories exist", async () => {
+      // Arrange
+      // Repository returns no categories.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([]));
+      expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
+    });
+
+    it("reads transactions from last 90 days by default", async () => {
+      // Arrange
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([
+        fakeCategory(),
+      ]);
+      // No transactions in lookback window.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+
+      // Act
+      await service.findManyWithKeywords({ userId, scope: "ACTIVE", today });
+
+      // Assert
+      expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
+        userId,
+        { dateAfter: "2000-01-02", dateBefore: today },
+      );
+    });
+
+    it("keeps first 10 keywords per category by default", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // Transactions exceed default keyword limit.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue(
+        Array.from({ length: 15 }, (_element, index) =>
+          fakeTransaction({
+            categoryId: category.id,
+            description: `description ${index}`,
+          }),
+        ),
+      );
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.succeed([
+          {
+            category,
+            keywords: Array.from(
+              { length: 10 },
+              (_element, index) => `description ${index}`,
+            ),
+          },
+        ]),
+      );
+    });
+
+    it("reads transactions from given lookback window", async () => {
+      // Arrange
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([
+        fakeCategory(),
+      ]);
+      // No transactions in lookback window.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+
+      // Act
+      await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+        lookbackDays: 3,
+      });
+
+      // Assert
+      expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
+        userId,
+        { dateAfter: "2000-03-29", dateBefore: today },
+      );
+    });
+
+    it("keeps given number of keywords per category", async () => {
+      // Arrange
+      const category = fakeCategory();
+      // Repository returns one active category.
+      mockCategoryRepository.findManyByUserId.mockResolvedValue([category]);
+      // Transactions exceed given keyword limit.
+      mockTransactionRepository.findManyByUserId.mockResolvedValue([
+        fakeTransaction({ categoryId: category.id, description: "first" }),
+        fakeTransaction({ categoryId: category.id, description: "second" }),
+        fakeTransaction({ categoryId: category.id, description: "third" }),
+      ]);
+
+      // Act
+      const result = await service.findManyWithKeywords({
+        userId,
+        scope: "ACTIVE",
+        today,
+        maxKeywordsPerCategory: 2,
+      });
+
+      // Assert
+      expect(result).toEqual(
+        Result.succeed([{ category, keywords: ["first", "second"] }]),
+      );
+    });
+
+    // Dependency failures
+
+    it("fails when category repository throws", async () => {
+      // Arrange
+      // Category repository throws on database error.
+      mockCategoryRepository.findManyByUserId.mockRejectedValue(
+        new Error("Something went wrong"),
+      );
+
+      // Act & Assert
+      await expect(
+        service.findManyWithKeywords({ userId, scope: "ACTIVE", today }),
+      ).rejects.toThrow("Something went wrong");
+      expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
+    });
   });
 
   describe("findMany", () => {

@@ -10,7 +10,6 @@ import {
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../../ports/agents/agent";
 import { Logger } from "../../ports/providers/logger";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
 import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
@@ -176,7 +175,6 @@ export function createCreateTransactionAgent({
   aggregateTransactionsService,
   categoryService,
   logger,
-  transactionRepository,
   transactionService,
   testOnlyPromptCacheIsolationPrefix,
 }: {
@@ -185,7 +183,6 @@ export function createCreateTransactionAgent({
   aggregateTransactionsService: AggregateTransactionsService;
   categoryService: CategoryService;
   logger: Logger;
-  transactionRepository: TransactionRepository;
   transactionService: TransactionService;
   // Text at the very start of the system prompt.
   // For tests only: evals set a unique value
@@ -194,7 +191,7 @@ export function createCreateTransactionAgent({
 }) {
   const tools = [
     createGetAccountsTool(accountService),
-    createGetCategoriesTool({ categoryService, transactionRepository }),
+    createGetCategoriesTool({ categoryService }),
     createGetTransactionsTool({ transactionService }),
     createAggregateTransactionsTool({ aggregateTransactionsService }),
     createCreateTransactionTool({ transactionService }),

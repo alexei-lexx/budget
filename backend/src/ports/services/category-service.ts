@@ -5,10 +5,24 @@ import {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from "../../models/category";
+import { DateString } from "../../types/date-string";
 import { EntityScope } from "../../types/entity-scope";
 import { Id } from "../../types/id";
 
+export interface CategoryWithKeywords {
+  category: Category;
+  keywords: string[];
+}
+
 export interface CategoryService {
+  findManyWithKeywords(params: {
+    userId: Id;
+    scope: EntityScope;
+    today: DateString;
+    // Only tests pass the limits, to use small values.
+    lookbackDays?: number;
+    maxKeywordsPerCategory?: number;
+  }): Promise<Result.Result<CategoryWithKeywords[], string>>;
   findMany(
     userId: Id,
     filters: { scope: EntityScope; type?: CategoryType },

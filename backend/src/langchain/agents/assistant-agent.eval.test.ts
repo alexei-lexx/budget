@@ -8,7 +8,6 @@ import {
   resolveAccountService,
   resolveAggregateTransactionsService,
   resolveCategoryService,
-  resolveTransactionRepository,
   resolveTransactionService,
   resolveUserRepository,
 } from "../../dependencies";
@@ -42,7 +41,6 @@ px.describe(
         aggregateTransactionsService: resolveAggregateTransactionsService(),
         categoryService: resolveCategoryService(),
         logger: createMockLogger(),
-        transactionRepository: resolveTransactionRepository(),
         transactionService: resolveTransactionService(),
       });
     });

@@ -1,4 +1,5 @@
 import { Result } from "effect";
+import { Temporal } from "temporal-polyfill";
 import {
   Category,
   CategoryType,
@@ -8,9 +9,16 @@ import {
 import { ModelError } from "../models/model-error";
 import { CategoryRepository } from "../ports/repositories/category-repository";
 import { TransactionRepository } from "../ports/repositories/transaction-repository";
-import { CategoryService } from "../ports/services/category-service";
+import {
+  CategoryService,
+  CategoryWithKeywords,
+} from "../ports/services/category-service";
+import { DateString, toDateString } from "../types/date-string";
 import { EntityScope } from "../types/entity-scope";
 import { Id } from "../types/id";
+
+const KEYWORDS_LOOKBACK_DAYS = 90;
+const MAX_KEYWORDS_PER_CATEGORY = 10;
 
 /**
  * Category service class for handling business logic
@@ -21,6 +29,74 @@ export class CategoryServiceImpl implements CategoryService {
     private categoryRepository: CategoryRepository,
     private transactionRepository: TransactionRepository,
   ) {}
+
+  /**
+   * Get categories for a user filtered by scope,
+   * each with the descriptions of its recent transactions as keywords.
+   * @param userId - The user ID to fetch categories for.
+   * @param scope - Which categories to include (active, archived, or all).
+   * @param today - The last day of the lookback window.
+   * @param lookbackDays - Number of days to read transactions for.
+   * @param maxKeywordsPerCategory - Maximum number of keywords per category.
+   * @returns Categories matching the scope, each with its unique keywords.
+   */
+  async findManyWithKeywords({
+    userId,
+    scope,
+    today,
+    lookbackDays = KEYWORDS_LOOKBACK_DAYS,
+    maxKeywordsPerCategory = MAX_KEYWORDS_PER_CATEGORY,
+  }: {
+    userId: Id;
+    scope: EntityScope;
+    today: DateString;
+    lookbackDays?: number;
+    maxKeywordsPerCategory?: number;
+  }): Promise<Result.Result<CategoryWithKeywords[], string>> {
+    const categoriesResult = await this.findMany(userId, { scope });
+    if (Result.isFailure(categoriesResult)) {
+      return Result.fail(categoriesResult.failure);
+    }
+
+    const categories = categoriesResult.success;
+
+    if (categories.length === 0) {
+      return Result.succeed([]);
+    }
+
+    const transactions = await this.transactionRepository.findManyByUserId(
+      userId,
+      {
+        dateAfter: toDateString(
+          Temporal.PlainDate.from(today)
+            .subtract({ days: lookbackDays })
+            .toString(),
+        ),
+        dateBefore: today,
+      },
+    );
+
+    const keywordsByCategoryId = new Map<Id, Set<string>>(
+      categories.map((category) => [category.id, new Set()]),
+    );
+
+    for (const { categoryId, description } of transactions) {
+      if (!categoryId || !description) continue;
+
+      const keywords = keywordsByCategoryId.get(categoryId);
+
+      if (keywords && keywords.size < maxKeywordsPerCategory) {
+        keywords.add(description);
+      }
+    }
+
+    return Result.succeed(
+      categories.map((category) => ({
+        category,
+        keywords: Array.from(keywordsByCategoryId.get(category.id) ?? []),
+      })),
+    );
+  }
 
   /**
    * Get categories for a user filtered by scope, optionally filtered by type

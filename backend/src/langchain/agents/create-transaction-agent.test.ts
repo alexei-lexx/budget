@@ -9,7 +9,6 @@ import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
-import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
@@ -44,7 +43,6 @@ describe("createCreateTransactionAgent", () => {
       aggregateTransactionsService: createMockAggregateTransactionsService(),
       categoryService: createMockCategoryService(),
       logger: createMockLogger(),
-      transactionRepository: createMockTransactionRepository(),
       transactionService: mockTransactionService,
     };
 
