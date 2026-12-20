@@ -17,6 +17,46 @@ import {
 export class UserServiceImpl implements UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
+  async getByEmail(email: string): Promise<Result.Result<User, string>> {
+    const user = await this.userRepository.findOneByEmail(email);
+
+    if (!user) {
+      return Result.fail("User not found");
+    }
+
+    return Result.succeed(user);
+  }
+
+  async getByMcpToken(token: string): Promise<Result.Result<User, string>> {
+    if (!token) {
+      return Result.fail("MCP token is required");
+    }
+
+    const user = await this.userRepository.findOneByMcpToken(token);
+
+    if (!user) {
+      return Result.fail("User not found");
+    }
+
+    return Result.succeed(user);
+  }
+
+  async getSettings(
+    userId: Id,
+  ): Promise<Result.Result<UserSettingsData, string>> {
+    const user = await this.userRepository.findOneById(userId);
+
+    if (!user) {
+      return Result.fail("User not found");
+    }
+
+    return Result.succeed(this.buildSettingsData(user));
+  }
+
+  async findMany(): Promise<Result.Result<User[], string>> {
+    return Result.succeed(await this.userRepository.findMany());
+  }
+
   async findOrCreateByEmail(
     email: string,
   ): Promise<Result.Result<User, string>> {
@@ -38,22 +78,6 @@ export class UserServiceImpl implements UserService {
     const user = userResult.success;
     await this.userRepository.create(user);
     return Result.succeed(user);
-  }
-
-  async getSettings(
-    userId: Id,
-  ): Promise<Result.Result<UserSettingsData, string>> {
-    const user = await this.userRepository.findOneById(userId);
-
-    if (!user) {
-      return Result.fail("User not found");
-    }
-
-    return Result.succeed(this.buildSettingsData(user));
-  }
-
-  async findMany(): Promise<Result.Result<User[], string>> {
-    return Result.succeed(await this.userRepository.findMany());
   }
 
   async updateSettings({

@@ -20,6 +20,119 @@ describe("UserService", () => {
     service = new UserServiceImpl(mockUserRepository);
   });
 
+  describe("getByEmail", () => {
+    // Happy path
+
+    it("returns user with matching email", async () => {
+      // Arrange
+      const user = fakeUser({ email: "user@example.com" });
+      // Finds user by email.
+      mockUserRepository.findOneByEmail.mockResolvedValue(user);
+
+      // Act
+      const result = await service.getByEmail("user@example.com");
+
+      // Assert
+      expect(result).toEqual(Result.succeed(user));
+      expect(mockUserRepository.findOneByEmail).toHaveBeenCalledWith(
+        "user@example.com",
+      );
+    });
+
+    // Validation failures
+
+    it("fails when no user matches email", async () => {
+      // Arrange
+      // Finds no user by email.
+      mockUserRepository.findOneByEmail.mockResolvedValue(null);
+
+      // Act
+      const result = await service.getByEmail("user@example.com");
+
+      // Assert
+      expect(result).toEqual(Result.fail("User not found"));
+      expect(mockUserRepository.findOneByEmail).toHaveBeenCalledWith(
+        "user@example.com",
+      );
+    });
+
+    // Dependency failures
+
+    it("propagates error when repository throws", async () => {
+      // Arrange
+      // Repository throws on database error.
+      mockUserRepository.findOneByEmail.mockRejectedValue(
+        new Error("Something went wrong"),
+      );
+
+      // Act & Assert
+      await expect(service.getByEmail("user@example.com")).rejects.toThrow(
+        "Something went wrong",
+      );
+    });
+  });
+
+  describe("getByMcpToken", () => {
+    // Happy path
+
+    it("returns user with matching token", async () => {
+      // Arrange
+      const user = fakeUser({ mcpToken: "token-1" });
+      // Finds user by token.
+      mockUserRepository.findOneByMcpToken.mockResolvedValue(user);
+
+      // Act
+      const result = await service.getByMcpToken("token-1");
+
+      // Assert
+      expect(result).toEqual(Result.succeed(user));
+      expect(mockUserRepository.findOneByMcpToken).toHaveBeenCalledWith(
+        "token-1",
+      );
+    });
+
+    // Validation failures
+
+    it("fails when token is empty", async () => {
+      // Act
+      const result = await service.getByMcpToken("");
+
+      // Assert
+      expect(result).toEqual(Result.fail("MCP token is required"));
+      expect(mockUserRepository.findOneByMcpToken).not.toHaveBeenCalled();
+    });
+
+    it("fails when no user matches token", async () => {
+      // Arrange
+      // Finds no user by token.
+      mockUserRepository.findOneByMcpToken.mockResolvedValue(null);
+
+      // Act
+      const result = await service.getByMcpToken("token-1");
+
+      // Assert
+      expect(result).toEqual(Result.fail("User not found"));
+      expect(mockUserRepository.findOneByMcpToken).toHaveBeenCalledWith(
+        "token-1",
+      );
+    });
+
+    // Dependency failures
+
+    it("propagates error when repository throws", async () => {
+      // Arrange
+      // Repository throws on database error.
+      mockUserRepository.findOneByMcpToken.mockRejectedValue(
+        new Error("Something went wrong"),
+      );
+
+      // Act & Assert
+      await expect(service.getByMcpToken("token-1")).rejects.toThrow(
+        "Something went wrong",
+      );
+    });
+  });
+
   describe("getSettings", () => {
     // Happy path
 

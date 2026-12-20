@@ -4,15 +4,16 @@ import {
   McpServer,
   Tool,
 } from "@modelcontextprotocol/server";
+import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
-import { UserRepository } from "../ports/repositories/user-repository";
+import { UserService } from "../ports/services/user-service";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
 import { createMockAccountService } from "../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../test-utils/services/transaction-service-mocks";
+import { createMockUserService } from "../test-utils/services/user-service-mocks";
 import { createAuthenticatedMcpServer } from "./server";
 
 // McpServer has no public accessor for its registered tools.
@@ -45,12 +46,12 @@ async function listToolNames(server: McpServer): Promise<string[]> {
 
 describe("createAuthenticatedMcpServer", () => {
   let deps: Parameters<typeof createAuthenticatedMcpServer>[1];
-  let mockUserRepository: Mocked<UserRepository>;
+  let mockUserService: Mocked<UserService>;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockUserRepository = createMockUserRepository();
+    mockUserService = createMockUserService();
 
     deps = {
       accountService: createMockAccountService(),
@@ -58,7 +59,7 @@ describe("createAuthenticatedMcpServer", () => {
       categoryService: createMockCategoryService(),
       logger: createMockLogger(),
       transactionService: createMockTransactionService(),
-      userRepository: mockUserRepository,
+      userService: mockUserService,
     };
   });
 
@@ -68,7 +69,7 @@ describe("createAuthenticatedMcpServer", () => {
     // Arrange
     const user = fakeUser();
     // Token matches user's stored mcpToken
-    mockUserRepository.findOneByMcpToken.mockResolvedValue(user);
+    mockUserService.getByMcpToken.mockResolvedValue(Result.succeed(user));
 
     // Act
     const server = await createAuthenticatedMcpServer(user.mcpToken, deps);
@@ -103,7 +104,7 @@ describe("createAuthenticatedMcpServer", () => {
     // Arrange
     const user = fakeUser();
     // Token matches user's stored mcpToken
-    mockUserRepository.findOneByMcpToken.mockResolvedValue(user);
+    mockUserService.getByMcpToken.mockResolvedValue(Result.succeed(user));
 
     // Act
     const server = await createAuthenticatedMcpServer(user.mcpToken, deps);
@@ -126,12 +127,15 @@ describe("createAuthenticatedMcpServer", () => {
 
     // Assert
     expect(server).toBeNull();
-    expect(mockUserRepository.findOneByMcpToken).not.toHaveBeenCalled();
+    expect(mockUserService.getByMcpToken).not.toHaveBeenCalled();
   });
 
   it("returns null when token does not match any user", async () => {
     // Arrange
-    mockUserRepository.findOneByMcpToken.mockResolvedValue(null);
+    // Token matches no user.
+    mockUserService.getByMcpToken.mockResolvedValue(
+      Result.fail("Something went wrong"),
+    );
 
     // Act
     const server = await createAuthenticatedMcpServer("unmatched-token", deps);

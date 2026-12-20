@@ -1,13 +1,12 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { Result } from "effect";
 import { Logger } from "../ports/providers/logger";
-import { UserRepository } from "../ports/repositories/user-repository";
 import { AccountService } from "../ports/services/account-service";
 import { AggregateTransactionsService } from "../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../ports/services/category-service";
 import { TransactionService } from "../ports/services/transaction-service";
+import { UserService } from "../ports/services/user-service";
 import { isBadInputError } from "../utils/is-bad-input-error";
-import { authenticateMcpToken } from "./auth";
 import { createAggregateTransactionsTool } from "./tools/aggregate-transactions";
 import { createCreateAccountTool } from "./tools/create-account";
 import { createCreateCategoryTool } from "./tools/create-category";
@@ -32,7 +31,7 @@ interface McpServerDependencies {
   categoryService: CategoryService;
   logger: Logger;
   transactionService: TransactionService;
-  userRepository: UserRepository;
+  userService: UserService;
 }
 
 export async function createAuthenticatedMcpServer(
@@ -43,16 +42,18 @@ export async function createAuthenticatedMcpServer(
     categoryService,
     logger,
     transactionService,
-    userRepository,
+    userService,
   }: McpServerDependencies,
 ): Promise<McpServer | null> {
-  const user = await authenticateMcpToken(token, userRepository);
+  if (!token) return null;
 
-  if (!user) return null;
+  const userResult = await userService.getByMcpToken(token);
+
+  if (Result.isFailure(userResult)) return null;
 
   const server = new McpServer({ name: "budget-mcp-server", version: "1.0.0" });
 
-  const userId = user.id;
+  const userId = userResult.success.id;
 
   const tools: Tool[] = [
     createAggregateTransactionsTool({ aggregateTransactionsService, userId }),

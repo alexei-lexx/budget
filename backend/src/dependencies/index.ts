@@ -91,7 +91,6 @@ export const resolveGraphQLContextFactory = createSingleton(
         transactionService: resolveTransactionService(),
         transferService: resolveTransferService(),
         trendPresetService: resolveTrendPresetService(),
-        userRepository: resolveUserRepository(),
         userService: resolveUserService(),
       }),
 );
@@ -105,7 +104,7 @@ export const resolveMcpServerFactory = createSingleton(
       categoryService: resolveCategoryService(),
       logger: resolveLogger(),
       transactionService: resolveTransactionService(),
-      userRepository: resolveUserRepository(),
+      userService: resolveUserService(),
     }),
 );
 
