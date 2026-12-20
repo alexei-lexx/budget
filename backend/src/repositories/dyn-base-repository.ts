@@ -41,25 +41,22 @@ export abstract class DynBaseRepository {
    * @param pageSize - Number of items per page (undefined = get all items)
    * @param schema - Zod schema for item hydration
    * @param accumulatedItems - Accumulator for recursive calls
+   * @param readLimit - DynamoDB Limit of this call: items to read before the filter (default: pageSize)
    */
   protected async paginateQuery<TDbItem>({
     params,
     pageSize,
     schema,
     accumulatedItems = [],
+    readLimit = pageSize,
   }: {
     params: QueryCommandInput;
     pageSize?: number;
     schema: z.ZodType<TDbItem>;
     accumulatedItems?: TDbItem[];
+    readLimit?: number;
   }): Promise<QueryResult<TDbItem>> {
-    const itemsNeedeCount = pageSize
-      ? pageSize - accumulatedItems.length
-      : undefined;
-
-    const queryParams = itemsNeedeCount
-      ? { ...params, Limit: itemsNeedeCount }
-      : params;
+    const queryParams = readLimit ? { ...params, Limit: readLimit } : params;
 
     const command = new QueryCommand(queryParams);
     const result = await this.client.send(command);
@@ -83,14 +80,24 @@ export abstract class DynBaseRepository {
         pageSize,
         schema,
         accumulatedItems: newAccumulatedItems,
+        // Limit counts items read before the filter is applied.
+        // Doubling it lets a selective filter fill the page in few calls.
+        readLimit: readLimit && readLimit * 2,
       });
     }
 
-    const hasNextPage = pageSize ? hasMoreInDb : false;
+    if (!pageSize) {
+      return {
+        items: newAccumulatedItems,
+        hasNextPage: false,
+      };
+    }
+
+    const isCutOff = newAccumulatedItems.length > pageSize;
 
     return {
-      items: newAccumulatedItems,
-      hasNextPage,
+      items: newAccumulatedItems.slice(0, pageSize),
+      hasNextPage: isCutOff || hasMoreInDb,
     };
   }
 

@@ -102,12 +102,6 @@ The system SHALL use an AI agent with access to the user's accounts, categories,
 - **WHEN** the AI agent processes the question
 - **THEN** it queries the relevant transactions and returns a plain-text answer summarising the result
 
-#### Scenario: Transaction queries are capped at 365 days
-
-- **GIVEN** the agent determines a date range for a transaction query
-- **WHEN** the range exceeds 365 days
-- **THEN** the query is rejected by the transactions tool with an error indicating the limit
-
 #### Scenario: Agent can access both active and archived accounts and categories
 
 - **GIVEN** the user has archived accounts or categories that have associated transactions

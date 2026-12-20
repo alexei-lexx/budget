@@ -1010,6 +1010,135 @@ describe("DynTransactionRepository", () => {
       expect(page2.edges[2]?.node.date).toBe("2024-01-15");
     });
 
+    it("returns items dropped from full page on next page", async () => {
+      // Arrange
+      const userId = generateId();
+      const matchingAccountId = generateId();
+      const otherAccountId = generateId();
+
+      // Transactions of other account separate matches into groups of 1, 3, and 1.
+      const accountIdsByDate: [string, string][] = [
+        ["2024-01-20", matchingAccountId],
+        ["2024-01-19", otherAccountId],
+        ["2024-01-18", otherAccountId],
+        ["2024-01-17", matchingAccountId],
+        ["2024-01-16", matchingAccountId],
+        ["2024-01-15", matchingAccountId],
+        ["2024-01-14", otherAccountId],
+        ["2024-01-13", otherAccountId],
+        ["2024-01-12", matchingAccountId],
+        ["2024-01-11", otherAccountId],
+      ];
+      const transactions = accountIdsByDate.map(([date, accountId]) =>
+        fakeTransaction({
+          userId,
+          accountId: toId(accountId),
+          date: toDateString(date),
+        }),
+      );
+      for (const transaction of transactions) {
+        await repository.create(transaction);
+      }
+
+      const filters = {
+        accountIds: [matchingAccountId],
+        dateAfter: toDateString("2024-01-01"),
+        dateBefore: toDateString("2024-01-31"),
+      };
+
+      // Act
+      const pages = [];
+      let after: string | undefined;
+      do {
+        const page = await repository.findManyByUserIdPaginated({
+          userId,
+          pagination: { first: 2, after },
+          filters,
+        });
+        pages.push(page);
+        after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : undefined;
+      } while (after);
+
+      // Assert
+      expect(pages[0]?.edges).toHaveLength(2);
+      expect(pages[0]?.pageInfo.hasNextPage).toBe(true);
+
+      const pagedDates = pages.flatMap((page) =>
+        page.edges.map((edge) => edge.node.date),
+      );
+      expect(pagedDates).toEqual([
+        "2024-01-20",
+        "2024-01-17",
+        "2024-01-16",
+        "2024-01-15",
+        "2024-01-12",
+      ]);
+    });
+
+    it("returns items dropped from full page on next page when they have same date as last item", async () => {
+      // Arrange
+      const userId = generateId();
+      const matchingAccountId = generateId();
+      const otherAccountId = generateId();
+
+      // Three matches on same date follow newest match,
+      // so first page ends among them.
+      const accountIdsByDate: [string, string][] = [
+        ["2024-01-20", matchingAccountId],
+        ["2024-01-19", otherAccountId],
+        ["2024-01-18", matchingAccountId],
+        ["2024-01-18", matchingAccountId],
+        ["2024-01-18", matchingAccountId],
+        ["2024-01-17", otherAccountId],
+        ["2024-01-16", matchingAccountId],
+      ];
+      const transactions = accountIdsByDate.map(([date, accountId]) =>
+        fakeTransaction({
+          userId,
+          accountId: toId(accountId),
+          date: toDateString(date),
+        }),
+      );
+      for (const transaction of transactions) {
+        await repository.create(transaction);
+      }
+
+      const filters = {
+        accountIds: [matchingAccountId],
+        dateAfter: toDateString("2024-01-01"),
+        dateBefore: toDateString("2024-01-31"),
+      };
+
+      // Act
+      const pages = [];
+      let after: string | undefined;
+      do {
+        const page = await repository.findManyByUserIdPaginated({
+          userId,
+          pagination: { first: 2, after },
+          filters,
+        });
+        pages.push(page);
+        after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : undefined;
+      } while (after);
+
+      // Assert
+      expect(pages[0]?.edges.map((edge) => edge.node.date)).toEqual([
+        "2024-01-20",
+        "2024-01-18",
+      ]);
+
+      // Order of items with same date is not defined.
+      const pagedIds = pages.flatMap((page) =>
+        page.edges.map((edge) => edge.node.id),
+      );
+      const matchingIds = transactions
+        .filter((transaction) => transaction.accountId === matchingAccountId)
+        .map((transaction) => transaction.id);
+      expect(pagedIds).toHaveLength(matchingIds.length);
+      expect(pagedIds).toEqual(expect.arrayContaining(matchingIds));
+    });
+
     it("paginates without date filters using UserCreatedAtIndex", async () => {
       // Arrange
       const userId = generateId();

@@ -1,7 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { Result } from "effect";
 import { Logger } from "../ports/providers/logger";
-import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import { UserRepository } from "../ports/repositories/user-repository";
 import { AccountService } from "../ports/services/account-service";
 import { AggregateTransactionsService } from "../ports/services/aggregate-transactions-service";
@@ -32,7 +31,6 @@ interface McpServerDependencies {
   aggregateTransactionsService: AggregateTransactionsService;
   categoryService: CategoryService;
   logger: Logger;
-  transactionRepository: TransactionRepository;
   transactionService: TransactionService;
   userRepository: UserRepository;
 }
@@ -44,7 +42,6 @@ export async function createAuthenticatedMcpServer(
     aggregateTransactionsService,
     categoryService,
     logger,
-    transactionRepository,
     transactionService,
     userRepository,
   }: McpServerDependencies,
@@ -68,7 +65,7 @@ export async function createAuthenticatedMcpServer(
     createDeleteTransactionTool({ transactionService, userId }),
     createGetAccountsTool({ accountService, userId }),
     createGetCategoriesTool({ categoryService, userId }),
-    createGetTransactionsTool({ transactionRepository, userId }),
+    createGetTransactionsTool({ transactionService, userId }),
     createLoadGuidesTool(),
     createUpdateAccountTool({ accountService, userId }),
     createUpdateCategoryTool({ categoryService, userId }),

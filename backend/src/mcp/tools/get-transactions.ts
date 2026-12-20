@@ -1,17 +1,14 @@
 import { Result } from "effect";
 import { z } from "zod";
 import {
-  TransactionDto,
-  toTransactionDto,
-} from "../../agent-dtos/transaction-dto";
+  TransactionConnectionDto,
+  toTransactionConnectionDto,
+} from "../../agent-dtos/transaction-connection-dto";
 import { TransactionType } from "../../models/transaction";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
-import {
-  MAX_DATE_RANGE_DAYS,
-  validateDateRange,
-} from "../../services/date-range-policy";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { DateString, toDateString } from "../../types/date-string";
 import { Id, toId } from "../../types/id";
+import { MAX_PAGE_SIZE } from "../../types/pagination";
 import { buildGuideTokensField, verifyGuideTokens } from "./guides";
 import { Tool } from "./tool";
 
@@ -24,6 +21,7 @@ export async function getTransactions(
     accountIds,
     categoryIds,
     types,
+    after,
     guideTokens,
   }: {
     startDate: DateString;
@@ -31,36 +29,39 @@ export async function getTransactions(
     accountIds?: Id[];
     categoryIds?: Id[];
     types?: TransactionType[];
+    after?: string;
     guideTokens: string[];
   },
   {
-    transactionRepository,
+    transactionService,
     userId,
   }: {
-    transactionRepository: TransactionRepository;
+    transactionService: TransactionService;
     userId: Id;
   },
-): Promise<Result.Result<TransactionDto[], string>> {
+): Promise<Result.Result<TransactionConnectionDto, string>> {
   const verification = verifyGuideTokens({
     guideTokens,
     requiredGuides,
   });
   if (Result.isFailure(verification)) return Result.fail(verification.failure);
 
-  const validateDateRangeResult = validateDateRange(startDate, endDate);
-  if (Result.isFailure(validateDateRangeResult)) {
-    return Result.fail(validateDateRangeResult.failure);
+  const connectionResult = await transactionService.findManyPaginated({
+    userId,
+    pagination: { first: MAX_PAGE_SIZE, after },
+    filters: {
+      dateAfter: startDate,
+      dateBefore: endDate,
+      ...(accountIds && { accountIds }),
+      ...(categoryIds && { categoryIds }),
+      ...(types && { types }),
+    },
+  });
+  if (Result.isFailure(connectionResult)) {
+    return Result.fail(connectionResult.failure);
   }
 
-  const transactions = await transactionRepository.findManyByUserId(userId, {
-    dateAfter: startDate,
-    dateBefore: endDate,
-    ...(accountIds && { accountIds }),
-    ...(categoryIds && { categoryIds }),
-    ...(types && { types }),
-  });
-
-  return Result.succeed(transactions.map(toTransactionDto));
+  return Result.succeed(toTransactionConnectionDto(connectionResult.success));
 }
 
 const typesString = Object.values(TransactionType).join(", ");
@@ -88,6 +89,13 @@ const inputSchema = z.object({
     .array(z.enum(TransactionType))
     .optional()
     .describe(`Transaction types to filter by (${typesString})`),
+  after: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "pageInfo.endCursor of the previous page, exactly as given. Omit for the first page",
+    ),
   guideTokens: buildGuideTokensField(requiredGuides),
 });
 
@@ -96,11 +104,14 @@ Get user transactions filtered by date range and optionally
 by one or more accountIds,
 one or more categoryIds,
 or one or more transaction types.
-The given date range must not exceed ${MAX_DATE_RANGE_DAYS} days.
+Returns at most ${MAX_PAGE_SIZE} transactions per call, newest date first.
+To get all transactions, call again with the same filters
+and after set to pageInfo.endCursor until pageInfo.hasNextPage is false.
+Pass endCursor back exactly as given.
 `.trim();
 
 export function createGetTransactionsTool(deps: {
-  transactionRepository: TransactionRepository;
+  transactionService: TransactionService;
   userId: Id;
 }): Tool<{
   startDate: string;
@@ -108,6 +119,7 @@ export function createGetTransactionsTool(deps: {
   accountIds?: Id[];
   categoryIds?: Id[];
   types?: TransactionType[];
+  after?: string;
   guideTokens: string[];
 }> {
   return {
@@ -120,6 +132,7 @@ export function createGetTransactionsTool(deps: {
       accountIds,
       categoryIds,
       types,
+      after,
       guideTokens,
     }) =>
       getTransactions(
@@ -129,6 +142,7 @@ export function createGetTransactionsTool(deps: {
           accountIds,
           categoryIds,
           types,
+          after,
           guideTokens,
         },
         deps,
