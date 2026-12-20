@@ -10,9 +10,11 @@ export interface UserSettingsData {
 }
 
 export interface UserService {
-  findOrCreateByEmail(email: string): Promise<Result.Result<User, string>>;
+  getByEmail(email: string): Promise<Result.Result<User, string>>;
+  getByMcpToken(token: string): Promise<Result.Result<User, string>>;
   getSettings(userId: Id): Promise<Result.Result<UserSettingsData, string>>;
   findMany(): Promise<Result.Result<User[], string>>;
+  findOrCreateByEmail(email: string): Promise<Result.Result<User, string>>;
   updateSettings(input: {
     userId: Id;
     interfaceLanguage?: string;

@@ -1,6 +1,5 @@
 import DataLoader from "dataloader";
 import { AuthContext } from "../auth/jwt-auth";
-import { UserRepository } from "../ports/repositories/user-repository";
 import { AccountService } from "../ports/services/account-service";
 import { AssistantChatService } from "../ports/services/assistant-chat-service";
 import { ByCategoryReportService } from "../ports/services/by-category-report-service";
@@ -21,7 +20,6 @@ import {
 
 export interface GraphQLContext {
   auth: AuthContext;
-  userRepository: UserRepository;
   userService: UserService;
   categoryService: CategoryService;
   currencyService: CurrencyService;

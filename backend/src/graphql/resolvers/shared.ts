@@ -23,13 +23,9 @@ export async function getAuthenticatedUser(
   context: GraphQLContext,
 ): Promise<User> {
   const authUser = requireAuthentication(context);
-  const user = await context.userRepository.findOneByEmail(authUser.email);
+  const result = await context.userService.getByEmail(authUser.email);
 
-  if (!user) {
-    throw new GraphQLError("User not found");
-  }
-
-  return user;
+  return unwrapResultOrThrowAs(result, GraphQLError);
 }
 
 /**

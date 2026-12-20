@@ -2,8 +2,8 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { fakeUser } from "../../test-utils/models/user-fakes";
-import { createMockUserRepository } from "../../test-utils/repositories/user-repository-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
+import { createMockUserService } from "../../test-utils/services/user-service-mocks";
 import { toDateString } from "../../types/date-string";
 import { generateId } from "../../types/id";
 import { GraphQLContext } from "../context";
@@ -17,11 +17,11 @@ describe("transactionResolvers", () => {
       // Arrange
       const user = fakeUser();
       const accountId = generateId();
-      const userRepository = createMockUserRepository();
+      const userService = createMockUserService();
       const transactionService = createMockTransactionService();
       const context = {
         auth: { isAuthenticated: true, user: { email: user.email } },
-        userRepository,
+        userService,
         transactionService,
       } as unknown as GraphQLContext;
       const connection = {
@@ -35,7 +35,7 @@ describe("transactionResolvers", () => {
       };
 
       // Finds authenticated user
-      userRepository.findOneByEmail.mockResolvedValue(user);
+      userService.getByEmail.mockResolvedValue(Result.succeed(user));
 
       // Returns page of transactions
       transactionService.findManyPaginated.mockResolvedValue(
@@ -73,16 +73,16 @@ describe("transactionResolvers", () => {
       // Arrange
       const user = fakeUser();
       const transaction = fakeTransaction({ userId: user.id });
-      const userRepository = createMockUserRepository();
+      const userService = createMockUserService();
       const transactionService = createMockTransactionService();
       const context = {
         auth: { isAuthenticated: true, user: { email: user.email } },
-        userRepository,
+        userService,
         transactionService,
       } as unknown as GraphQLContext;
 
       // Finds authenticated user
-      userRepository.findOneByEmail.mockResolvedValue(user);
+      userService.getByEmail.mockResolvedValue(Result.succeed(user));
 
       // Updates transaction
       transactionService.update.mockResolvedValue(Result.succeed(transaction));
@@ -111,11 +111,11 @@ describe("transactionResolvers", () => {
     it("counts transactions that match parent filters", async () => {
       // Arrange
       const user = fakeUser();
-      const userRepository = createMockUserRepository();
+      const userService = createMockUserService();
       const transactionService = createMockTransactionService();
       const context = {
         auth: { isAuthenticated: true, user: { email: user.email } },
-        userRepository,
+        userService,
         transactionService,
       } as unknown as GraphQLContext;
       const filters = {
@@ -129,7 +129,7 @@ describe("transactionResolvers", () => {
       };
 
       // Finds authenticated user
-      userRepository.findOneByEmail.mockResolvedValue(user);
+      userService.getByEmail.mockResolvedValue(Result.succeed(user));
 
       // Returns number of matching transactions
       transactionService.count.mockResolvedValue(Result.succeed(42));
