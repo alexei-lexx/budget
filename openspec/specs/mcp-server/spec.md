@@ -520,7 +520,7 @@ The system SHALL provide an MCP tool named `get_transactions` that lists the aut
   - `description` (string, absent when not set)
   - `transferId` (string, absent unless the transaction is part of a transfer)
 - `pageInfo` (object) — with:
-  - `hasNextPage` (boolean) — true when more transactions can follow; the next page can be empty
+  - `hasNextPage` (boolean) — true when more transactions can follow
   - `endCursor` (string, absent when the page has no transactions) — the value to pass as `after` for the next page
 
 **Validation:**

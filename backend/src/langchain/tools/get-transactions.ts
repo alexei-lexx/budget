@@ -78,7 +78,7 @@ export const createGetTransactionsTool = ({
     },
     {
       name: "get_transactions",
-      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. Returns at most ${MAX_PAGE_SIZE} transactions per call, newest date first. If pageInfo.hasNextPage is true, call again with the same filters and after set to pageInfo.endCursor. Pass endCursor back exactly as given. A next page can be empty.`,
+      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. Returns at most ${MAX_PAGE_SIZE} transactions per call, newest date first. To get all transactions, call again with the same filters and after set to pageInfo.endCursor until pageInfo.hasNextPage is false. Pass endCursor back exactly as given.`,
       schema,
     },
   );
