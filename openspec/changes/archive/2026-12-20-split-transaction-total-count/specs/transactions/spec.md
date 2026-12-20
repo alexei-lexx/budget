@@ -36,8 +36,8 @@ The system SHALL load transactions in batches using a "Load More" button, suppor
 - **WHEN** the user clicks "Load More"
 - **THEN** the next page of date-filtered transactions loads without errors or duplicates
 
-#### Scenario: Total count includes all matching transactions
+#### Scenario: Page shows how many of the matching transactions are loaded
 
 - **GIVEN** a user with more matching transactions than one batch shows, with or without active filters
 - **WHEN** they view the Transactions page
-- **THEN** the total in the "X of Y" count equals the number of all transactions that match the active filters
+- **THEN** the page shows the number of loaded transactions and the number of all transactions that match the active filters
