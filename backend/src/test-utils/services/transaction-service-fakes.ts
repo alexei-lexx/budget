@@ -1,10 +1,13 @@
 import { faker } from "@faker-js/faker";
+import { Transaction } from "../../models/transaction";
 import {
   CreateCompoundTransactionServiceInput,
   CreateTransactionServiceInput,
+  TransactionServiceConnection,
 } from "../../ports/services/transaction-service";
 import { dateToDateString } from "../../types/date-string";
 import { generateId } from "../../types/id";
+import { PageInfo } from "../../types/pagination";
 
 export function fakeCreateTransactionServiceInput(
   overrides: Partial<CreateTransactionServiceInput> = {},
@@ -40,5 +43,29 @@ export function fakeCreateCompoundTransactionServiceInput(
     expectedTotal,
     legs,
     ...overrides,
+  };
+}
+
+export function fakeTransactionConnection({
+  transactions = [],
+  pageInfo = {},
+}: {
+  transactions?: Transaction[];
+  pageInfo?: Partial<PageInfo>;
+} = {}): TransactionServiceConnection {
+  const edges = transactions.map((transaction) => ({
+    node: transaction,
+    cursor: faker.string.alphanumeric(24),
+  }));
+
+  return {
+    edges,
+    pageInfo: {
+      hasNextPage: false,
+      hasPreviousPage: false,
+      startCursor: edges[0]?.cursor,
+      endCursor: edges.at(-1)?.cursor,
+      ...pageInfo,
+    },
   };
 }

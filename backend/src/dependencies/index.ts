@@ -104,7 +104,6 @@ export const resolveMcpServerFactory = createSingleton(
       aggregateTransactionsService: resolveAggregateTransactionsService(),
       categoryService: resolveCategoryService(),
       logger: resolveLogger(),
-      transactionRepository: resolveTransactionRepository(),
       transactionService: resolveTransactionService(),
       userRepository: resolveUserRepository(),
     }),

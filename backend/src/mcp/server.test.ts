@@ -8,7 +8,6 @@ import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserRepository } from "../ports/repositories/user-repository";
 import { fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createMockTransactionRepository } from "../test-utils/repositories/transaction-repository-mocks";
 import { createMockUserRepository } from "../test-utils/repositories/user-repository-mocks";
 import { createMockAccountService } from "../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../test-utils/services/aggregate-transactions-service-mocks";
@@ -58,7 +57,6 @@ describe("createAuthenticatedMcpServer", () => {
       aggregateTransactionsService: createMockAggregateTransactionsService(),
       categoryService: createMockCategoryService(),
       logger: createMockLogger(),
-      transactionRepository: createMockTransactionRepository(),
       transactionService: createMockTransactionService(),
       userRepository: mockUserRepository,
     };

@@ -1,15 +1,12 @@
 import { Result } from "effect";
 import { tool } from "langchain";
 import { z } from "zod";
-import { toTransactionDto } from "../../agent-dtos/transaction-dto";
+import { toTransactionConnectionDto } from "../../agent-dtos/transaction-connection-dto";
 import { TransactionType } from "../../models/transaction";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
-import {
-  MAX_DATE_RANGE_DAYS,
-  validateDateRange,
-} from "../../services/date-range-policy";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";
+import { MAX_PAGE_SIZE } from "../../types/pagination";
 import { agentContextSchema } from "../agents/agent-context";
 
 const schema = z.object({
@@ -37,43 +34,51 @@ const schema = z.object({
     .describe(
       `Transaction types to filter by (${Object.values(TransactionType).join(", ")})`,
     ),
+  after: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "pageInfo.endCursor of the previous page, exactly as given. Omit for the first page",
+    ),
 });
 
 export const createGetTransactionsTool = ({
-  transactionRepository,
+  transactionService,
 }: {
-  transactionRepository: TransactionRepository;
+  transactionService: TransactionService;
 }) =>
   tool(
-    async ({ startDate, endDate, accountIds, categoryIds, types }, config) => {
+    async (
+      { startDate, endDate, accountIds, categoryIds, types, after },
+      config,
+    ) => {
       const userId = agentContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 
-      const validateDateRangeResult = validateDateRange(
-        toDateString(startDate),
-        toDateString(endDate),
-      );
-      if (Result.isFailure(validateDateRangeResult)) {
-        return Result.fail(validateDateRangeResult.failure);
-      }
-
-      const transactions = await transactionRepository.findManyByUserId(
+      const connectionResult = await transactionService.findManyPaginated({
         userId,
-        {
+        pagination: { first: MAX_PAGE_SIZE, after },
+        filters: {
           dateAfter: toDateString(startDate),
           dateBefore: toDateString(endDate),
           ...(accountIds && { accountIds }),
           ...(categoryIds && { categoryIds }),
           ...(types && { types }),
         },
-      );
+      });
+      if (Result.isFailure(connectionResult)) {
+        return Result.fail(connectionResult.failure);
+      }
 
-      return Result.succeed(transactions.map(toTransactionDto));
+      return Result.succeed(
+        toTransactionConnectionDto(connectionResult.success),
+      );
     },
     {
       name: "get_transactions",
-      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. The date range must not exceed ${MAX_DATE_RANGE_DAYS} days.`,
+      description: `Get filtered transactions by date range and optionally by one or more accountIds, one or more categoryIds, or one or more transaction types. Date format: YYYY-MM-DD. Returns at most ${MAX_PAGE_SIZE} transactions per call, newest date first. If pageInfo.hasNextPage is true, call again with the same filters and after set to pageInfo.endCursor. Pass endCursor back exactly as given. A next page can be empty.`,
       schema,
     },
   );

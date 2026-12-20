@@ -1,35 +1,40 @@
-import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
+import { toTransactionConnectionDto } from "../../agent-dtos/transaction-connection-dto";
 import { TransactionType } from "../../models/transaction";
-import { TransactionRepository } from "../../ports/repositories/transaction-repository";
+import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeExpense } from "../../test-utils/models/transaction-fakes";
-import { createMockTransactionRepository } from "../../test-utils/repositories/transaction-repository-mocks";
+import { fakeTransactionConnection } from "../../test-utils/services/transaction-service-fakes";
+import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
 import { toDateString } from "../../types/date-string";
 import { Id, generateId, toId } from "../../types/id";
-import { getTransactions } from "./get-transactions";
+import { MAX_PAGE_SIZE } from "../../types/pagination";
+import { createGetTransactionsTool, getTransactions } from "./get-transactions";
 import { GUIDES } from "./guides";
 
+const validGuideToken = GUIDES.basics.token;
+
 describe("getTransactions", () => {
-  let mockTransactionRepository: Mocked<TransactionRepository>;
+  let mockTransactionService: Mocked<TransactionService>;
   const userId = generateId();
   let deps: {
-    transactionRepository: Mocked<TransactionRepository>;
+    transactionService: Mocked<TransactionService>;
     userId: Id;
   };
 
-  const validGuideToken = GUIDES.basics.token;
-
   beforeEach(() => {
-    mockTransactionRepository = createMockTransactionRepository();
-    deps = { transactionRepository: mockTransactionRepository, userId };
+    mockTransactionService = createMockTransactionService();
+    deps = { transactionService: mockTransactionService, userId };
   });
 
   // Happy path
 
-  it("scopes lookup to given userId and date range", async () => {
+  it("requests first page of transactions in date range for given userId", async () => {
     // Arrange
-    mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+    // Returns empty page.
+    mockTransactionService.findManyPaginated.mockResolvedValue(
+      Result.succeed(fakeTransactionConnection()),
+    );
 
     // Act
     await getTransactions(
@@ -42,18 +47,22 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
+    expect(mockTransactionService.findManyPaginated).toHaveBeenCalledWith({
       userId,
-      expect.objectContaining({
+      pagination: { first: MAX_PAGE_SIZE, after: undefined },
+      filters: {
         dateAfter: "2026-01-01",
         dateBefore: "2026-01-31",
-      }),
-    );
+      },
+    });
   });
 
-  it("passes accountIds, categoryIds, and types filters through", async () => {
+  it("passes after, accountIds, categoryIds, and types through", async () => {
     // Arrange
-    mockTransactionRepository.findManyByUserId.mockResolvedValue([]);
+    // Returns empty page.
+    mockTransactionService.findManyPaginated.mockResolvedValue(
+      Result.succeed(fakeTransactionConnection()),
+    );
 
     // Act
     await getTransactions(
@@ -63,33 +72,36 @@ describe("getTransactions", () => {
         accountIds: [toId("account-1")],
         categoryIds: [toId("category-1")],
         types: ["EXPENSE"],
+        after: "cursor-1",
         guideTokens: [validGuideToken],
       },
       deps,
     );
 
     // Assert
-    expect(mockTransactionRepository.findManyByUserId).toHaveBeenCalledWith(
+    expect(mockTransactionService.findManyPaginated).toHaveBeenCalledWith({
       userId,
-      expect.objectContaining({
+      pagination: { first: MAX_PAGE_SIZE, after: "cursor-1" },
+      filters: {
+        dateAfter: "2026-01-01",
+        dateBefore: "2026-01-31",
         accountIds: ["account-1"],
         categoryIds: ["category-1"],
         types: [TransactionType.EXPENSE],
-      }),
-    );
+      },
+    });
   });
 
-  it("returns transaction details", async () => {
+  it("returns transactions and pageInfo", async () => {
     // Arrange
-    const transaction = fakeExpense({
-      accountId: toId("account-1"),
-      categoryId: toId("category-1"),
-      amount: 42,
-      currency: "USD",
-      date: toDateString("2026-01-15"),
-      description: "Coffee",
+    const connection = fakeTransactionConnection({
+      transactions: [fakeExpense()],
+      pageInfo: { hasNextPage: true },
     });
-    mockTransactionRepository.findManyByUserId.mockResolvedValue([transaction]);
+    // Returns page with one transaction and more pages after it.
+    mockTransactionService.findManyPaginated.mockResolvedValue(
+      Result.succeed(connection),
+    );
 
     // Act
     const result = await getTransactions(
@@ -103,25 +115,13 @@ describe("getTransactions", () => {
 
     // Assert
     expect(result).toEqual(
-      Result.succeed([
-        {
-          id: transaction.id,
-          accountId: "account-1",
-          categoryId: "category-1",
-          type: TransactionType.EXPENSE,
-          amount: 42,
-          currency: "USD",
-          date: "2026-01-15",
-          description: "Coffee",
-          transferId: transaction.transferId,
-        },
-      ]),
+      Result.succeed(toTransactionConnectionDto(connection)),
     );
   });
 
   // Validation failures
 
-  it("rejects without valid basics guide token and does not call repository", async () => {
+  it("fails without valid basics guide token and does not call service", async () => {
     // Act
     const result = await getTransactions(
       {
@@ -138,7 +138,7 @@ describe("getTransactions", () => {
         "Missing or invalid guide token for: basics. Reload the guide(s) and retry",
       ),
     );
-    expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
+    expect(mockTransactionService.findManyPaginated).not.toHaveBeenCalled();
   });
 
   it("does not disclose valid guide token in rejection message", async () => {
@@ -158,45 +158,34 @@ describe("getTransactions", () => {
     );
   });
 
-  it("returns failure when startDate is after endDate", async () => {
-    // Act
-    const result = await getTransactions(
-      {
-        startDate: toDateString("2026-01-31"),
-        endDate: toDateString("2026-01-01"),
-        guideTokens: [validGuideToken],
-      },
-      deps,
-    );
-
-    // Assert
-    expect(result).toEqual(Result.fail("startDate must not be after endDate"));
-    expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
-  });
-
-  it("returns failure when date range exceeds 365 days", async () => {
-    // Act
-    const result = await getTransactions(
-      {
-        startDate: toDateString("2025-01-01"),
-        endDate: toDateString("2026-01-02"),
-        guideTokens: [validGuideToken],
-      },
-      deps,
-    );
-
-    // Assert
-    expect(result).toEqual(Result.fail("Date range must not exceed 365 days"));
-    expect(mockTransactionRepository.findManyByUserId).not.toHaveBeenCalled();
-  });
-
   // Dependency failures
 
-  it("propagates error when repository throws", async () => {
+  it("fails when service fails", async () => {
     // Arrange
-    const errorMessage = faker.lorem.sentence();
-    mockTransactionRepository.findManyByUserId.mockRejectedValue(
-      new Error(errorMessage),
+    // Service returns failure.
+    mockTransactionService.findManyPaginated.mockResolvedValue(
+      Result.fail("Something went wrong"),
+    );
+
+    // Act
+    const result = await getTransactions(
+      {
+        startDate: toDateString("2026-01-01"),
+        endDate: toDateString("2026-01-31"),
+        guideTokens: [validGuideToken],
+      },
+      deps,
+    );
+
+    // Assert
+    expect(result).toEqual(Result.fail("Something went wrong"));
+  });
+
+  it("fails when service throws", async () => {
+    // Arrange
+    // Service throws unexpected error.
+    mockTransactionService.findManyPaginated.mockRejectedValue(
+      new Error("Something went wrong"),
     );
 
     // Act
@@ -210,6 +199,29 @@ describe("getTransactions", () => {
     );
 
     // Assert
-    await expect(promise).rejects.toThrow(errorMessage);
+    await expect(promise).rejects.toThrow("Something went wrong");
+  });
+});
+
+describe("createGetTransactionsTool", () => {
+  // Validation failures
+
+  it("fails input validation when after is empty", () => {
+    // Arrange
+    const transactionsTool = createGetTransactionsTool({
+      transactionService: createMockTransactionService(),
+      userId: generateId(),
+    });
+
+    // Act
+    const parsed = transactionsTool.inputSchema.safeParse({
+      startDate: "2026-01-01",
+      endDate: "2026-01-31",
+      after: "",
+      guideTokens: [validGuideToken],
+    });
+
+    // Assert
+    expect(parsed.success).toBe(false);
   });
 });

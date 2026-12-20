@@ -195,7 +195,7 @@ export function createCreateTransactionAgent({
   const tools = [
     createGetAccountsTool(accountService),
     createGetCategoriesTool({ categoryService, transactionRepository }),
-    createGetTransactionsTool({ transactionRepository }),
+    createGetTransactionsTool({ transactionService }),
     createAggregateTransactionsTool({ aggregateTransactionsService }),
     createCreateTransactionTool({ transactionService }),
     sumTool,

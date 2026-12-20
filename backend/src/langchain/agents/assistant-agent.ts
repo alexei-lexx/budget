@@ -121,7 +121,7 @@ export function createAssistantAgent({
       transactionRepository,
     }),
     createGetTransactionsTool({
-      transactionRepository,
+      transactionService,
     }),
     createAggregateTransactionsTool({
       aggregateTransactionsService,
