@@ -34,6 +34,9 @@ export const config: SheriffConfig = {
       models: "type:domain",
 
       types: "type:shared",
+      // TODO: Utils contains infrastructure code,
+      // such as the DynamoDB client and the DynamoDB helpers.
+      // The shared tag lets the domain and services import it.
       utils: "type:shared",
 
       "migration-runner": "type:tool",
@@ -42,6 +45,8 @@ export const config: SheriffConfig = {
   },
   depRules: {
     // A module can import modules with the same tag and shared modules.
+    // TODO: sameTag lets adapters import other adapters,
+    // for example, mcp can import graphql.
     "type:*": [sameTag, "type:shared"],
 
     "type:entry-point": ["type:composition", "type:tool"],
@@ -58,6 +63,8 @@ export const config: SheriffConfig = {
     ],
 
     "type:inbound-adapter": [
+      // TODO: GraphQL resolvers import AgentTraceMessageType
+      // from the agent port.
       "type:agent-port",
       "type:crosscut-port",
       "type:domain",
@@ -95,11 +102,11 @@ export const config: SheriffConfig = {
     ],
 
     "type:inbound-port": [
-      // TODO: Remove. Service ports import AgentMessage and AgentTraceMessage
+      // TODO: Service ports import AgentMessage and AgentTraceMessage
       // from the agent port.
       "type:agent-port",
       "type:domain",
-      // TODO: Remove. The transaction service port imports
+      // TODO: The transaction service port imports
       // TransactionConnection and TransactionFilterInput
       // from the repository port.
       "type:outbound-port",
