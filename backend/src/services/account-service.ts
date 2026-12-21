@@ -48,6 +48,24 @@ export class AccountServiceImpl implements AccountService {
   }
 
   /**
+   * Get active and archived accounts of a user by their IDs
+   * @param userId - The user ID to scope the lookup to
+   * @param ids - Account IDs to look up
+   * @returns Accounts found for the IDs, in arbitrary order
+   */
+  async findManyWithArchivedByIds({
+    userId,
+    ids,
+  }: {
+    userId: Id;
+    ids: readonly Id[];
+  }): Promise<Result.Result<Account[], string>> {
+    return Result.succeed(
+      await this.accountRepository.findManyWithArchivedByIds({ ids, userId }),
+    );
+  }
+
+  /**
    * Create a new account for a user
    * @param input - Account creation input
    * @returns The created account, or a failure reason

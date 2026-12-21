@@ -1,7 +1,5 @@
 import { JwtAuthService } from "../auth/jwt-auth";
 import { Logger } from "../ports/providers/logger";
-import { AccountRepository } from "../ports/repositories/account-repository";
-import { CategoryRepository } from "../ports/repositories/category-repository";
 import { Id } from "../types/id";
 import { GraphQLContext } from "./context";
 import { createAccountLoader } from "./dataloaders/account-loader";
@@ -12,8 +10,6 @@ type ContextDependencies = Omit<
   GraphQLContext,
   "auth" | "accountLoader" | "categoryLoader"
 > & {
-  accountRepository: AccountRepository;
-  categoryRepository: CategoryRepository;
   jwtAuthService: JwtAuthService;
   logger: Logger;
 };
@@ -34,13 +30,7 @@ export async function createContext(
     ? authHeader[0]
     : authHeader;
 
-  const {
-    accountRepository,
-    categoryRepository,
-    jwtAuthService,
-    logger,
-    ...restDeps
-  } = deps;
+  const { jwtAuthService, logger, ...restDeps } = deps;
   const auth = await jwtAuthService.getAuthContext(authHeaderString);
 
   // Build the context first
@@ -64,12 +54,12 @@ export async function createContext(
   // Create fresh DataLoaders for this request with lazy user ID resolution
   // Each loader is scoped per-request with proper internal user ID for authorization
   const accountLoader = createAccountLoader({
-    accountRepository,
+    accountService: deps.accountService,
     getUserId,
     logger,
   });
   const categoryLoader = createCategoryLoader({
-    categoryRepository,
+    categoryService: deps.categoryService,
     getUserId,
     logger,
   });

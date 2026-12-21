@@ -1,22 +1,24 @@
 import DataLoader from "dataloader";
+import { Result } from "effect";
+import { GraphQLError } from "graphql";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { Logger } from "../../ports/providers/logger";
-import { CategoryRepository } from "../../ports/repositories/category-repository";
+import { CategoryService } from "../../ports/services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
-import { createMockCategoryRepository } from "../../test-utils/repositories/category-repository-mocks";
+import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { toId } from "../../types/id";
 import { batchLoadCategories, createCategoryLoader } from "./category-loader";
 
 describe("Category Batch Loader", () => {
   let deps: {
-    categoryRepository: Mocked<CategoryRepository>;
+    categoryService: Mocked<CategoryService>;
     logger: Mocked<Logger>;
   };
 
   beforeEach(() => {
     deps = {
-      categoryRepository: createMockCategoryRepository(),
+      categoryService: createMockCategoryService(),
       logger: createMockLogger(),
     };
   });
@@ -50,14 +52,10 @@ describe("Category Batch Loader", () => {
         isArchived: false,
       });
 
-      // Mock repository to return categories
-      deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
-        category3,
-        category4,
-        category1,
-        category2,
-        category5,
-      ]);
+      // Mock service to return categories
+      deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([category3, category4, category1, category2, category5]),
+      );
 
       const result = await batchLoadCategories(
         {
@@ -109,9 +107,9 @@ describe("Category Batch Loader", () => {
     it("handles mix of valid and non-existent categories with stub data", async () => {
       const validCategory = fakeCategory({ id: toId("cat-valid") });
 
-      deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
-        validCategory,
-      ]);
+      deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([validCategory]),
+      );
 
       const result = await batchLoadCategories(
         {
@@ -138,9 +136,9 @@ describe("Category Batch Loader", () => {
     it("handles duplicate IDs by deduplicating and preserving order", async () => {
       const category = fakeCategory({ id: toId("cat-1") });
 
-      deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
-        category,
-      ]);
+      deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([category]),
+      );
 
       const result = await batchLoadCategories(
         {
@@ -169,8 +167,22 @@ describe("Category Batch Loader", () => {
 
       expect(result).toEqual([]);
       expect(
-        deps.categoryRepository.findManyWithArchivedByIds,
+        deps.categoryService.findManyWithArchivedByIds,
       ).not.toHaveBeenCalled();
+    });
+
+    it("throws GraphQLError with the failure message when the service fails", async () => {
+      deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.fail("Service failure"),
+      );
+
+      const promise = batchLoadCategories(
+        { categoryIds: [toId("cat-1")], userId: toId("test-user-id") },
+        deps,
+      );
+
+      await expect(promise).rejects.toThrow(GraphQLError);
+      await expect(promise).rejects.toThrow("Service failure");
     });
   });
 
@@ -187,9 +199,9 @@ describe("Category Batch Loader", () => {
     it("batch-loads through DataLoader with valid ID", async () => {
       const category = fakeCategory({ id: toId("cat-1") });
 
-      deps.categoryRepository.findManyWithArchivedByIds.mockResolvedValue([
-        category,
-      ]);
+      deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([category]),
+      );
 
       const loader = createCategoryLoader({
         ...deps,

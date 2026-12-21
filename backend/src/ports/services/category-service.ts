@@ -27,6 +27,10 @@ export interface CategoryService {
     userId: Id,
     filters: { scope: EntityScope; type?: CategoryType },
   ): Promise<Result.Result<Category[], string>>;
+  findManyWithArchivedByIds(params: {
+    userId: Id;
+    ids: readonly Id[];
+  }): Promise<Result.Result<Category[], string>>;
   create(input: CreateCategoryInput): Promise<Result.Result<Category, string>>;
   update(params: {
     id: Id;

@@ -471,6 +471,45 @@ describe("CategoryService", () => {
     });
   });
 
+  describe("findManyWithArchivedByIds", () => {
+    // Happy path
+
+    it("returns active and archived categories for the user and IDs", async () => {
+      // Arrange
+      const categories = [
+        fakeCategory({ isArchived: false }),
+        fakeCategory({ isArchived: true }),
+      ];
+      const ids = categories.map((category) => category.id);
+      mockCategoryRepository.findManyWithArchivedByIds.mockResolvedValue(
+        categories,
+      );
+
+      // Act
+      const result = await service.findManyWithArchivedByIds({ userId, ids });
+
+      // Assert
+      expect(result).toEqual(Result.succeed(categories));
+      expect(
+        mockCategoryRepository.findManyWithArchivedByIds,
+      ).toHaveBeenCalledWith({ userId, ids });
+    });
+
+    // Dependency failures
+
+    it("propagates repository errors", async () => {
+      // Arrange
+      mockCategoryRepository.findManyWithArchivedByIds.mockRejectedValue(
+        new Error("Database error"),
+      );
+
+      // Act & Assert
+      await expect(
+        service.findManyWithArchivedByIds({ userId, ids: [generateId()] }),
+      ).rejects.toThrow("Database error");
+    });
+  });
+
   describe("create", () => {
     // Happy path
 

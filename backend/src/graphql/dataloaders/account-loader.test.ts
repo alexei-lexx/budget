@@ -1,22 +1,24 @@
 import DataLoader from "dataloader";
+import { Result } from "effect";
+import { GraphQLError } from "graphql";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { Logger } from "../../ports/providers/logger";
-import { AccountRepository } from "../../ports/repositories/account-repository";
+import { AccountService } from "../../ports/services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
-import { createMockAccountRepository } from "../../test-utils/repositories/account-repository-mocks";
+import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { toId } from "../../types/id";
 import { batchLoadAccounts, createAccountLoader } from "./account-loader";
 
 describe("Account Batch Loader", () => {
   let deps: {
-    accountRepository: Mocked<AccountRepository>;
+    accountService: Mocked<AccountService>;
     logger: Mocked<Logger>;
   };
 
   beforeEach(() => {
     deps = {
-      accountRepository: createMockAccountRepository(),
+      accountService: createMockAccountService(),
       logger: createMockLogger(),
     };
   });
@@ -50,14 +52,10 @@ describe("Account Batch Loader", () => {
         isArchived: false,
       });
 
-      // Mock repository to return accounts
-      deps.accountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        account3,
-        account4,
-        account1,
-        account2,
-        account5,
-      ]);
+      // Mock service to return accounts
+      deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([account3, account4, account1, account2, account5]),
+      );
 
       const result = await batchLoadAccounts(
         {
@@ -109,9 +107,9 @@ describe("Account Batch Loader", () => {
     it("handles mix of valid and non-existent accounts with stub data", async () => {
       const validAccount = fakeAccount({ id: toId("acc-valid") });
 
-      deps.accountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        validAccount,
-      ]);
+      deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([validAccount]),
+      );
 
       const result = await batchLoadAccounts(
         {
@@ -140,9 +138,9 @@ describe("Account Batch Loader", () => {
     it("handles duplicate IDs by deduplicating and preserving order", async () => {
       const account = fakeAccount({ id: toId("acc-1") });
 
-      deps.accountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        account,
-      ]);
+      deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([account]),
+      );
 
       const result = await batchLoadAccounts(
         {
@@ -172,8 +170,22 @@ describe("Account Batch Loader", () => {
 
       expect(result).toEqual([]);
       expect(
-        deps.accountRepository.findManyWithArchivedByIds,
+        deps.accountService.findManyWithArchivedByIds,
       ).not.toHaveBeenCalled();
+    });
+
+    it("throws GraphQLError with the failure message when the service fails", async () => {
+      deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.fail("Service failure"),
+      );
+
+      const promise = batchLoadAccounts(
+        { accountIds: [toId("acc-1")], userId: toId("test-user-id") },
+        deps,
+      );
+
+      await expect(promise).rejects.toThrow(GraphQLError);
+      await expect(promise).rejects.toThrow("Service failure");
     });
   });
 
@@ -190,9 +202,9 @@ describe("Account Batch Loader", () => {
     it("batch-loads through DataLoader", async () => {
       const account = fakeAccount({ id: toId("acc-1") });
 
-      deps.accountRepository.findManyWithArchivedByIds.mockResolvedValue([
-        account,
-      ]);
+      deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
+        Result.succeed([account]),
+      );
 
       const loader = createAccountLoader({
         ...deps,

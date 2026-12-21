@@ -1,8 +1,10 @@
 import DataLoader from "dataloader";
+import { GraphQLError } from "graphql";
 import { Category } from "../../models/category";
 import { Logger } from "../../ports/providers/logger";
-import { CategoryRepository } from "../../ports/repositories/category-repository";
+import { CategoryService } from "../../ports/services/category-service";
 import { Id } from "../../types/id";
+import { unwrapResultOrThrowAs } from "../../utils/result";
 import { TransactionEmbeddedCategory } from "../embedded-types";
 
 export type { TransactionEmbeddedCategory };
@@ -20,16 +22,16 @@ const createStubCategory = (id: string): TransactionEmbeddedCategory => ({
  *
  * @param categoryIds - Array of category IDs to batch load
  * @param userId - Authenticated user ID for authorization scoping
- * @param categoryRepository - Repository instance for category lookups
+ * @param categoryService - Service instance for category lookups
  * @param logger - Logger for data consistency warnings and errors
  * @returns Array of categories or stub data, in same order as input IDs
  */
 export async function batchLoadCategories(
   { categoryIds, userId }: { categoryIds: readonly Id[]; userId: Id },
   {
-    categoryRepository,
+    categoryService,
     logger,
-  }: { categoryRepository: CategoryRepository; logger: Logger },
+  }: { categoryService: CategoryService; logger: Logger },
 ): Promise<TransactionEmbeddedCategory[]> {
   if (categoryIds.length === 0) {
     return [];
@@ -40,12 +42,13 @@ export async function batchLoadCategories(
 
   try {
     // Fetch all categories in a single batch operation (including archived items)
-    const categories = await categoryRepository.findManyWithArchivedByIds({
+    const result = await categoryService.findManyWithArchivedByIds({
       ids: uniqueIds,
       userId,
     });
+    const categories = unwrapResultOrThrowAs(result, GraphQLError);
 
-    // Create a map of ID to category (repository returns arbitrary order)
+    // Create a map of ID to category (service returns arbitrary order)
     const categoryMap = new Map<string, Category>();
     categories.forEach((category) => {
       categoryMap.set(category.id, category);
@@ -78,17 +81,17 @@ export async function batchLoadCategories(
  * Create a DataLoader instance for categories
  * Scoped per GraphQL request to ensure fresh data on each request
  *
- * @param categoryRepository - Repository instance for category lookups
+ * @param categoryService - Service instance for category lookups
  * @param getUserId - Function that returns the authenticated user ID (called during batch operations)
  * @param logger - Logger for data consistency warnings and errors
  * @returns DataLoader instance configured for category batching
  */
 export function createCategoryLoader({
-  categoryRepository,
+  categoryService,
   getUserId,
   logger,
 }: {
-  categoryRepository: CategoryRepository;
+  categoryService: CategoryService;
   getUserId: () => Promise<Id>;
   logger: Logger;
 }): DataLoader<Id, TransactionEmbeddedCategory> {
@@ -96,7 +99,7 @@ export function createCategoryLoader({
     const userId = await getUserId();
     return batchLoadCategories(
       { categoryIds, userId },
-      { categoryRepository, logger },
+      { categoryService, logger },
     );
   });
 }

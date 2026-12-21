@@ -120,6 +120,45 @@ describe("AccountService", () => {
     });
   });
 
+  describe("findManyWithArchivedByIds", () => {
+    // Happy path
+
+    it("returns active and archived accounts for the user and IDs", async () => {
+      // Arrange
+      const accounts = [
+        fakeAccount({ isArchived: false }),
+        fakeAccount({ isArchived: true }),
+      ];
+      const ids = accounts.map((account) => account.id);
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue(
+        accounts,
+      );
+
+      // Act
+      const result = await service.findManyWithArchivedByIds({ userId, ids });
+
+      // Assert
+      expect(result).toEqual(Result.succeed(accounts));
+      expect(
+        mockAccountRepository.findManyWithArchivedByIds,
+      ).toHaveBeenCalledWith({ userId, ids });
+    });
+
+    // Dependency failures
+
+    it("propagates repository errors", async () => {
+      // Arrange
+      mockAccountRepository.findManyWithArchivedByIds.mockRejectedValue(
+        new Error("Database error"),
+      );
+
+      // Act & Assert
+      await expect(
+        service.findManyWithArchivedByIds({ userId, ids: [generateId()] }),
+      ).rejects.toThrow("Database error");
+    });
+  });
+
   describe("create", () => {
     // Happy path
 
