@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { z } from "zod";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { TelegramBotService } from "../ports/services/telegram-bot-service";
 
 export interface TelegramWebhookRequest {

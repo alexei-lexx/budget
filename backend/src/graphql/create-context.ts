@@ -1,5 +1,5 @@
 import { JwtAuthService } from "../auth/jwt-auth";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { Id } from "../types/id";
 import { GraphQLContext } from "./context";
 import { createAccountLoader } from "./dataloaders/account-loader";

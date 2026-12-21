@@ -6,7 +6,7 @@ import {
   AgentContext,
   CREATE_TRANSACTION_TOOL_NAME,
 } from "../ports/agents/agent";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import {
   CreateTransactionFromTextInput,
   CreateTransactionFromTextOutput,

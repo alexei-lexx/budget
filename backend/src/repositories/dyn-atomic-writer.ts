@@ -5,7 +5,7 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { Account } from "../models/account";
 import { Transaction } from "../models/transaction";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import {
   AtomicWriteOutput,
   AtomicWriter,

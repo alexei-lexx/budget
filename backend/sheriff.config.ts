@@ -24,6 +24,7 @@ export const config: SheriffConfig = {
       "agent-dtos": "type:presenter",
 
       "ports/agents": "type:agent-port",
+      "ports/crosscut": "type:crosscut-port",
       "ports/jobs": "type:job-port",
       "ports/providers": "type:outbound-port",
       "ports/repositories": "type:outbound-port",
@@ -47,6 +48,7 @@ export const config: SheriffConfig = {
     "type:composition": [
       "type:agent-adapter",
       "type:agent-port",
+      "type:crosscut-port",
       "type:inbound-adapter",
       "type:inbound-port",
       "type:outbound-adapter",
@@ -56,15 +58,15 @@ export const config: SheriffConfig = {
 
     "type:inbound-adapter": [
       "type:agent-port",
+      "type:crosscut-port",
       "type:domain",
       "type:inbound-port",
       "type:job-port",
-      "type:outbound-port", // TODO: mcp imports repositories.
       "type:presenter",
-      "type:service",
     ],
 
     "type:outbound-adapter": [
+      "type:crosscut-port",
       "type:domain",
       "type:job-port",
       "type:outbound-port",
@@ -73,9 +75,9 @@ export const config: SheriffConfig = {
     // TODO: add a comment explaining this type of adapter.
     "type:agent-adapter": [
       "type:agent-port",
+      "type:crosscut-port",
       "type:domain",
       "type:inbound-port",
-      "type:outbound-port",
       "type:presenter",
       "type:service",
     ],
@@ -84,6 +86,7 @@ export const config: SheriffConfig = {
 
     "type:service": [
       "type:agent-port",
+      "type:crosscut-port",
       "type:domain",
       "type:inbound-port",
       "type:outbound-port",

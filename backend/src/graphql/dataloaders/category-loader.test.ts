@@ -2,7 +2,7 @@ import DataLoader from "dataloader";
 import { Result } from "effect";
 import { GraphQLError } from "graphql";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { Logger } from "../../ports/providers/logger";
+import { Logger } from "../../ports/crosscut/logger";
 import { CategoryService } from "../../ports/services/category-service";
 import { fakeCategory } from "../../test-utils/models/category-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";

@@ -4,7 +4,7 @@ import {
   unwrapResolverError,
 } from "@apollo/server/errors";
 import { GraphQLError, GraphQLFormattedError } from "graphql";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { isBadInputError } from "../utils/is-bad-input-error";
 import { GraphQLContext } from "./context";
 import { resolvers } from "./resolvers";

@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { Result } from "effect";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { AccountService } from "../ports/services/account-service";
 import { AggregateTransactionsService } from "../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../ports/services/category-service";

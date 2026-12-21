@@ -1,7 +1,7 @@
 import DataLoader from "dataloader";
 import { GraphQLError } from "graphql";
 import { Category } from "../../models/category";
-import { Logger } from "../../ports/providers/logger";
+import { Logger } from "../../ports/crosscut/logger";
 import { CategoryService } from "../../ports/services/category-service";
 import { Id } from "../../types/id";
 import { unwrapResultOrThrowAs } from "../../utils/result";
