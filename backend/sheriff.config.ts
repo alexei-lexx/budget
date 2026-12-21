@@ -41,7 +41,8 @@ export const config: SheriffConfig = {
     },
   },
   depRules: {
-    "type:*": [sameTag, "type:shared"], // Each module can import modules with the same tag.
+    // A module can import modules with the same tag and shared modules.
+    "type:*": [sameTag, "type:shared"],
 
     "type:entry-point": ["type:composition", "type:tool"],
 
@@ -72,7 +73,9 @@ export const config: SheriffConfig = {
       "type:outbound-port",
     ],
 
-    // TODO: add a comment explaining this type of adapter.
+    // LangChain is an inbound adapter and an outbound adapter:
+    // - The agents implement the agent port (outbound).
+    // - The agent tools call services through the service ports (inbound).
     "type:agent-adapter": [
       "type:agent-port",
       "type:crosscut-port",
@@ -92,9 +95,14 @@ export const config: SheriffConfig = {
     ],
 
     "type:inbound-port": [
-      "type:agent-port", // TODO:Service port imports agent types.
+      // TODO: Remove. Service ports import AgentMessage and AgentTraceMessage
+      // from the agent port.
+      "type:agent-port",
       "type:domain",
-      "type:outbound-port", // TODO:Service port imports repository port.
+      // TODO: Remove. The transaction service port imports
+      // TransactionConnection and TransactionFilterInput
+      // from the repository port.
+      "type:outbound-port",
     ],
 
     "type:outbound-port": ["type:domain", "type:job-port"],
