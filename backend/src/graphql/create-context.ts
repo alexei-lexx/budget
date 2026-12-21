@@ -30,7 +30,13 @@ export async function createContext(
     ? authHeader[0]
     : authHeader;
 
-  const { jwtAuthService, logger, ...restDeps } = deps;
+  const {
+    accountService,
+    categoryService,
+    jwtAuthService,
+    logger,
+    ...restDeps
+  } = deps;
   const auth = await jwtAuthService.getAuthContext(authHeaderString);
 
   // Build the context first
@@ -39,6 +45,8 @@ export async function createContext(
     "accountLoader" | "categoryLoader"
   > = {
     auth,
+    accountService,
+    categoryService,
     ...restDeps,
   };
 
@@ -54,12 +62,12 @@ export async function createContext(
   // Create fresh DataLoaders for this request with lazy user ID resolution
   // Each loader is scoped per-request with proper internal user ID for authorization
   const accountLoader = createAccountLoader({
-    accountService: deps.accountService,
+    accountService,
     getUserId,
     logger,
   });
   const categoryLoader = createCategoryLoader({
-    categoryService: deps.categoryService,
+    categoryService,
     getUserId,
     logger,
   });
