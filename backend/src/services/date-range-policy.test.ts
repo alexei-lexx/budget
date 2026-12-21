@@ -1,8 +1,9 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
 import { describe, expect, it } from "vitest";
+import { MAX_DATE_RANGE_DAYS } from "../ports/services/date-range-policy";
 import { toDateString } from "../types/date-string";
-import { MAX_DATE_RANGE_DAYS, validateDateRange } from "./date-range-policy";
+import { validateDateRange } from "./date-range-policy";
 
 describe("validateDateRange", () => {
   // Happy path

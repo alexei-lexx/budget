@@ -79,7 +79,6 @@ export const config: SheriffConfig = {
       "type:domain",
       "type:inbound-port",
       "type:presenter",
-      "type:service",
     ],
 
     "type:presenter": ["type:domain"],
