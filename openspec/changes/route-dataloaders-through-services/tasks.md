@@ -24,7 +24,7 @@ All paths are relative to `backend/src/`.
 
 ## 4. Integration Check
 
-- [ ] 4.1 In `backend/`, run `npm test`, `npm run typecheck`, `npm run format`, and `npm run depcruise`; verify all pass
+- [x] 4.1 In `backend/`, run `npm test`, `npm run typecheck`, `npm run format`, and `npm run depcruise`; verify all pass
 
 ## Constitution Compliance
 
