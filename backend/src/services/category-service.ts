@@ -132,6 +132,24 @@ export class CategoryServiceImpl implements CategoryService {
   }
 
   /**
+   * Get active and archived categories of a user by their IDs
+   * @param userId - The user ID to scope the lookup to
+   * @param ids - Category IDs to look up
+   * @returns Categories found for the IDs, in arbitrary order
+   */
+  async findManyWithArchivedByIds({
+    userId,
+    ids,
+  }: {
+    userId: Id;
+    ids: readonly Id[];
+  }): Promise<Result.Result<Category[], string>> {
+    return Result.succeed(
+      await this.categoryRepository.findManyWithArchivedByIds({ ids, userId }),
+    );
+  }
+
+  /**
    * Create a new category for a user
    * @param input - Category creation input
    * @returns The created category, or a failure reason

@@ -75,11 +75,9 @@ export const resolveGraphQLContextFactory = createSingleton(
   () =>
     async (req: { headers: Record<string, string | string[] | undefined> }) =>
       createContext(req, {
-        accountRepository: resolveAccountRepository(),
         accountService: resolveAccountService(),
         assistantChatService: await resolveAssistantChatService(),
         byCategoryReportService: resolveByCategoryReportService(),
-        categoryRepository: resolveCategoryRepository(),
         categoryService: resolveCategoryService(),
         createTransactionFromTextService:
           await resolveCreateTransactionFromTextService(),

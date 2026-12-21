@@ -1,8 +1,10 @@
 import DataLoader from "dataloader";
+import { GraphQLError } from "graphql";
 import { Account } from "../../models/account";
 import { Logger } from "../../ports/providers/logger";
-import { AccountRepository } from "../../ports/repositories/account-repository";
+import { AccountService } from "../../ports/services/account-service";
 import { Id } from "../../types/id";
+import { unwrapResultOrThrowAs } from "../../utils/result";
 import { TransactionEmbeddedAccount } from "../embedded-types";
 
 export type { TransactionEmbeddedAccount };
@@ -20,16 +22,16 @@ const createStubAccount = (id: string): TransactionEmbeddedAccount => ({
  *
  * @param accountIds - Array of account IDs to batch load
  * @param userId - Authenticated user ID for authorization scoping
- * @param accountRepository - Repository instance for account lookups
+ * @param accountService - Service instance for account lookups
  * @param logger - Logger for data consistency warnings and errors
  * @returns Array of accounts or stub data, in same order as input IDs
  */
 export async function batchLoadAccounts(
   { accountIds, userId }: { accountIds: readonly Id[]; userId: Id },
   {
-    accountRepository,
+    accountService,
     logger,
-  }: { accountRepository: AccountRepository; logger: Logger },
+  }: { accountService: AccountService; logger: Logger },
 ): Promise<TransactionEmbeddedAccount[]> {
   if (accountIds.length === 0) {
     return [];
@@ -40,12 +42,13 @@ export async function batchLoadAccounts(
 
   try {
     // Fetch all accounts in a single batch operation (including archived items)
-    const accounts = await accountRepository.findManyWithArchivedByIds({
+    const result = await accountService.findManyWithArchivedByIds({
       ids: uniqueIds,
       userId,
     });
+    const accounts = unwrapResultOrThrowAs(result, GraphQLError);
 
-    // Create a map of ID to account (repository returns arbitrary order)
+    // Create a map of ID to account (service returns arbitrary order)
     const accountMap = new Map<string, Account>();
     accounts.forEach((account) => {
       accountMap.set(account.id, account);
@@ -78,17 +81,17 @@ export async function batchLoadAccounts(
  * Create a DataLoader instance for accounts
  * Scoped per GraphQL request to ensure fresh data on each request
  *
- * @param accountRepository - Repository instance for account lookups
+ * @param accountService - Service instance for account lookups
  * @param getUserId - Function that returns the authenticated user ID (called during batch operations)
  * @param logger - Logger for data consistency warnings and errors
  * @returns DataLoader instance configured for account batching
  */
 export function createAccountLoader({
-  accountRepository,
+  accountService,
   getUserId,
   logger,
 }: {
-  accountRepository: AccountRepository;
+  accountService: AccountService;
   getUserId: () => Promise<Id>;
   logger: Logger;
 }): DataLoader<Id, TransactionEmbeddedAccount> {
@@ -96,7 +99,7 @@ export function createAccountLoader({
     const userId = await getUserId();
     return batchLoadAccounts(
       { accountIds, userId },
-      { accountRepository, logger },
+      { accountService, logger },
     );
   });
 }

@@ -12,6 +12,10 @@ export interface AccountService {
     userId: Id,
     scope: EntityScope,
   ): Promise<Result.Result<Account[], string>>;
+  findManyWithArchivedByIds(params: {
+    userId: Id;
+    ids: readonly Id[];
+  }): Promise<Result.Result<Account[], string>>;
   create(input: CreateAccountInput): Promise<Result.Result<Account, string>>;
   update(params: {
     id: Id;
