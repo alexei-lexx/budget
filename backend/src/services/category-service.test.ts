@@ -474,13 +474,15 @@ describe("CategoryService", () => {
   describe("findManyWithArchivedByIds", () => {
     // Happy path
 
-    it("returns active and archived categories for the user and IDs", async () => {
+    it("returns active and archived categories for user and IDs", async () => {
       // Arrange
       const categories = [
         fakeCategory({ isArchived: false }),
         fakeCategory({ isArchived: true }),
       ];
       const ids = categories.map((category) => category.id);
+
+      // Repository returns active and archived categories
       mockCategoryRepository.findManyWithArchivedByIds.mockResolvedValue(
         categories,
       );
@@ -495,18 +497,39 @@ describe("CategoryService", () => {
       ).toHaveBeenCalledWith({ userId, ids });
     });
 
+    it("returns empty list for empty IDs", async () => {
+      // Arrange
+
+      // Repository returns no categories
+      mockCategoryRepository.findManyWithArchivedByIds.mockResolvedValue([]);
+
+      // Act
+      const result = await service.findManyWithArchivedByIds({
+        userId,
+        ids: [],
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([]));
+      expect(
+        mockCategoryRepository.findManyWithArchivedByIds,
+      ).toHaveBeenCalledWith({ userId, ids: [] });
+    });
+
     // Dependency failures
 
     it("propagates repository errors", async () => {
       // Arrange
+
+      // Repository throws on DB error
       mockCategoryRepository.findManyWithArchivedByIds.mockRejectedValue(
-        new Error("Database error"),
+        new Error("Something went wrong"),
       );
 
       // Act & Assert
       await expect(
         service.findManyWithArchivedByIds({ userId, ids: [generateId()] }),
-      ).rejects.toThrow("Database error");
+      ).rejects.toThrow("Something went wrong");
     });
   });
 

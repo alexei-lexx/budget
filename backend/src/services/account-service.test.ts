@@ -123,13 +123,15 @@ describe("AccountService", () => {
   describe("findManyWithArchivedByIds", () => {
     // Happy path
 
-    it("returns active and archived accounts for the user and IDs", async () => {
+    it("returns active and archived accounts for user and IDs", async () => {
       // Arrange
       const accounts = [
         fakeAccount({ isArchived: false }),
         fakeAccount({ isArchived: true }),
       ];
       const ids = accounts.map((account) => account.id);
+
+      // Repository returns active and archived accounts
       mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue(
         accounts,
       );
@@ -144,18 +146,39 @@ describe("AccountService", () => {
       ).toHaveBeenCalledWith({ userId, ids });
     });
 
+    it("returns empty list for empty IDs", async () => {
+      // Arrange
+
+      // Repository returns no accounts
+      mockAccountRepository.findManyWithArchivedByIds.mockResolvedValue([]);
+
+      // Act
+      const result = await service.findManyWithArchivedByIds({
+        userId,
+        ids: [],
+      });
+
+      // Assert
+      expect(result).toEqual(Result.succeed([]));
+      expect(
+        mockAccountRepository.findManyWithArchivedByIds,
+      ).toHaveBeenCalledWith({ userId, ids: [] });
+    });
+
     // Dependency failures
 
     it("propagates repository errors", async () => {
       // Arrange
+
+      // Repository throws on DB error
       mockAccountRepository.findManyWithArchivedByIds.mockRejectedValue(
-        new Error("Database error"),
+        new Error("Something went wrong"),
       );
 
       // Act & Assert
       await expect(
         service.findManyWithArchivedByIds({ userId, ids: [generateId()] }),
-      ).rejects.toThrow("Database error");
+      ).rejects.toThrow("Something went wrong");
     });
   });
 

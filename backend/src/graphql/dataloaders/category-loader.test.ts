@@ -171,16 +171,21 @@ describe("Category Batch Loader", () => {
       ).not.toHaveBeenCalled();
     });
 
-    it("throws GraphQLError with the failure message when the service fails", async () => {
+    it("fails with GraphQLError when service fails", async () => {
+      // Arrange
+
+      // Service returns failure
       deps.categoryService.findManyWithArchivedByIds.mockResolvedValue(
         Result.fail("Service failure"),
       );
 
+      // Act
       const promise = batchLoadCategories(
         { categoryIds: [toId("cat-1")], userId: toId("test-user-id") },
         deps,
       );
 
+      // Assert
       await expect(promise).rejects.toThrow(GraphQLError);
       await expect(promise).rejects.toThrow("Service failure");
     });

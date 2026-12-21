@@ -174,16 +174,21 @@ describe("Account Batch Loader", () => {
       ).not.toHaveBeenCalled();
     });
 
-    it("throws GraphQLError with the failure message when the service fails", async () => {
+    it("fails with GraphQLError when service fails", async () => {
+      // Arrange
+
+      // Service returns failure
       deps.accountService.findManyWithArchivedByIds.mockResolvedValue(
         Result.fail("Service failure"),
       );
 
+      // Act
       const promise = batchLoadAccounts(
         { accountIds: [toId("acc-1")], userId: toId("test-user-id") },
         deps,
       );
 
+      // Assert
       await expect(promise).rejects.toThrow(GraphQLError);
       await expect(promise).rejects.toThrow("Service failure");
     });
