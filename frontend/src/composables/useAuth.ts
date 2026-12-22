@@ -358,6 +358,16 @@ export function useAuth() {
    */
   const displayName = computed(() => user.value?.profile?.email || "noname");
 
+  /**
+   * Computed property for the time of the last interactive sign-in.
+   * Comes from the OIDC auth_time claim, in seconds since the epoch.
+   * Null when the identity provider does not supply the claim.
+   */
+  const signedInAt = computed(() => {
+    const authTime = user.value?.profile.auth_time;
+    return authTime === undefined ? null : new Date(authTime * 1000);
+  });
+
   // Return reactive state and methods as computed properties
   // Using computed() ensures consumers get readonly reactive values
   return {
@@ -367,6 +377,7 @@ export function useAuth() {
     isLoading: computed(() => isLoading.value),
     error: computed(() => error.value),
     displayName,
+    signedInAt,
 
     // Auth actions - methods for user interactions
     login,

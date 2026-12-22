@@ -46,6 +46,7 @@
     "assistant": "Assistant",
     "settings": "Settings",
     "registerPasskey": "Register Passkey",
+    "signedIn": "Signed in on {date}",
     "signOut": "Sign Out"
   },
   "auth": {

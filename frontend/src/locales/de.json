@@ -46,6 +46,7 @@
     "assistant": "Assistent",
     "settings": "Einstellungen",
     "registerPasskey": "Passkey registrieren",
+    "signedIn": "Angemeldet am {date}",
     "signOut": "Abmelden"
   },
   "auth": {

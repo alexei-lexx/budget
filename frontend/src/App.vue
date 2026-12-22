@@ -9,6 +9,7 @@ import { useLocale } from "@/composables/useLocale";
 import { useDisplay } from "vuetify";
 import { setAuthTokenGetter, globalError, clearGlobalError } from "@/apollo";
 import { appStorage } from "@/lib/appStorage";
+import { formatShortDate } from "@/utils/date";
 
 const {
   isAuthenticated,
@@ -17,17 +18,23 @@ const {
   login,
   logout,
   displayName,
+  signedInAt,
 } = useAuth();
 const { ensureUser, ensureUserLoading, userError } = useUser();
 const { showSnackbar, snackbarMessage, snackbarColor, hideSnackbar, showErrorSnackbar } =
   useSnackbar();
 const { isLocaleReady } = useLocale();
 const { mobile } = useDisplay();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 
 // Navigation drawer state
 const drawer = ref(true);
+
+// Sign-in date for the account menu, null when the identity provider does not supply it.
+const formattedSignInDate = computed(() =>
+  signedInAt.value ? formatShortDate(signedInAt.value, locale.value) : null,
+);
 
 // App bar title: "App Name › Page Title" on desktop, just the page title on mobile/tablet.
 // route.meta.titleKey is unset while the router resolves the initial navigation on load,
@@ -342,10 +349,15 @@ onMounted(() => {
           append-icon="mdi-chevron-down"
           :title="displayName"
         >
-          <v-menu activator="parent">
+          <v-menu v-if="!authLoading && !ensureUserLoading" activator="parent">
             <v-list>
               <v-list-item
-                v-if="!authLoading && !ensureUserLoading"
+                v-if="formattedSignInDate"
+                class="text-medium-emphasis"
+                prepend-icon="mdi-account-clock-outline"
+                :title="t('nav.signedIn', { date: formattedSignInDate })"
+              />
+              <v-list-item
                 prepend-icon="mdi-logout"
                 :title="t('nav.signOut')"
                 @click="handleSignOut"
