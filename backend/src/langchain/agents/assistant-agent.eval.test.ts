@@ -4,14 +4,14 @@ import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import * as CallbackManagerModule from "@langchain/core/callbacks/manager";
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { afterEach, beforeAll, beforeEach } from "vitest";
+import { createChatModel } from "../../dependencies/ai";
+import { resolveUserRepository } from "../../dependencies/repositories";
 import {
-  createChatModel,
   resolveAccountService,
   resolveAggregateTransactionsService,
   resolveCategoryService,
   resolveTransactionService,
-  resolveUserRepository,
-} from "../../dependencies";
+} from "../../dependencies/services";
 import {
   agentModelId,
   experimentName,

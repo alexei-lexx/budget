@@ -7,7 +7,7 @@ import {
   resolveCategoryService,
   resolveTransactionService,
   resolveUserService,
-} from "../dependencies";
+} from "../dependencies/services";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
 import { createDynamoDBClient } from "../utils/dynamodb-client";

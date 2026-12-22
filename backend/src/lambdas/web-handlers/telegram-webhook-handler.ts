@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
-import { resolveTelegramWebhook } from "../../dependencies";
+import { resolveTelegramWebhook } from "../../dependencies/inbound-adapters";
 
 export async function telegramWebhookHandler(
   event: APIGatewayProxyEventV2,
