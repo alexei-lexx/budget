@@ -1,5 +1,4 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
 const isLocalEnvironment =
   process.env["NODE_ENV"] === "development" ||
@@ -16,17 +15,4 @@ export function createDynamoDBClient(): DynamoDBClient {
       },
     }),
   });
-}
-
-/**
- * Creates a DynamoDBDocumentClient instance with environment-aware configuration
- * @param dynamoClient - Optional DynamoDB client for dependency injection (useful for testing)
- * @returns DynamoDBDocumentClient configured for the current environment
- */
-export function createDynamoDBDocumentClient(
-  dynamoClient?: DynamoDBClient,
-): DynamoDBDocumentClient {
-  const client = dynamoClient || createDynamoDBClient();
-
-  return DynamoDBDocumentClient.from(client);
 }

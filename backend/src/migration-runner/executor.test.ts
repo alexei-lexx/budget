@@ -4,9 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock the operations modules
 vi.mock("./migrations-table");
-vi.mock("../utils/dynamodb-client");
 
-import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { executeMigrations } from "./executor";
 import {
   acquireLock,
@@ -20,9 +18,6 @@ const mockIsExecuted = vi.mocked(isExecuted);
 const mockMarkExecuted = vi.mocked(markExecuted);
 const mockAcquireLock = vi.mocked(acquireLock);
 const mockReleaseLock = vi.mocked(releaseLock);
-const mockCreateDynamoDBDocumentClient = vi.mocked(
-  createDynamoDBDocumentClient,
-);
 
 describe("executeMigrations", () => {
   let mockClient: DynamoDBClient;
@@ -33,9 +28,11 @@ describe("executeMigrations", () => {
     vi.clearAllMocks();
 
     // Mock clients
+    // Empty objects are enough, because the tests mock every function that uses the clients.
+    // A forgotten mock fails, because no real client sends a request.
     mockClient = {} as DynamoDBClient;
     mockDocClient = {} as DynamoDBDocumentClient;
-    mockCreateDynamoDBDocumentClient.mockReturnValue(mockDocClient);
+    vi.spyOn(DynamoDBDocumentClient, "from").mockReturnValue(mockDocClient);
 
     // Default mock implementations
     mockAcquireLock.mockResolvedValue(undefined);
@@ -167,6 +164,7 @@ describe("executeMigrations", () => {
     });
 
     // Assert
+    expect(DynamoDBDocumentClient.from).toHaveBeenCalledWith(mockClient);
     expect(mockAcquireLock).toHaveBeenCalledBefore(migrationUp);
     expect(mockAcquireLock).toHaveBeenCalledWith(mockDocClient, tableName);
     expect(migrationUp).toHaveBeenCalledWith(mockClient);

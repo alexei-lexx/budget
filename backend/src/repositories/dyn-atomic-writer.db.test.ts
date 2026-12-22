@@ -1,9 +1,10 @@
+import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, describe, expect, it } from "vitest";
 import { VersionConflictError } from "../ports/repositories/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeTransaction } from "../test-utils/models/transaction-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
-import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
+import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { requireEnv } from "../utils/require-env";
 import { DynAccountRepository } from "./dyn-account-repository";
 import { DynAtomicWriter } from "./dyn-atomic-writer";
@@ -15,22 +16,23 @@ describe("DynAtomicWriter", () => {
   let transactionRepository: DynTransactionRepository;
   const accountsTableName = requireEnv("ACCOUNTS_TABLE_NAME");
   const transactionsTableName = requireEnv("TRANSACTIONS_TABLE_NAME");
-  const client = createDynamoDBDocumentClient();
+  const documentClient = DynamoDBDocumentClient.from(createDynamoDBClient());
   const logger = createMockLogger();
 
   beforeAll(() => {
     accountRepository = new DynAccountRepository({
-      documentClient: client,
+      documentClient,
       logger,
       tableName: accountsTableName,
     });
     transactionRepository = new DynTransactionRepository({
-      documentClient: client,
+      documentClient,
       logger,
       tableName: transactionsTableName,
     });
     writer = new DynAtomicWriter({
       accountsTableName,
+      documentClient,
       logger,
       transactionsTableName,
     });

@@ -140,6 +140,7 @@ export const resolveAtomicWriter = createSingleton(
   () =>
     new DynAtomicWriter({
       accountsTableName: requireEnv("ACCOUNTS_TABLE_NAME"),
+      documentClient: resolveDynDocumentClient(),
       logger: resolveLogger(),
       transactionsTableName: requireEnv("TRANSACTIONS_TABLE_NAME"),
     }),
