@@ -1,5 +1,5 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
+import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { MigrationRunnerError } from "./migration-runner-error";
 import {
   acquireLock,
@@ -34,7 +34,7 @@ export async function executeMigrations({
   migrations: Migration[];
   tableName: string;
 }): Promise<RunnerStatistics> {
-  const docClient = createDynamoDBDocumentClient(client);
+  const docClient = DynamoDBDocumentClient.from(client);
   const startTime = Date.now();
 
   console.log("Starting migration runner...");

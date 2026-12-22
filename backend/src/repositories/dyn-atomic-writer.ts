@@ -1,7 +1,4 @@
-import {
-  DynamoDBClient,
-  TransactionCanceledException,
-} from "@aws-sdk/client-dynamodb";
+import { TransactionCanceledException } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
   TransactWriteCommand,
@@ -18,7 +15,6 @@ import {
   RepositoryError,
   VersionConflictError,
 } from "../ports/repositories/repository-error";
-import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
 import { buildUpdateAccountItem } from "./dyn-account-repository";
 import {
   buildCreateTransactionItem,
@@ -33,7 +29,7 @@ export class DynAtomicWriter implements AtomicWriter {
 
   constructor(args: {
     accountsTableName: string;
-    dynamoClient?: DynamoDBClient;
+    documentClient: DynamoDBDocumentClient;
     logger: Logger;
     transactionsTableName: string;
   }) {
@@ -43,7 +39,7 @@ export class DynAtomicWriter implements AtomicWriter {
     if (!args.transactionsTableName) {
       throw new RepositoryError("transactionsTableName is required");
     }
-    this.client = createDynamoDBDocumentClient(args.dynamoClient);
+    this.client = args.documentClient;
     this.accountsTableName = args.accountsTableName;
     this.transactionsTableName = args.transactionsTableName;
     this.logger = args.logger;

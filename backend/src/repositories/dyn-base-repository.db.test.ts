@@ -7,7 +7,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError, z } from "zod";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { createDynamoDBDocumentClient } from "../utils/dynamodb-client";
+import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynBaseRepository, QueryResult } from "./dyn-base-repository";
@@ -44,7 +44,7 @@ class TestRepo extends DynBaseRepository {
 describe("DynBaseRepository", () => {
   let repo: TestRepo;
   const tableName = requireEnv("TRANSACTIONS_TABLE_NAME");
-  const client = createDynamoDBDocumentClient();
+  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
 
   beforeAll(() => {
     repo = new TestRepo({ documentClient: client, tableName });
