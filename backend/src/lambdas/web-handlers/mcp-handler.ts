@@ -3,7 +3,7 @@ import {
   APIGatewayProxyEventV2,
   APIGatewayProxyStructuredResultV2,
 } from "aws-lambda";
-import { resolveMcpServerFactory } from "../../dependencies";
+import { resolveMcpServerFactory } from "../../dependencies/inbound-adapters";
 
 export async function mcpHandler(
   event: APIGatewayProxyEventV2,

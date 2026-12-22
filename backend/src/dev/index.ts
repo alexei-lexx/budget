@@ -7,7 +7,7 @@ import {
   resolveApolloServer,
   resolveGraphQLContextFactory,
   resolveMcpServerFactory,
-} from "../dependencies";
+} from "../dependencies/inbound-adapters";
 
 const PORT = Number(process.env["BACKEND_PORT"] || 4100);
 

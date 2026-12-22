@@ -16,7 +16,7 @@ import {
   resolveAccountRepository,
   resolveCategoryRepository,
   resolveTransactionRepository,
-} from "../dependencies";
+} from "../dependencies/repositories";
 import { agentContextSchema } from "../langchain/agents/agent-context";
 import { DEFAULT_LANGCHAIN_MODEL_ID } from "../langchain/settings";
 import { AccountData } from "../models/account";

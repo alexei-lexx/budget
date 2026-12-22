@@ -1,10 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveMcpServerFactory } from "../../dependencies";
+import { resolveMcpServerFactory } from "../../dependencies/inbound-adapters";
 import { mcpHandler } from "./mcp-handler";
 
-vi.mock("../../dependencies");
+vi.mock("../../dependencies/inbound-adapters");
 
 function buildEvent(
   overrides: Partial<APIGatewayProxyEventV2> = {},

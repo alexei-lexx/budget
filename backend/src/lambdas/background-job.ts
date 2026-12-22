@@ -1,4 +1,4 @@
-import { resolveJobRouter } from "../dependencies";
+import { resolveJobRouter } from "../dependencies/inbound-adapters";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";
 

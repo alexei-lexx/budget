@@ -6,14 +6,14 @@ import * as CallbackManagerModule from "@langchain/core/callbacks/manager";
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeAll, beforeEach } from "vitest";
+import { createChatModel } from "../../dependencies/ai";
+import { resolveUserRepository } from "../../dependencies/repositories";
 import {
-  createChatModel,
   resolveAccountService,
   resolveAggregateTransactionsService,
   resolveCategoryService,
   resolveTransactionService,
-  resolveUserRepository,
-} from "../../dependencies";
+} from "../../dependencies/services";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import {

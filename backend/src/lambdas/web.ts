@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2, Context } from "aws-lambda";
-import { resolveLogger } from "../dependencies";
+import { resolveLogger } from "../dependencies/logger";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";
 import { apolloHandler } from "./web-handlers/apollo-handler";

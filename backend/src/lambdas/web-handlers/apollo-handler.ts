@@ -7,8 +7,8 @@ import { GraphQLError } from "graphql";
 import {
   resolveApolloServer,
   resolveGraphQLContextFactory,
-  resolveLogger,
-} from "../../dependencies";
+} from "../../dependencies/inbound-adapters";
+import { resolveLogger } from "../../dependencies/logger";
 
 export const apolloHandler = startServerAndCreateLambdaHandler(
   resolveApolloServer(),
