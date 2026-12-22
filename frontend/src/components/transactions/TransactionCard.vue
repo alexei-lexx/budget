@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import type { Transaction } from "@/composables/useTransactions";
 import { formatCurrency, formatTransactionAmount } from "@/utils/currency";
 import { getTransactionTypeColor } from "@/utils/transaction";
+import { formatShortDate } from "@/utils/date";
 import ActionButtons from "@/components/common/ActionButtons.vue";
 
 // Define component props
@@ -43,21 +44,7 @@ const compoundTotalAmount = computed(() => {
 
 // Format date for display
 const formattedDate = computed(() => {
-  const date = new Date(props.transaction.date);
-  const currentYear = new Date().getFullYear();
-  const transactionYear = date.getFullYear();
-
-  // Only show year if it's different from current year
-  const options: Intl.DateTimeFormatOptions = {
-    month: "short",
-    day: "numeric",
-  };
-
-  if (transactionYear !== currentYear) {
-    options.year = "numeric";
-  }
-
-  return date.toLocaleDateString(locale.value, options);
+  return formatShortDate(new Date(props.transaction.date), locale.value);
 });
 
 // Amount color based on type

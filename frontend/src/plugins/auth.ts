@@ -94,6 +94,19 @@ export function createAuth() {
     // Store user session in localStorage (instead of sessionStorage)
     // This persists authentication across browser tabs and sessions
     userStore: new WebStorageStateStore({ store: window.localStorage }),
+
+    // Remove protocol claims from the user profile, but keep auth_time.
+    // This list is the library default without auth_time.
+    // The account menu shows auth_time as the sign-in date.
+    filterProtocolClaims: [
+      "nbf", // Not before: the token is not valid before this time.
+      "jti", // JWT ID: the unique ID of the token.
+      "nonce", // Random value that links the token to the sign-in request.
+      "acr", // Authentication context class reference: the strength of the sign-in.
+      "amr", // Authentication methods references: how the user signed in, such as a password.
+      "azp", // Authorized party: the client that got the token.
+      "at_hash", // Access token hash: links the ID token to the access token.
+    ],
   });
 
   // Set up event handler for when access token is about to expire
