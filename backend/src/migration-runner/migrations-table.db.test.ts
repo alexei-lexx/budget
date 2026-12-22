@@ -1,6 +1,6 @@
 import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import {
   acquireLock,
@@ -14,7 +14,7 @@ describe("Migrations Table Operations", () => {
   const tableName = process.env["MIGRATIONS_TABLE_NAME"] || "";
 
   beforeAll(() => {
-    client = DynamoDBDocumentClient.from(createDynamoDBClient());
+    client = resolveDynDocumentClient();
   });
 
   beforeEach(async () => {

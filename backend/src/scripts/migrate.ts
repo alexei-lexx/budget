@@ -1,6 +1,6 @@
+import { resolveDynClient } from "../dependencies/db";
 import { runMigrations } from "../migration-runner";
 import * as migrations from "../migrations";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 
 /**
  * Local migration script
@@ -10,7 +10,7 @@ import { createDynamoDBClient } from "../utils/dynamodb-client";
  * Usage: npm run migrate
  */
 async function main(): Promise<void> {
-  const client = createDynamoDBClient();
+  const client = resolveDynClient();
 
   try {
     const stats = await runMigrations(migrations, client);

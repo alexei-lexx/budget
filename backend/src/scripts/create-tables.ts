@@ -5,10 +5,10 @@ import {
   ListTablesCommand,
   UpdateTimeToLiveCommand,
 } from "@aws-sdk/client-dynamodb";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
+import { resolveDynClient } from "../dependencies/db";
 import { tableExists, tables } from "./table-definitions";
 
-const client = createDynamoDBClient();
+const client = resolveDynClient();
 
 async function createTables() {
   console.log("Creating tables...");

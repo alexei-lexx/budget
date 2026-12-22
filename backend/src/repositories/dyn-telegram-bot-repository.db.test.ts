@@ -1,6 +1,6 @@
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { faker } from "@faker-js/faker";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import { TelegramBot } from "../models/telegram-bot";
 import {
   fakeConnectedTelegramBot,
@@ -10,7 +10,6 @@ import {
 } from "../test-utils/models/telegram-bot-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTelegramBotRepository } from "./dyn-telegram-bot-repository";
@@ -19,7 +18,7 @@ describe("DynTelegramBotRepository", () => {
   let repository: DynTelegramBotRepository;
   const userId = generateId();
   const tableName = requireEnv("TELEGRAM_BOTS_TABLE_NAME");
-  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
+  const client = resolveDynDocumentClient();
 
   beforeAll(async () => {
     repository = new DynTelegramBotRepository({
