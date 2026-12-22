@@ -1,10 +1,10 @@
 import { LangChainInstrumentation } from "@arizeai/openinference-instrumentation-langchain";
 import * as px from "@arizeai/phoenix-client/vitest";
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import * as CallbackManagerModule from "@langchain/core/callbacks/manager";
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { afterEach, beforeAll, beforeEach } from "vitest";
 import { createChatModel } from "../../dependencies/ai";
+import { resolveDynDocumentClient } from "../../dependencies/db";
 import { resolveUserRepository } from "../../dependencies/repositories";
 import {
   resolveAccountService,
@@ -22,7 +22,6 @@ import {
 import { fakeUser } from "../../test-utils/models/user-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { toDateString } from "../../types/date-string";
-import { createDynamoDBClient } from "../../utils/dynamodb-client";
 import { truncateAllTables } from "../../utils/dynamodb-helpers";
 import { createAssistantAgent } from "./assistant-agent";
 
@@ -55,9 +54,7 @@ px.describe(
       // Each new instrumentation replaces patch of previous one.
       new LangChainInstrumentation().manuallyInstrument(CallbackManagerModule);
 
-      await truncateAllTables(
-        DynamoDBDocumentClient.from(createDynamoDBClient()),
-      );
+      await truncateAllTables(resolveDynDocumentClient());
 
       const user = fakeUser({ id: userId });
       const userRepository = resolveUserRepository();

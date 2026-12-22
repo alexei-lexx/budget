@@ -1,4 +1,3 @@
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { UserRepository } from "../ports/repositories/user-repository";
 import { DynAccountRepository } from "../repositories/dyn-account-repository";
 import { DynAtomicWriter } from "../repositories/dyn-atomic-writer";
@@ -9,13 +8,9 @@ import { DynTransactionRepository } from "../repositories/dyn-transaction-reposi
 import { DynTrendPresetRepository } from "../repositories/dyn-trend-preset-repository";
 import { DynUserRepository } from "../repositories/dyn-user-repository";
 import { createSingleton } from "../utils/dependency-injection";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { requireEnv } from "../utils/require-env";
+import { resolveDynDocumentClient } from "./db";
 import { resolveLogger } from "./logger";
-
-const resolveDynDocumentClient = createSingleton(() =>
-  DynamoDBDocumentClient.from(createDynamoDBClient()),
-);
 
 export const resolveAtomicWriter = createSingleton(
   () =>

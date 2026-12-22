@@ -1,10 +1,6 @@
-import {
-  DynamoDBDocumentClient,
-  GetCommand,
-  PutCommand,
-  UpdateCommand,
-} from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import { Transaction, TransactionType } from "../models/transaction";
 import { VersionConflictError } from "../ports/repositories/repository-error";
 import { fakeAccount } from "../test-utils/models/account-fakes";
@@ -20,7 +16,6 @@ import {
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toDateString } from "../types/date-string";
 import { generateId, toId } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTransactionRepository } from "./dyn-transaction-repository";
@@ -28,7 +23,7 @@ import { DynTransactionRepository } from "./dyn-transaction-repository";
 describe("DynTransactionRepository", () => {
   let repository: DynTransactionRepository;
   const tableName = requireEnv("TRANSACTIONS_TABLE_NAME");
-  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
+  const client = resolveDynDocumentClient();
 
   beforeAll(async () => {
     // Create repository instance

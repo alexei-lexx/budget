@@ -1,5 +1,6 @@
-import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import {
   RepositoryError,
   VersionConflictError,
@@ -7,7 +8,6 @@ import {
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId, toId } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynCategoryRepository } from "./dyn-category-repository";
@@ -16,7 +16,7 @@ describe("DynCategoryRepository", () => {
   let repository: DynCategoryRepository;
   const userId = generateId();
   const tableName = requireEnv("CATEGORIES_TABLE_NAME");
-  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
+  const client = resolveDynDocumentClient();
 
   beforeAll(async () => {
     // Create repository instance
@@ -602,7 +602,6 @@ describe("DynCategoryRepository", () => {
       // Arrange
       const category = fakeCategory({ userId });
       await repository.create(category);
-      const client = DynamoDBDocumentClient.from(createDynamoDBClient());
 
       // Manually corrupt the database record by removing type (type is a reserved keyword)
       await client.send(

@@ -1,7 +1,7 @@
 #!/usr/bin/env ts-node
 
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { Temporal } from "temporal-polyfill";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import {
   resolveAccountService,
   resolveCategoryService,
@@ -10,14 +10,13 @@ import {
 } from "../dependencies/services";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { normalizeAndValidateEmail } from "../utils/email";
 import { requireEnv } from "../utils/require-env";
 import { unwrapResultOrThrowAs } from "../utils/result";
 
 // Initialize DynamoDB client
-const dynamoClient = DynamoDBDocumentClient.from(createDynamoDBClient());
+const dynamoClient = resolveDynDocumentClient();
 
 // Initialize services
 const accountService = resolveAccountService();

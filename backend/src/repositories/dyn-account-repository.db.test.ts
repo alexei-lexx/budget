@@ -1,5 +1,6 @@
-import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import { Account } from "../models/account";
 import {
   RepositoryError,
@@ -8,7 +9,6 @@ import {
 import { fakeCreateAccountInput } from "../test-utils/models/account-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynAccountRepository } from "./dyn-account-repository";
@@ -17,7 +17,7 @@ describe("DynAccountRepository", () => {
   let repository: DynAccountRepository;
   const userId = generateId();
   const tableName = requireEnv("ACCOUNTS_TABLE_NAME");
-  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
+  const client = resolveDynDocumentClient();
 
   beforeAll(async () => {
     // Create repository instance
@@ -390,7 +390,6 @@ describe("DynAccountRepository", () => {
       // Arrange
       const account = Account.create(fakeCreateAccountInput({ userId }));
       await repository.create(account);
-      const client = DynamoDBDocumentClient.from(createDynamoDBClient());
 
       // Manually corrupt the database record by removing initialBalance
       await client.send(

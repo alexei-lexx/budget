@@ -1,10 +1,10 @@
-import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveDynDocumentClient } from "../dependencies/db";
 import { User } from "../models/user";
 import { fakeCreateUserInput, fakeUser } from "../test-utils/models/user-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toId } from "../types/id";
-import { createDynamoDBClient } from "../utils/dynamodb-client";
 import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynUserRepository } from "./dyn-user-repository";
@@ -13,7 +13,7 @@ describe("DynUserRepository", () => {
   let repository: DynUserRepository;
 
   const tableName = requireEnv("USERS_TABLE_NAME");
-  const client = DynamoDBDocumentClient.from(createDynamoDBClient());
+  const client = resolveDynDocumentClient();
 
   beforeAll(async () => {
     // Create repository instance
