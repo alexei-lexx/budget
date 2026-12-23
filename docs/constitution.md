@@ -182,6 +182,8 @@ graph TD
 
 **Non-negotiable rule**: Use a hexagonal architecture in the backend. Keep the business logic in the core. Make all dependencies point to the core.
 
+**Enforcement**: `backend/sheriff.config.ts` checks these rules through ESLint.
+
 **Core**:
 
 - **Domain** (`src/models`)
@@ -205,8 +207,11 @@ graph TD
 - **LangChain Agent Tools** (`src/langchain`)
   - Give internal AI agents access to the core
   - Call only services
-- **Lambda Handlers** (`src/lambdas`)
-  - Give HTTP clients and background jobs access to the core
+- **Webhooks** (`src/webhooks`)
+  - Give external services, such as Telegram, access to the core
+  - Call only services
+- **Job Router** (`src/job-router`)
+  - Give background jobs access to the core
   - Call only services
 
 **Outbound Adapters**:
@@ -223,6 +228,16 @@ graph TD
 - **Agent DTOs** (`src/agent-dtos`)
   - Define the data that AI agents see for each domain entity
   - Call only the domain
+- **Authentication** (`src/auth`)
+  - Verify the credentials of the caller for inbound adapters
+
+**Composition**:
+
+- **Composition Root** (`src/dependencies`)
+  - Connect the adapters to the ports
+- **Entry Points** (`src/lambdas`, `src/dev`, `src/scripts`)
+  - Start the backend in each runtime
+  - Get all dependencies from the composition root
 
 ### Backend Request Flow
 

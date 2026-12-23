@@ -1,4 +1,4 @@
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 
 export class ConsoleLogger implements Logger {
   error(message: string, ...args: unknown[]): void {

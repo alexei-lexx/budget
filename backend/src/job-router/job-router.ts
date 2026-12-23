@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { z } from "zod";
+import { Logger } from "../ports/crosscut/logger";
 import { BackgroundJob } from "../ports/jobs";
-import { Logger } from "../ports/providers/logger";
 import { ProcessTelegramMessageService } from "../ports/services/process-telegram-message-service";
 import { toId } from "../types/id";
 

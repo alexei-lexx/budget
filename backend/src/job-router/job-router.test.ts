@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { ProcessTelegramMessageService } from "../ports/services/process-telegram-message-service";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { createMockProcessTelegramMessageService } from "../test-utils/services/process-telegram-message-service-mocks";

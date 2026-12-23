@@ -1,5 +1,5 @@
 import { type Mocked, vi } from "vitest";
-import { Logger } from "../../ports/providers/logger";
+import { Logger } from "../../ports/crosscut/logger";
 
 export const createMockLogger = (): Mocked<Logger> => ({
   error: vi.fn(),

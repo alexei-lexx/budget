@@ -1,5 +1,5 @@
 import { Result } from "effect";
-import { Logger } from "../ports/providers/logger";
+import { Logger } from "../ports/crosscut/logger";
 import { TelegramApiClient } from "../ports/providers/telegram-api-client";
 import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import { AssistantChatService } from "../ports/services/assistant-chat-service";

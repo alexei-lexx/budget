@@ -1,8 +1,7 @@
 import { Result } from "effect";
 import { Temporal } from "temporal-polyfill";
+import { MAX_DATE_RANGE_DAYS } from "../ports/services/date-range-policy";
 import { DateString } from "../types/date-string";
-
-export const MAX_DATE_RANGE_DAYS = 365;
 
 export function validateDateRange(
   startDate: DateString,

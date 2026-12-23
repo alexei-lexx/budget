@@ -1,8 +1,8 @@
 import { Result } from "effect";
 import { ModelError } from "../models/model-error";
 import { TelegramBot } from "../models/telegram-bot";
+import { Logger } from "../ports/crosscut/logger";
 import { BackgroundJobDispatcher } from "../ports/providers/background-job-dispatcher";
-import { Logger } from "../ports/providers/logger";
 import { TelegramApiClient } from "../ports/providers/telegram-api-client";
 import { TelegramBotRepository } from "../ports/repositories/telegram-bot-repository";
 import {
