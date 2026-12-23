@@ -22,7 +22,8 @@ export default defineConfig(
     // ESLint loads the config object without errors, so a cast is safe.
     .../** @type {import("eslint").Linter.Config} */ (sheriff.configs.all),
     ignores: [
-      ...(sheriff.configs.all.ignores ?? []), // keeps "sheriff.config.ts"
+      // Keeps Sheriff's default ignore for "sheriff.config.ts".
+      ...(sheriff.configs.all.ignores ?? []),
       "**/*.test.ts",
       "src/test-utils/**",
     ],
