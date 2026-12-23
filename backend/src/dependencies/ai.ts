@@ -20,10 +20,6 @@ import {
   requireFloatEnv,
   requireIntEnv,
 } from "../utils/require-env";
-import {
-  DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
-  DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
-} from "./defaults";
 import { resolveLogger } from "./logger";
 import { resolveChatMessageRepository } from "./repositories";
 import {
@@ -32,6 +28,9 @@ import {
   resolveCategoryService,
   resolveTransactionService,
 } from "./services";
+
+const DEFAULT_CHAT_HISTORY_MAX_MESSAGES = 20;
+const DEFAULT_CHAT_MESSAGE_TTL_SECONDS = 86400; // 24 hours in seconds
 
 registerProviderForBundling("bedrock", aws);
 registerProviderForBundling("openai", openai);
