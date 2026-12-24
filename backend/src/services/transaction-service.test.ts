@@ -12,11 +12,11 @@ import { Transaction, TransactionType } from "../models/transaction";
 import { AccountRepository } from "../ports/repositories/account-repository";
 import { AtomicWriter } from "../ports/repositories/atomic-writer";
 import { CategoryRepository } from "../ports/repositories/category-repository";
+import { TransactionRepository } from "../ports/repositories/transaction-repository";
 import {
-  TransactionFilterInput,
-  TransactionRepository,
-} from "../ports/repositories/transaction-repository";
-import { CreateCompoundTransactionServiceInput } from "../ports/services/transaction-service";
+  CreateCompoundTransactionServiceInput,
+  TransactionFilter,
+} from "../ports/services/transaction-service";
 import { fakeAccount } from "../test-utils/models/account-fakes";
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import {
@@ -120,7 +120,7 @@ describe("TransactionService", () => {
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
       };
       const pagination = { first: 10 };
-      const filters: TransactionFilterInput = {
+      const filters: TransactionFilter = {
         accountIds: [toId("account-1")],
         categoryIds: [toId("category-1")],
         includeUncategorized: true,
@@ -208,7 +208,7 @@ describe("TransactionService", () => {
 
     it("passes filters to repository and returns count", async () => {
       // Arrange
-      const filters: TransactionFilterInput = {
+      const filters: TransactionFilter = {
         accountIds: [toId("account-1")],
         dateAfter: toDateString("2024-01-10"),
         dateBefore: toDateString("2024-01-20"),

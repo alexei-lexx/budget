@@ -12,14 +12,14 @@ import {
   CreateCompoundTransactionServiceInput,
   CreateTransactionServiceInput,
   EnrichedTransactionPattern,
-  TransactionFilterServiceInput,
+  TransactionFilter,
   TransactionService,
-  TransactionServiceConnection,
   UpdateTransactionServiceInput,
 } from "../ports/services/transaction-service";
 import { DateString } from "../types/date-string";
 import { Id, generateId } from "../types/id";
 import {
+  Connection,
   MAX_PAGE_SIZE,
   MIN_PAGE_SIZE,
   PaginationInput,
@@ -249,8 +249,8 @@ export class TransactionServiceImpl implements TransactionService {
   }: {
     userId: Id;
     pagination?: PaginationInput;
-    filters?: TransactionFilterServiceInput;
-  }): Promise<Result.Result<TransactionServiceConnection, string>> {
+    filters?: TransactionFilter;
+  }): Promise<Result.Result<Connection<Transaction>, string>> {
     if (
       pagination?.first !== undefined &&
       (pagination.first < MIN_PAGE_SIZE || pagination.first > MAX_PAGE_SIZE)
@@ -286,7 +286,7 @@ export class TransactionServiceImpl implements TransactionService {
    */
   async count(
     userId: Id,
-    filters?: TransactionFilterServiceInput,
+    filters?: TransactionFilter,
   ): Promise<Result.Result<number, string>> {
     const dateOrderResult = this.validateDateOrder({
       dateAfter: filters?.dateAfter,

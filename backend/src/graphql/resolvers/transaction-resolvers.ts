@@ -4,7 +4,7 @@ import {
   Transaction as TransactionModel,
   TransactionType,
 } from "../../models/transaction";
-import { TransactionFilterServiceInput } from "../../ports/services/transaction-service";
+import { TransactionFilter } from "../../ports/services/transaction-service";
 
 import { toDateString, toDateStringOrUndefined } from "../../types/date-string";
 import { toId, toIdOrUndefined } from "../../types/id";
@@ -45,16 +45,16 @@ export const transactionResolvers = {
       const { filters, pagination } = args;
       const user = await getAuthenticatedUser(context);
 
-      const serviceFilters: TransactionFilterServiceInput | undefined =
-        (filters ?? undefined) && {
-          ...filters,
-          accountIds: filters?.accountIds?.map(toId),
-          categoryIds: filters?.categoryIds?.map(toId),
-          dateAfter: toDateStringOrUndefined(filters?.dateAfter),
-          dateBefore: toDateStringOrUndefined(filters?.dateBefore),
-          includeUncategorized: filters?.includeUncategorized || undefined,
-          types: filters?.types ?? undefined,
-        };
+      const serviceFilters: TransactionFilter | undefined = (filters ??
+        undefined) && {
+        ...filters,
+        accountIds: filters?.accountIds?.map(toId),
+        categoryIds: filters?.categoryIds?.map(toId),
+        dateAfter: toDateStringOrUndefined(filters?.dateAfter),
+        dateBefore: toDateStringOrUndefined(filters?.dateBefore),
+        includeUncategorized: filters?.includeUncategorized || undefined,
+        types: filters?.types ?? undefined,
+      };
 
       const result = await context.transactionService.findManyPaginated({
         userId: user.id,
