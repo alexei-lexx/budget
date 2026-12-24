@@ -17,8 +17,8 @@ export const config: SheriffConfig = {
       mcp: "type:inbound-adapter:mcp",
       webhooks: "type:inbound-adapter:web",
 
-      providers: "type:outbound-adapter:providers",
-      repositories: "type:outbound-adapter:repositories",
+      providers: "type:outbound-adapter:provider",
+      repositories: "type:outbound-adapter:repository",
 
       langchain: "type:agent-adapter",
       "agent-dtos": "type:presenter",
@@ -26,8 +26,8 @@ export const config: SheriffConfig = {
       "ports/agents": "type:agent-port",
       "ports/crosscut": "type:crosscut-port",
       "ports/jobs": "type:job-port",
-      "ports/providers": "type:outbound-port:providers",
-      "ports/repositories": "type:outbound-port:repositories",
+      "ports/providers": "type:outbound-port:provider",
+      "ports/repositories": "type:outbound-port:repository",
       "ports/services": "type:inbound-port",
       services: "type:service",
 
