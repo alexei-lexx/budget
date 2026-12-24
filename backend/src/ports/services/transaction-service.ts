@@ -4,24 +4,23 @@ import {
   Transaction,
   TransactionPattern,
   TransactionPatternType,
+  TransactionType,
 } from "../../models/transaction";
 import { DateString } from "../../types/date-string";
 import { Id } from "../../types/id";
-import { PaginationInput } from "../../types/pagination";
-import {
-  TransactionConnection,
-  TransactionFilterInput,
-} from "../repositories/transaction-repository";
-
-/**
- * Service layer page of transactions
- */
-export type TransactionServiceConnection = TransactionConnection;
+import { Connection, PaginationInput } from "../../types/pagination";
 
 /**
  * Service layer filters for transaction queries
  */
-export type TransactionFilterServiceInput = TransactionFilterInput;
+export interface TransactionFilter {
+  accountIds?: Id[];
+  categoryIds?: Id[];
+  includeUncategorized?: true;
+  dateAfter?: DateString;
+  dateBefore?: DateString;
+  types?: TransactionType[];
+}
 
 /**
  * Service layer input for creating transactions
@@ -73,11 +72,11 @@ export interface TransactionService {
   findManyPaginated(params: {
     userId: Id;
     pagination?: PaginationInput;
-    filters?: TransactionFilterServiceInput;
-  }): Promise<Result.Result<TransactionServiceConnection, string>>;
+    filters?: TransactionFilter;
+  }): Promise<Result.Result<Connection<Transaction>, string>>;
   count(
     userId: Id,
-    filters?: TransactionFilterServiceInput,
+    filters?: TransactionFilter,
   ): Promise<Result.Result<number, string>>;
   computePatterns(params: {
     userId: Id;

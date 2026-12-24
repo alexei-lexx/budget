@@ -105,10 +105,6 @@ export const config: SheriffConfig = {
       // from the agent port.
       "type:agent-port",
       "type:domain",
-      // TODO: The transaction service port imports
-      // TransactionConnection and TransactionFilterInput
-      // from the repository port.
-      "type:outbound-port:*",
     ],
 
     "type:outbound-port:*": ["type:domain", "type:job-port"],
