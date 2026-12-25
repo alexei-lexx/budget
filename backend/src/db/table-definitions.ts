@@ -3,18 +3,22 @@ import {
   DescribeTableCommand,
   DynamoDBClient,
 } from "@aws-sdk/client-dynamodb";
+import { requireEnv } from "../utils/require-env";
 
-type TableDefinition = CreateTableCommandInput & { ttlAttribute?: string };
+type TableDefinition = CreateTableCommandInput & {
+  TableName: string;
+  ttlAttribute?: string;
+};
 
-export const tables: TableDefinition[] = [
+export const tableDefinitions: TableDefinition[] = [
   {
-    TableName: process.env["MIGRATIONS_TABLE_NAME"],
+    TableName: requireEnv("MIGRATIONS_TABLE_NAME"),
     AttributeDefinitions: [{ AttributeName: "PK", AttributeType: "S" }],
     KeySchema: [{ AttributeName: "PK", KeyType: "HASH" }],
     BillingMode: "PAY_PER_REQUEST",
   },
   {
-    TableName: process.env["USERS_TABLE_NAME"],
+    TableName: requireEnv("USERS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "id", AttributeType: "S" },
       { AttributeName: "email", AttributeType: "S" },
@@ -36,7 +40,7 @@ export const tables: TableDefinition[] = [
     ],
   },
   {
-    TableName: process.env["ACCOUNTS_TABLE_NAME"],
+    TableName: requireEnv("ACCOUNTS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "id", AttributeType: "S" },
@@ -48,7 +52,7 @@ export const tables: TableDefinition[] = [
     BillingMode: "PAY_PER_REQUEST",
   },
   {
-    TableName: process.env["CATEGORIES_TABLE_NAME"],
+    TableName: requireEnv("CATEGORIES_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "id", AttributeType: "S" },
@@ -60,7 +64,7 @@ export const tables: TableDefinition[] = [
     BillingMode: "PAY_PER_REQUEST",
   },
   {
-    TableName: process.env["TRANSACTIONS_TABLE_NAME"],
+    TableName: requireEnv("TRANSACTIONS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "id", AttributeType: "S" },
@@ -92,7 +96,7 @@ export const tables: TableDefinition[] = [
     ],
   },
   {
-    TableName: process.env["CHAT_MESSAGES_TABLE_NAME"],
+    TableName: requireEnv("CHAT_MESSAGES_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "sessionSortKey", AttributeType: "S" },
@@ -105,7 +109,7 @@ export const tables: TableDefinition[] = [
     ttlAttribute: "expiresAt",
   },
   {
-    TableName: process.env["TREND_PRESETS_TABLE_NAME"],
+    TableName: requireEnv("TREND_PRESETS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "id", AttributeType: "S" },
@@ -117,7 +121,7 @@ export const tables: TableDefinition[] = [
     BillingMode: "PAY_PER_REQUEST",
   },
   {
-    TableName: process.env["TELEGRAM_BOTS_TABLE_NAME"],
+    TableName: requireEnv("TELEGRAM_BOTS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },
       { AttributeName: "id", AttributeType: "S" },

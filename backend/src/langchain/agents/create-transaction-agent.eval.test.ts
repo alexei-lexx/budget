@@ -5,6 +5,7 @@ import * as CallbackManagerModule from "@langchain/core/callbacks/manager";
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeAll, beforeEach } from "vitest";
+import { truncateApplicationTables } from "../../db/truncate-tables";
 import { createChatModel } from "../../dependencies/ai";
 import { resolveDynDocumentClient } from "../../dependencies/db";
 import { resolveUserRepository } from "../../dependencies/repositories";
@@ -28,7 +29,6 @@ import {
 import { fakeUser } from "../../test-utils/models/user-fakes";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { DateString, toDateString } from "../../types/date-string";
-import { truncateAllTables } from "../../utils/dynamodb-helpers";
 import { createCreateTransactionAgent } from "./create-transaction-agent";
 
 px.describe(
@@ -62,7 +62,7 @@ px.describe(
       // Each new instrumentation replaces patch of previous one.
       new LangChainInstrumentation().manuallyInstrument(CallbackManagerModule);
 
-      await truncateAllTables(resolveDynDocumentClient());
+      await truncateApplicationTables(resolveDynDocumentClient());
 
       const user = fakeUser({ id: userId });
       const userRepository = resolveUserRepository();

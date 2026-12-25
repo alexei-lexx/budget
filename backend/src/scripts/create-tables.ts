@@ -5,37 +5,35 @@ import {
   ListTablesCommand,
   UpdateTimeToLiveCommand,
 } from "@aws-sdk/client-dynamodb";
+import { tableDefinitions, tableExists } from "../db/table-definitions";
 import { resolveDynClient } from "../dependencies/db";
-import { tableExists, tables } from "./table-definitions";
 
 const client = resolveDynClient();
 
 async function createTables() {
   console.log("Creating tables...");
 
-  for (const table of tables) {
-    if (table.TableName && (await tableExists(client, table.TableName))) {
-      console.log(`${table.TableName} already exists`);
-    } else if (table.TableName) {
-      await client.send(new CreateTableCommand(table));
-      console.log(`Created ${table.TableName}`);
+  for (const tableDefinition of tableDefinitions) {
+    if (await tableExists(client, tableDefinition.TableName)) {
+      console.log(`${tableDefinition.TableName} already exists`);
+    } else {
+      await client.send(new CreateTableCommand(tableDefinition));
+      console.log(`Created ${tableDefinition.TableName}`);
 
-      if (table.ttlAttribute) {
+      if (tableDefinition.ttlAttribute) {
         await client.send(
           new UpdateTimeToLiveCommand({
-            TableName: table.TableName,
+            TableName: tableDefinition.TableName,
             TimeToLiveSpecification: {
-              AttributeName: table.ttlAttribute,
+              AttributeName: tableDefinition.ttlAttribute,
               Enabled: true,
             },
           }),
         );
         console.log(
-          `Enabled TTL on ${table.TableName} (${table.ttlAttribute})`,
+          `Enabled TTL on ${tableDefinition.TableName} (${tableDefinition.ttlAttribute})`,
         );
       }
-    } else {
-      console.error("Table definition missing TableName property.");
     }
   }
 

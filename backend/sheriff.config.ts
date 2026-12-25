@@ -35,13 +35,11 @@ export const config: SheriffConfig = {
       models: "type:domain",
 
       types: "type:shared",
-      // TODO: Utils contains infrastructure code,
-      // such as the DynamoDB client and the DynamoDB helpers.
-      // The shared tag lets the domain and services import it.
       utils: "type:shared",
 
-      "migration-runner": "type:tool",
-      migrations: "type:tool",
+      "db/migration-runner": "type:tool",
+      "db/migrations": "type:tool",
+      db: "type:tool",
     },
   },
   depRules: {

@@ -2,12 +2,12 @@ import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { faker } from "@faker-js/faker";
 import { monotonicFactory } from "ulidx";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import { ChatMessage } from "../models/chat-message";
 import { fakeCreateChatMessageInput } from "../test-utils/models/chat-message-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynChatMessageRepository } from "./dyn-chat-message-repository";
 

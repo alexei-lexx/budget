@@ -5,10 +5,10 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError, z } from "zod";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynBaseRepository, QueryResult } from "./dyn-base-repository";
 

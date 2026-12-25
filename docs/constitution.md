@@ -448,7 +448,7 @@ graph LR
 
 **Implementation**:
 
-- Store migration files in `backend/src/migrations/` directory
+- Store migration files in `backend/src/db/migrations/` directory
 - Modify data only; handle schema changes via CDK infrastructure definitions
 - Export an `up` function from each migration receiving DynamoDB client as sole dependency
 - Name migration files with timestamp prefix (YYYYMMDDHHMMSS-description.ts)

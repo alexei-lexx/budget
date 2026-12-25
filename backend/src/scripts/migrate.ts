@@ -1,6 +1,6 @@
+import { runMigrations } from "../db/migration-runner";
+import * as migrations from "../db/migrations";
 import { resolveDynClient } from "../dependencies/db";
-import { runMigrations } from "../migration-runner";
-import * as migrations from "../migrations";
 
 /**
  * Local migration script

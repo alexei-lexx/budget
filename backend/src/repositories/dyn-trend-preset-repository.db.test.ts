@@ -1,10 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import { TrendPreset } from "../models/trend-preset";
 import { fakeCreateTrendPresetInput } from "../test-utils/models/trend-preset-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTrendPresetRepository } from "./dyn-trend-preset-repository";
 

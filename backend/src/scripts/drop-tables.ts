@@ -4,8 +4,8 @@ import {
   DeleteTableCommand,
   ListTablesCommand,
 } from "@aws-sdk/client-dynamodb";
+import { tableDefinitions, tableExists } from "../db/table-definitions";
 import { resolveDynClient } from "../dependencies/db";
-import { tableExists, tables } from "./table-definitions";
 
 const client = resolveDynClient();
 
@@ -31,24 +31,21 @@ async function waitForTableDeletion(
 async function dropTables() {
   console.log("Dropping tables...");
 
-  for (const table of tables) {
-    if (!table.TableName) {
-      console.error("Table definition missing TableName property.");
-      continue;
-    }
-
-    if (!(await tableExists(client, table.TableName))) {
-      console.log(`${table.TableName} does not exist (skipping)`);
+  for (const tableDefinition of tableDefinitions) {
+    if (!(await tableExists(client, tableDefinition.TableName))) {
+      console.log(`${tableDefinition.TableName} does not exist (skipping)`);
       continue;
     }
 
     try {
-      console.log(`Deleting ${table.TableName}...`);
-      await client.send(new DeleteTableCommand({ TableName: table.TableName }));
-      await waitForTableDeletion(table.TableName);
-      console.log(`Deleted ${table.TableName}`);
+      console.log(`Deleting ${tableDefinition.TableName}...`);
+      await client.send(
+        new DeleteTableCommand({ TableName: tableDefinition.TableName }),
+      );
+      await waitForTableDeletion(tableDefinition.TableName);
+      console.log(`Deleted ${tableDefinition.TableName}`);
     } catch (error) {
-      console.error(`Failed to delete ${table.TableName}:`, error);
+      console.error(`Failed to delete ${tableDefinition.TableName}:`, error);
       throw error;
     }
   }

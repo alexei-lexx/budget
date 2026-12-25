@@ -18,23 +18,21 @@ const config: IConfiguration = {
       },
     },
     {
-      name: "not-to-dynamodb-utils",
+      name: "not-to-db",
       comment:
-        "This module uses a DynamoDB util. Only the data layer, scripts and tests can use DynamoDB utils. " +
+        "This module imports from src/db. Only scripts, tests and the migration Lambda can use it. " +
         "Other code must go through repositories.",
       severity: "error",
       from: {
         pathNot: [
           "[.]test[.]ts$",
-          "^src/dependencies/",
-          "^src/migration-runner/",
-          "^src/migrations/",
-          "^src/repositories/dyn",
+          "^src/db/",
+          "^src/lambdas/migrate[.]ts$",
           "^src/scripts/",
         ],
       },
       to: {
-        path: "^src/utils/dynamodb",
+        path: "^src/db/",
       },
     },
 

@@ -1,5 +1,6 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import { Account } from "../models/account";
 import {
@@ -9,7 +10,6 @@ import {
 import { fakeCreateAccountInput } from "../test-utils/models/account-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynAccountRepository } from "./dyn-account-repository";
 

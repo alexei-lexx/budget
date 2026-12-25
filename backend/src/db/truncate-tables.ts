@@ -3,7 +3,8 @@ import {
   DynamoDBDocumentClient,
   ScanCommand,
 } from "@aws-sdk/lib-dynamodb";
-import { requireEnv } from "./require-env";
+import { requireEnv } from "../utils/require-env";
+import { tableDefinitions } from "./table-definitions";
 
 /**
  * Truncates a DynamoDB table by scanning all items and deleting them in batches.
@@ -71,34 +72,40 @@ export async function truncateTable({
 }
 
 /**
- * Truncates all DynamoDB tables.
+ * Truncates all DynamoDB tables except the migrations table.
  *
  * @param client - The DynamoDB document client
  */
-export async function truncateAllTables(client: DynamoDBDocumentClient) {
-  const tables = [
-    requireEnv("ACCOUNTS_TABLE_NAME"),
-    requireEnv("CATEGORIES_TABLE_NAME"),
-    requireEnv("TELEGRAM_BOTS_TABLE_NAME"),
-    requireEnv("TRANSACTIONS_TABLE_NAME"),
-  ];
+export async function truncateApplicationTables(
+  client: DynamoDBDocumentClient,
+) {
+  const migrationsTableName = requireEnv("MIGRATIONS_TABLE_NAME");
 
-  for (const tableName of tables) {
+  for (const {
+    TableName: tableName,
+    KeySchema: keySchema,
+  } of tableDefinitions) {
+    // The migrations table records which migrations already ran.
+    if (tableName === migrationsTableName) {
+      continue;
+    }
+
+    const partitionKey = keySchema?.find(
+      ({ KeyType }) => KeyType === "HASH",
+    )?.AttributeName;
+
+    const sortKey = keySchema?.find(
+      ({ KeyType }) => KeyType === "RANGE",
+    )?.AttributeName;
+
+    if (!partitionKey) {
+      throw new Error(`Table definition of ${tableName} has no partition key`);
+    }
+
     await truncateTable({
       client,
       tableName,
-      keySchema: {
-        partitionKey: "userId",
-        sortKey: "id",
-      },
+      keySchema: { partitionKey, sortKey },
     });
   }
-
-  await truncateTable({
-    client,
-    tableName: requireEnv("USERS_TABLE_NAME"),
-    keySchema: {
-      partitionKey: "id",
-    },
-  });
 }
