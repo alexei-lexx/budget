@@ -1,14 +1,16 @@
 import { Result } from "effect";
 import { ChatMessage, ChatMessageRole } from "../models/chat-message";
 import { ModelError } from "../models/model-error";
-import { AgentMessage } from "../ports/agents/agent";
 import { ChatMessageRepository } from "../ports/repositories/chat-message-repository";
 import {
   AssistantChatInput,
   AssistantChatOutput,
   AssistantChatService,
 } from "../ports/services/assistant-chat-service";
-import { AssistantService } from "../ports/services/assistant-service";
+import {
+  AssistantService,
+  ConversationMessage,
+} from "../ports/services/assistant-service";
 import { Id, generateId } from "../types/id";
 
 export class AssistantChatServiceImpl implements AssistantChatService {
@@ -42,12 +44,12 @@ export class AssistantChatServiceImpl implements AssistantChatService {
         this.maxMessages,
       );
 
-    const roleMap: Record<ChatMessageRole, AgentMessage["role"]> = {
+    const roleMap: Record<ChatMessageRole, ConversationMessage["role"]> = {
       ASSISTANT: "assistant",
       USER: "user",
     };
 
-    const history: AgentMessage[] = recentMessages
+    const history: ConversationMessage[] = recentMessages
       .toReversed()
       .map((message) => ({
         role: roleMap[message.role],

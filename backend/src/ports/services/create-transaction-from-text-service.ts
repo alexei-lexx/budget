@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { Transaction } from "../../models/transaction";
 import { Id } from "../../types/id";
-import { AgentTraceMessage } from "../agents/agent";
+import { AgentTraceMessage } from "./agent-trace";
 
 export interface CreateTransactionFromTextInput {
   isVoiceInput?: boolean;

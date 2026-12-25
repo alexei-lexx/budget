@@ -1,6 +1,5 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { TransactionService } from "../../ports/services/transaction-service";
 import { fakeTransaction } from "../../test-utils/models/transaction-fakes";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
@@ -19,16 +18,18 @@ describe("createCreateTransactionTool", () => {
     mockTransactionService = createMockTransactionService();
   });
 
-  it("returns tool with correct name", () => {
+  it("returns tool with given name", () => {
     const createTool = createCreateTransactionTool({
+      name: "create_transaction",
       transactionService: mockTransactionService,
     });
 
-    expect(createTool.name).toBe(CREATE_TRANSACTION_TOOL_NAME);
+    expect(createTool.name).toBe("create_transaction");
   });
 
   it("throws when userId in context is not a valid UUID", async () => {
     const createTool = createCreateTransactionTool({
+      name: "create_transaction",
       transactionService: mockTransactionService,
     });
 
@@ -49,6 +50,7 @@ describe("createCreateTransactionTool", () => {
     mockTransactionService.create.mockResolvedValue(Result.succeed(created));
 
     const createTool = createCreateTransactionTool({
+      name: "create_transaction",
       transactionService: mockTransactionService,
     });
 

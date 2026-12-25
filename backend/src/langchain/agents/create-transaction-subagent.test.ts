@@ -6,7 +6,7 @@ import { createMockAccountService } from "../../test-utils/services/account-serv
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
-import { VOICE_INPUT_SUBPROMPT } from "../agents/create-transaction-agent";
+import { VOICE_INPUT_SUBPROMPT } from "./create-transaction-agent";
 import { createCreateTransactionSubagentTool } from "./create-transaction-subagent";
 
 describe("createCreateTransactionSubagentTool", () => {

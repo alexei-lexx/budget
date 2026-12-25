@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CategoryService } from "../../ports/services/category-service";
 import { ENTITY_SCOPES } from "../../types/entity-scope";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   scope: z
@@ -21,12 +21,7 @@ export const createGetCategoriesTool = ({
 }) =>
   tool(
     async ({ scope }, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
-        config?.context?.userId,
-      );
-      const today = agentContextSchema.shape.today.parse(
-        config?.context?.today,
-      );
+      const { today, userId } = toolContextSchema.parse(config?.context);
       const result = await categoryService.findManyWithKeywords({
         userId,
         scope,

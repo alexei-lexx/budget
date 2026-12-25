@@ -1,8 +1,8 @@
 import { dispatchCustomEvent } from "@langchain/core/callbacks/dispatch";
 import { ToolInputParsingException } from "@langchain/core/tools";
 import { ToolInvocationError, toolErrorMiddleware } from "langchain";
-import { Logger } from "../ports/crosscut/logger";
-import { isBadInputError } from "../utils/is-bad-input-error";
+import { Logger } from "../../ports/crosscut/logger";
+import { isBadInputError } from "../../utils/is-bad-input-error";
 
 // Name of the custom callback event that carries
 // the tool name and the error text that the model receives

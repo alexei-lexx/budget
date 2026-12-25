@@ -14,7 +14,6 @@ import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
 import { TransactionService } from "../../ports/services/transaction-service";
-import { createToolUserFacingErrorMiddleware } from "../tool-error-middleware";
 import { createAggregateTransactionsTool } from "../tools/aggregate-transactions";
 import { createCreateTransactionTool } from "../tools/create-transaction";
 import { createGetAccountsTool } from "../tools/get-accounts";
@@ -23,6 +22,7 @@ import { createGetTransactionsTool } from "../tools/get-transactions";
 import { sumTool } from "../tools/math";
 import { withModelOutput } from "../tools/with-model-output";
 import { agentContextSchema } from "./agent-context";
+import { createToolUserFacingErrorMiddleware } from "./tool-error-middleware";
 
 const SYSTEM_PROMPT_TEMPLATE = `
 ## Role
@@ -194,7 +194,10 @@ export function createCreateTransactionAgent({
     createGetCategoriesTool({ categoryService }),
     createGetTransactionsTool({ transactionService }),
     createAggregateTransactionsTool({ aggregateTransactionsService }),
-    createCreateTransactionTool({ transactionService }),
+    createCreateTransactionTool({
+      name: CREATE_TRANSACTION_TOOL_NAME,
+      transactionService,
+    }),
     sumTool,
   ];
 

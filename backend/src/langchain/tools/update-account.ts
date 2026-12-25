@@ -5,7 +5,7 @@ import { toAccountDto } from "../../agent-dtos/account-dto";
 import { UpdateAccountInput as UpdateAccountServiceInput } from "../../models/account";
 import { AccountService } from "../../ports/services/account-service";
 import { toId } from "../../types/id";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z
   .object({
@@ -42,7 +42,7 @@ export const createUpdateAccountTool = ({
 }) => {
   return tool(
     async (input: UpdateAccountInput, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 

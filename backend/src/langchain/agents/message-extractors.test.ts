@@ -2,8 +2,11 @@ import { Result } from "effect";
 import { AIMessage, BaseMessage, ToolMessage, tool } from "langchain";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { withModelOutput } from "./tools/with-model-output";
-import { extractAgentTraceToolResult, extractLastMessageText } from "./utils";
+import { withModelOutput } from "../tools/with-model-output";
+import {
+  extractAgentTraceToolResult,
+  extractLastMessageText,
+} from "./message-extractors";
 
 describe("extractLastMessageText", () => {
   it("returns undefined when messages array is empty", () => {
