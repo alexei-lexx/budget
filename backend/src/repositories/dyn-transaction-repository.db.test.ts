@@ -1,5 +1,6 @@
 import { GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import { Transaction, TransactionType } from "../models/transaction";
 import { VersionConflictError } from "../ports/repositories/repository-error";
@@ -16,7 +17,6 @@ import {
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { toDateString } from "../types/date-string";
 import { generateId, toId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynTransactionRepository } from "./dyn-transaction-repository";
 

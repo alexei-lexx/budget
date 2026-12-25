@@ -1,7 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { Handler } from "aws-lambda";
-import { runMigrations } from "../migration-runner";
-import * as migrations from "../migrations";
+import { runMigrations } from "../db/migration-runner";
+import * as migrations from "../db/migrations";
 import { createSingleton } from "../utils/dependency-injection";
 import { injectRuntimeEnv } from "./bootstrap";
 

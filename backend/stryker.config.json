@@ -12,7 +12,7 @@
   "incremental": true,
   "mutate": [
     "src/**/!(*.test).ts",
-    "!src/migrations/**",
+    "!src/db/migrations/**",
     "!src/repositories/**",
     "!src/test-utils/**"
   ]

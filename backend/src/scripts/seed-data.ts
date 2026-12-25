@@ -1,6 +1,7 @@
 #!/usr/bin/env ts-node
 
 import { Temporal } from "temporal-polyfill";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import {
   resolveAccountService,
@@ -10,7 +11,6 @@ import {
 } from "../dependencies/services";
 import { toDateString } from "../types/date-string";
 import { Id } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { normalizeAndValidateEmail } from "../utils/email";
 import { requireEnv } from "../utils/require-env";
 import { unwrapResultOrThrowAs } from "../utils/result";

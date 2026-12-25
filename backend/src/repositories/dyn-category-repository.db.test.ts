@@ -1,5 +1,6 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { truncateTable } from "../db/truncate-tables";
 import { resolveDynDocumentClient } from "../dependencies/db";
 import {
   RepositoryError,
@@ -8,7 +9,6 @@ import {
 import { fakeCategory } from "../test-utils/models/category-fakes";
 import { createMockLogger } from "../test-utils/providers/logger-mocks";
 import { generateId, toId } from "../types/id";
-import { truncateTable } from "../utils/dynamodb-helpers";
 import { requireEnv } from "../utils/require-env";
 import { DynCategoryRepository } from "./dyn-category-repository";
 
