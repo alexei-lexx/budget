@@ -3,14 +3,13 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
 import { TransactionType } from "../../models/transaction";
-import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import {
   CreateTransactionServiceInput,
   TransactionService,
 } from "../../ports/services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   accountId: z
@@ -44,13 +43,15 @@ const schema = z.object({
 export type CreateTransactionInput = z.infer<typeof schema>;
 
 export const createCreateTransactionTool = ({
+  name,
   transactionService,
 }: {
+  name: string;
   transactionService: TransactionService;
 }) => {
   return tool(
     async (input: CreateTransactionInput, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 
@@ -60,7 +61,7 @@ export const createCreateTransactionTool = ({
       return Result.map(result, toTransactionDto);
     },
     {
-      name: CREATE_TRANSACTION_TOOL_NAME,
+      name,
       description: "Create a new transaction.",
       schema,
     },

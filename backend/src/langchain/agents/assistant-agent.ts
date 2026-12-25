@@ -6,11 +6,9 @@ import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
 import { TransactionService } from "../../ports/services/transaction-service";
-import { createToolUserFacingErrorMiddleware } from "../tool-error-middleware";
 import { createAggregateTransactionsTool } from "../tools/aggregate-transactions";
 import { createCreateAccountTool } from "../tools/create-account";
 import { createCreateCategoryTool } from "../tools/create-category";
-import { createCreateTransactionSubagentTool } from "../tools/create-transaction-subagent";
 import { createGetAccountsTool } from "../tools/get-accounts";
 import { createGetCategoriesTool } from "../tools/get-categories";
 import { createGetTransactionsTool } from "../tools/get-transactions";
@@ -19,6 +17,8 @@ import { createUpdateAccountTool } from "../tools/update-account";
 import { createUpdateCategoryTool } from "../tools/update-category";
 import { withModelOutput } from "../tools/with-model-output";
 import { agentContextSchema } from "./agent-context";
+import { createCreateTransactionSubagentTool } from "./create-transaction-subagent";
+import { createToolUserFacingErrorMiddleware } from "./tool-error-middleware";
 
 const SYSTEM_PROMPT = `
 ## Role

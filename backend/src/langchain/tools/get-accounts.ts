@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../ports/services/account-service";
 import { ENTITY_SCOPES } from "../../types/entity-scope";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   scope: z
@@ -17,7 +17,7 @@ const schema = z.object({
 export const createGetAccountsTool = (accountService: AccountService) =>
   tool(
     async ({ scope }, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
       const result = await accountService.findMany(userId, scope);

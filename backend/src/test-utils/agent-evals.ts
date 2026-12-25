@@ -12,13 +12,13 @@ import { AIMessage, BaseMessage, HumanMessage } from "langchain";
 import { v5 as uuidv5 } from "uuid";
 import { expect } from "vitest";
 import { z } from "zod";
+import { DEFAULT_LANGCHAIN_MODEL_ID } from "../dependencies/ai";
 import {
   resolveAccountRepository,
   resolveCategoryRepository,
   resolveTransactionRepository,
 } from "../dependencies/repositories";
 import { agentContextSchema } from "../langchain/agents/agent-context";
-import { DEFAULT_LANGCHAIN_MODEL_ID } from "../langchain/settings";
 import { AccountData } from "../models/account";
 import { CategoryData } from "../models/category";
 import { TransactionData } from "../models/transaction";

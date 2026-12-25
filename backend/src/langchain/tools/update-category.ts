@@ -8,7 +8,7 @@ import {
 } from "../../models/category";
 import { CategoryService } from "../../ports/services/category-service";
 import { toId } from "../../types/id";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z
   .object({
@@ -47,7 +47,7 @@ export const createUpdateCategoryTool = ({
 }) => {
   return tool(
     async (input: UpdateCategoryInput, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 

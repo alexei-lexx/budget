@@ -1,6 +1,9 @@
 import { DateString } from "../../types/date-string";
 import { Id } from "../../types/id";
 
+// The tool name is a contract between the agent and the service.
+// The agent gives this name to its tool.
+// The service uses it to find the tool result in toolExecutions.
 export const CREATE_TRANSACTION_TOOL_NAME = "create_transaction";
 
 export interface AgentMessage {
@@ -42,8 +45,6 @@ export type AgentTraceMessage =
   | AgentTraceToolCall
   | AgentTraceToolResult
   | AgentTraceToolError;
-
-export type AgentTraceMessageType = AgentTraceMessage["type"];
 
 export interface Agent<TContext extends Record<string, unknown>> {
   invoke(

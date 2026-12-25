@@ -204,7 +204,7 @@ graph TD
 - **MCP Server** (`src/mcp`)
   - Give external AI agents access to the core
   - Call only services
-- **LangChain Agent Tools** (`src/langchain`)
+- **LangChain Agent Tools** (`src/langchain/tools`)
   - Give internal AI agents access to the core
   - Call only services
 - **Webhooks** (`src/webhooks`)
@@ -220,7 +220,7 @@ graph TD
   - Implement the database ports
 - **Providers** (`src/providers`)
   - Implement the ports for external services
-- **LangChain Agents** (`src/langchain`)
+- **LangChain Agents** (`src/langchain/agents`)
   - Implement the agent port with AI models
 
 **Adapter Support**:

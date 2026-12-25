@@ -6,13 +6,13 @@ import {
   AgentMessage,
   AgentTraceMessage,
   ToolExecution,
-} from "../ports/agents/agent";
-import { TOOL_ERROR_EVENT_NAME } from "./tool-error-middleware";
+} from "../../ports/agents/agent";
 import {
   extractAgentTraceTexts,
   extractAgentTraceToolResult,
   extractLastMessageText,
-} from "./utils";
+} from "./message-extractors";
+import { TOOL_ERROR_EVENT_NAME } from "./tool-error-middleware";
 
 export class LangChainAgent<
   TContext extends Record<string, unknown>,

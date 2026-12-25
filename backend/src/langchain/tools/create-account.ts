@@ -3,7 +3,7 @@ import { tool } from "langchain";
 import { z } from "zod";
 import { toAccountDto } from "../../agent-dtos/account-dto";
 import { AccountService } from "../../ports/services/account-service";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   name: z.string().describe("Account name"),
@@ -37,7 +37,7 @@ export const createCreateAccountTool = ({
 }) => {
   return tool(
     async (input: CreateAccountInput, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 

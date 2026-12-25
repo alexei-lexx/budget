@@ -1,10 +1,18 @@
 import { Result } from "effect";
 import { Id } from "../../types/id";
-import { AgentMessage, AgentTraceMessage } from "../agents/agent";
+import { AgentTraceMessage } from "./agent-trace";
+
+/**
+ * Service layer message from an earlier turn of the conversation
+ */
+export interface ConversationMessage {
+  role: "user" | "assistant";
+  content: string;
+}
 
 export interface AssistantInput {
   question: string;
-  history?: readonly AgentMessage[];
+  history?: readonly ConversationMessage[];
   isVoiceInput?: boolean;
 }
 

@@ -7,7 +7,7 @@ import { TransactionService } from "../../ports/services/transaction-service";
 import { toDateString } from "../../types/date-string";
 import { toId } from "../../types/id";
 import { MAX_PAGE_SIZE } from "../../types/pagination";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   startDate: z.iso
@@ -53,7 +53,7 @@ export const createGetTransactionsTool = ({
       { startDate, endDate, accountIds, categoryIds, types, after },
       config,
     ) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 

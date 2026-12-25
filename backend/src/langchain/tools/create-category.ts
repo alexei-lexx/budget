@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toCategoryDto } from "../../agent-dtos/category-dto";
 import { CATEGORY_TYPES } from "../../models/category";
 import { CategoryService } from "../../ports/services/category-service";
-import { agentContextSchema } from "../agents/agent-context";
+import { toolContextSchema } from "./tool-context";
 
 const schema = z.object({
   excludeFromReports: z
@@ -39,7 +39,7 @@ export const createCreateCategoryTool = ({
 }) => {
   return tool(
     async (input, config) => {
-      const userId = agentContextSchema.shape.userId.parse(
+      const userId = toolContextSchema.shape.userId.parse(
         config?.context?.userId,
       );
 

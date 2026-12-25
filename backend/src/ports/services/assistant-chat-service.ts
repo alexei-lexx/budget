@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { Id } from "../../types/id";
-import { AgentTraceMessage } from "../agents/agent";
+import { AgentTraceMessage } from "./agent-trace";
 
 export interface AssistantChatInput {
   question: string;

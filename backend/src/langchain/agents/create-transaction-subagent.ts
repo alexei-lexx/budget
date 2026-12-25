@@ -6,8 +6,8 @@ import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
 import { CategoryService } from "../../ports/services/category-service";
 import { TransactionService } from "../../ports/services/transaction-service";
-import { createCreateTransactionAgent } from "../agents/create-transaction-agent";
-import { extractLastMessageText } from "../utils";
+import { createCreateTransactionAgent } from "./create-transaction-agent";
+import { extractLastMessageText } from "./message-extractors";
 
 const description = `
 Create a transaction from a natural-language description of a financial event
