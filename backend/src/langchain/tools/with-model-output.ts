@@ -1,19 +1,6 @@
 import { Result } from "effect";
 import { DynamicStructuredTool } from "langchain";
-
-// Tool output that the model receives as JSON
-type ModelOutput<TData, TError> =
-  { data: TData; success: true } | { error: TError; success: false };
-
-function toModelOutput<TData, TError>(
-  result: Result.Result<TData, TError>,
-): ModelOutput<TData, TError> {
-  if (Result.isFailure(result)) {
-    return { error: result.failure, success: false };
-  }
-
-  return { data: result.success, success: true };
-}
+import { toToolOutput } from "../../agent-dtos/tool-output";
 
 // Makes a copy of the tool that converts a returned Result to the model output
 // The conversion happens before LangChain serializes the output,
@@ -24,7 +11,7 @@ export function withModelOutput(original: DynamicStructuredTool) {
     func: async (input, runManager, config) => {
       const output = await original.func(input, runManager, config);
 
-      return Result.isResult(output) ? toModelOutput(output) : output;
+      return Result.isResult(output) ? toToolOutput(output) : output;
     },
   });
 }

@@ -68,13 +68,14 @@ if [ -z "$slot" ]; then
   exit 1
 fi
 
-# Each slot gets 5 ports, from 41<slot>0 to 41<slot>4.
-# For example, slot 1 gets the ports 4110 to 4114.
+# Each slot gets 6 ports, from 41<slot>0 to 41<slot>5.
+# For example, slot 1 gets the ports 4110 to 4115.
 backend_port="41${slot}0"
 frontend_port="41${slot}1"
 dynamodb_port="41${slot}2"
 dynamodb_admin_port="41${slot}3"
 phoenix_port="41${slot}4"
+mastra_port="41${slot}5"
 
 # Return 0 if a process listens on the port on IPv4 or IPv6 localhost.
 is_port_busy() {
@@ -92,7 +93,7 @@ is_port_busy() {
 }
 
 # Stop if another process already uses a port of the slot.
-for port in "$backend_port" "$frontend_port" "$dynamodb_port" "$dynamodb_admin_port" "$phoenix_port"; do
+for port in "$backend_port" "$frontend_port" "$dynamodb_port" "$dynamodb_admin_port" "$phoenix_port" "$mastra_port"; do
   if is_port_busy "$port"; then
     echo "Error: port $port of slot $slot is busy" >&2
     exit 1
@@ -137,6 +138,7 @@ set_env_var "$backend_env" BACKEND_PORT "$backend_port"
 set_env_var "$backend_env" DYNAMODB_PORT "$dynamodb_port"
 set_env_var "$backend_env" DYNAMODB_ADMIN_PORT "$dynamodb_admin_port"
 set_env_var "$backend_env" PHOENIX_PORT "$phoenix_port"
+set_env_var "$backend_env" MASTRA_PORT "$mastra_port"
 set_env_var "$backend_env" DYNAMODB_ENDPOINT "http://localhost:$dynamodb_port"
 set_env_var "$backend_env" API_BASE_URL "http://localhost:$backend_port"
 
@@ -191,4 +193,5 @@ Frontend:       http://localhost:$frontend_port
 DynamoDB:       http://localhost:$dynamodb_port
 DynamoDB admin: http://localhost:$dynamodb_admin_port
 Phoenix:        http://localhost:$phoenix_port
+Mastra Studio:  http://localhost:$mastra_port
 EOF
