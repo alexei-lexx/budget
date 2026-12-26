@@ -14,7 +14,6 @@ context: |
 
 rules:
   proposal:
-    - When on the `main` branch, create a git branch for each proposal using the name of the proposal without prefixes and suffixes
     - If applicable, include an issue number, title, and description at the beginning
     - Include a "## Constitution Compliance" section that lists the principles that apply and any violations
   design:
@@ -23,7 +22,8 @@ rules:
     - Make sure the spec does not include technical details
   tasks:
     - Use test-driven development - write tests first, then implement and refactor
-    - Omit end-to-end manual verification tasks if backend tests can fully verify the change
+    - Omit end-to-end verification tasks if backend tests can fully verify the change
+    - For UI or UX changes, add a task to verify the running app with Playwright or similar
     - Include a "## Constitution Compliance" section that lists the principles that apply and any violations
 
 operations:
@@ -32,3 +32,15 @@ operations:
       - Apply the code style rules in `docs/code-style.md`
       - Use the `testing` skill for each new or modified test
       - To check the application, assume that the backend and frontend are already up and running
+
+lifecycle:
+  actions:
+    create-branch:
+      title: Create a git branch for the change
+      instructions: |
+        If the current branch is `main`, create a git branch with the exact name of the change.
+        Then switch to the new branch.
+  triggers:
+    - on: change.create.before
+      action: create-branch
+      mode: auto
