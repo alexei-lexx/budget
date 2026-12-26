@@ -18,7 +18,7 @@ This npm package contains the GraphQL API (Apollo Server), the MCP server, the T
 
 - **Language**: TypeScript
 - **API**: Apollo Server (GraphQL), MCP SDK
-- **AI Agents**: LangChain
+- **AI Agents**: LangChain, Mastra
 - **Database**: DynamoDB
 
 **Responsibilities**:
@@ -130,6 +130,7 @@ graph TD
 - **Vite Dev Server**: Serve the frontend instead of S3 and CloudFront
 - **Express Server**: Run the GraphQL API and the MCP API instead of API Gateway and Lambda
 - **DynamoDB Local**: Store user data in Docker instead of AWS DynamoDB
+- **Mastra Studio**: Build, test, and inspect Mastra agents, workflows, and tools in a local UI
 - **`.env` File**: Keep runtime configuration and secrets instead of SSM Parameter Store
 
 **AWS Services**:
@@ -207,6 +208,9 @@ graph TD
 - **LangChain Agent Tools** (`src/langchain/tools`)
   - Give internal AI agents access to the core
   - Call only services
+- **Mastra Agent Tools** (`src/mastra/tools`)
+  - Give internal AI agents access to the core
+  - Call only services
 - **Webhooks** (`src/webhooks`)
   - Give external services, such as Telegram, access to the core
   - Call only services
@@ -227,6 +231,7 @@ graph TD
 
 - **Agent DTOs** (`src/agent-dtos`)
   - Define the data that AI agents see for each domain entity
+  - Define the output format of agent tools
   - Call only the domain
 - **Authentication** (`src/auth`)
   - Verify the credentials of the caller for inbound adapters
@@ -235,7 +240,7 @@ graph TD
 
 - **Composition Root** (`src/dependencies`)
   - Connect the adapters to the ports
-- **Entry Points** (`src/lambdas`, `src/dev`, `src/scripts`)
+- **Entry Points** (`src/lambdas`, `src/dev`, `src/mastra`, `src/scripts`)
   - Start the backend in each runtime
   - Get all dependencies from the composition root
 
