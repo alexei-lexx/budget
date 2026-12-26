@@ -1,4 +1,4 @@
-# AGENTS.md
+# Agent Instructions
 
 ## CRITICAL: Constitution First
 
@@ -109,13 +109,7 @@ Avoids permission prompts for paths outside the project.
 
 - `docs/requirements.md` — business requirements and feature specifications
 
-## File Sync
+## Skills
 
-These instruction files must stay in sync:
-
-- `AGENTS.md`
-- `CLAUDE.md`
-- `GEMINI.md`
-- `.github/copilot-instructions.md`
-
-**When editing any of these files, update all the others to match.**
+- Write skills in `.agents/skills/`
+- For agents that use a different folder, make a symbolic link to `.agents/skills/`
