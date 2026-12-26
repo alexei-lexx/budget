@@ -6,6 +6,7 @@ export const config: SheriffConfig = {
     src: {
       dev: "type:entry-point",
       lambdas: "type:entry-point",
+      mastra: "type:entry-point",
       scripts: "type:entry-point",
 
       dependencies: "type:composition",
@@ -13,6 +14,7 @@ export const config: SheriffConfig = {
       "graphql/resolvers": "type:inbound-adapter:graphql",
       "job-router": "type:inbound-adapter:job",
       "langchain/tools": "type:inbound-adapter:agent",
+      "mastra/tools": "type:inbound-adapter:agent",
       auth: "type:inbound-adapter:auth",
       graphql: "type:inbound-adapter:graphql",
       mcp: "type:inbound-adapter:mcp",

@@ -1,3 +1,4 @@
+import { ToolInputParsingException } from "@langchain/core/tools";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { AccountService } from "../../ports/services/account-service";
@@ -66,8 +67,8 @@ describe("createGetAccountsTool", () => {
       { context: { userId } },
     );
 
-    expect(result).toEqual(
-      Result.succeed([
+    expect(result).toEqual({
+      data: [
         {
           id: mockAccounts[0]?.id,
           name: "Checking Account",
@@ -80,8 +81,9 @@ describe("createGetAccountsTool", () => {
           currency: "EUR",
           isArchived: true,
         },
-      ]),
-    );
+      ],
+      success: true,
+    });
   });
 
   it("returns empty array when user has no accounts", async () => {
@@ -93,6 +95,41 @@ describe("createGetAccountsTool", () => {
       { context: { userId } },
     );
 
-    expect(result).toEqual(Result.succeed([]));
+    expect(result).toEqual({ data: [], success: true });
+  });
+
+  it("fails when scope is invalid", async () => {
+    // Arrange
+    const accountsTool = createGetAccountsTool(mockAccountService);
+    const toolCall = {
+      id: "tool-call-1",
+      name: "get_accounts",
+      args: { scope: "INVALID" },
+      type: "tool_call" as const,
+    };
+
+    // Act & Assert
+    await expect(
+      accountsTool.invoke(toolCall, { context: { userId } }),
+    ).rejects.toThrow(ToolInputParsingException);
+    expect(mockAccountService.findMany).not.toHaveBeenCalled();
+  });
+
+  it("fails when service returns failure", async () => {
+    // Arrange
+    // Returns failure
+    mockAccountService.findMany.mockResolvedValue(
+      Result.fail("Something went wrong"),
+    );
+    const accountsTool = createGetAccountsTool(mockAccountService);
+
+    // Act
+    const result = await accountsTool.invoke(
+      { scope: "ALL" },
+      { context: { userId } },
+    );
+
+    // Assert
+    expect(result).toEqual({ error: "Something went wrong", success: false });
   });
 });
