@@ -32,8 +32,8 @@ checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
 
 [[tools."npm:@fission-ai/openspec"]]
-version = "2.2.0"
-aube = { path = ".mise/locks/npm-fission-ai-openspec/2.2.0", digest = "sha256:0f2f952402b23c334110274180c491e3b654207faf8b05e78a0ab46c0cea4136" }
+version = "2.4.2"
+aube = { path = ".mise/locks/npm-fission-ai-openspec/2.4.2", digest = "sha256:1dc7517bab9c6b64dab05baaba8e53ea073dd2dff84288920760544be0d84da2" }
 backend = "npm:@fission-ai/openspec"
 specifiers = ["2"]
 
