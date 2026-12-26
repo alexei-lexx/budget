@@ -38,7 +38,8 @@ lifecycle:
     create-branch:
       title: Create a git branch for the change
       instructions: |
-        If the current branch is `main`, create a git branch with the exact name of the change.
+        Find the base branch for the change. It is usually `main`, but some changes use another branch.
+        If the current branch is the base branch, create a git branch with the exact name of the change.
         Then switch to the new branch.
   triggers:
     - on: change.create.before
