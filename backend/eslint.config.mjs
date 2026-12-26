@@ -14,7 +14,7 @@ export default defineConfig(
   tseslint.configs.strict,
   tseslint.configs.stylistic,
   {
-    ignores: ["**/dist/", "**/__generated__/"],
+    ignores: ["**/.mastra/", "**/dist/", "**/__generated__/"],
   },
   {
     // The Sheriff plugin types its config as typescript-eslint's

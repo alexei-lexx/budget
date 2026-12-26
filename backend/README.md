@@ -90,6 +90,15 @@ In the Inspector UI, set Transport Type to `Streamable HTTP`, paste the copied U
 
 **Guide tokens:** every tool except `load_guides` requires a `guideTokens` argument. Call `load_guides` first, then copy its returned token(s) into subsequent tool calls (e.g. `get_accounts`).
 
+## Mastra Studio
+
+`npm run mastra:dev` starts [Mastra Studio](https://mastra.ai/docs/studio/overview), a local UI for Mastra agents, workflows, and tools, on http://localhost:4105.
+
+To run a tool for a user:
+
+1. Copy the user `id` from the `Users` table in the [Admin UI](http://localhost:4103)
+2. On the `Playground` tab of the tool, click the key icon (`Request context`) and save `{ "userId": "<id>" }`
+
 ## Quality Checks
 
 - `npm run depcruise` - Check dependency rules with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser)
