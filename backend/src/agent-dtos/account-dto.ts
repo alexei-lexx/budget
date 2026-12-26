@@ -1,11 +1,14 @@
+import { z } from "zod";
 import { Account } from "../models/account";
 
-export interface AccountDto {
-  currency: string;
-  id: string;
-  isArchived: boolean;
-  name: string;
-}
+export const accountDtoSchema = z.object({
+  currency: z.string(),
+  id: z.string(),
+  isArchived: z.boolean(),
+  name: z.string(),
+});
+
+export type AccountDto = z.infer<typeof accountDtoSchema>;
 
 export const toAccountDto = (account: Account): AccountDto => ({
   currency: account.currency,

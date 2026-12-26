@@ -1,32 +1,6 @@
-import { Result } from "effect";
-import { tool } from "langchain";
-import { z } from "zod";
-import { toAccountDto } from "../../agent-dtos/account-dto";
+import { createGetAccountsTool as createMastraGetAccountsTool } from "../../mastra/tools/get-accounts";
 import { AccountService } from "../../ports/services/account-service";
-import { ENTITY_SCOPES } from "../../types/entity-scope";
-import { toolContextSchema } from "./tool-context";
-
-const schema = z.object({
-  scope: z
-    .enum(ENTITY_SCOPES)
-    .describe(
-      "Which accounts to retrieve: active (non-archived) only, archived only, all (both active and archived)",
-    ),
-});
+import { toLangChainTool } from "./to-langchain-tool";
 
 export const createGetAccountsTool = (accountService: AccountService) =>
-  tool(
-    async ({ scope }, config) => {
-      const userId = toolContextSchema.shape.userId.parse(
-        config?.context?.userId,
-      );
-      const result = await accountService.findMany(userId, scope);
-
-      return Result.map(result, (accounts) => accounts.map(toAccountDto));
-    },
-    {
-      name: "get_accounts",
-      description: "Get user accounts filtered by scope.",
-      schema,
-    },
-  );
+  toLangChainTool(createMastraGetAccountsTool(accountService));
