@@ -87,6 +87,17 @@ The test: every changed line should trace directly to the user's request.
 
 Use the `openspec` CLI for spec-driven development of features, fixes, and other behavior changes.
 
+## Mastra Base Branch
+
+`mastra` is the base branch for all Mastra-related work.
+Use it in place of `main`:
+
+- Create branches for Mastra-related work from `mastra`
+- Start Mastra-related OpenSpec changes from `mastra`
+- Open pull requests for Mastra-related work into `mastra`
+- Compare Mastra-related branches with `mastra` in diffs and reviews
+- For a new worktree, first run `git branch <branch> mastra`, because `scripts/worktree-add.sh` creates new branches from `main`
+
 ## Git Worktrees
 
 - Worktrees are in `.worktrees/`

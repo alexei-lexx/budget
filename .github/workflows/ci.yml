@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    # Run on a push to main
-    # Do not run on a push to other branches
-    branches: [main]
+    # Run on a push to main or mastra.
+    # Do not run on a push to other branches.
+    branches: [main, mastra]
     paths-ignore:
       - ".agents/**"
       - ".claude/**"
@@ -12,9 +12,9 @@ on:
       - "docs/**"
       - "openspec/**"
   pull_request:
-    # Run when a pull request into main opens or changes
-    # Do not run on a branch without a pull request into main
-    branches: [main]
+    # Run when a pull request into main or mastra opens or changes.
+    # Do not run on a branch without a pull request into main or mastra.
+    branches: [main, mastra]
     paths-ignore:
       - ".agents/**"
       - ".claude/**"
