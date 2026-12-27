@@ -117,9 +117,10 @@ describe("createGetTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toEqual(
-      Result.succeed(toTransactionConnectionDto(connection)),
-    );
+    expect(result).toEqual({
+      data: toTransactionConnectionDto(connection),
+      success: true,
+    });
   });
 
   // Validation failures
@@ -174,7 +175,7 @@ describe("createGetTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toEqual(Result.fail("Something went wrong"));
+    expect(result).toEqual({ error: "Something went wrong", success: false });
   });
 
   it("fails when service throws", async () => {
