@@ -1,17 +1,11 @@
 import { Result } from "effect";
 import { tool } from "langchain";
-import { bignumber, evaluate, mean, number, sum } from "mathjs";
+import { evaluate, mean } from "mathjs";
 import { z } from "zod";
+import { sumTool as mastraSumTool } from "../../mastra/tools/math";
+import { toLangChainTool } from "./to-langchain-tool";
 
-export const sumTool = tool(
-  ({ numbers }) => Result.succeed(number(sum(bignumber(numbers)))),
-  {
-    name: "sum",
-    description:
-      "Calculate the sum of an array of numbers. Use this to add up transaction amounts. Input should be a JSON string with a 'numbers' array. Example: {\"numbers\": [10.5, 20.3, 15.0]}",
-    schema: z.object({ numbers: z.array(z.number()) }),
-  },
-);
+export const sumTool = toLangChainTool(mastraSumTool);
 
 export const avgTool = tool(
   ({ numbers }) => {
