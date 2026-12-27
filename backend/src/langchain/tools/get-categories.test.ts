@@ -80,8 +80,8 @@ describe("createGetCategoriesTool", () => {
     const result = await categoriesTool.invoke({ scope: "ALL" }, { context });
 
     // Assert
-    expect(result).toEqual(
-      Result.succeed([
+    expect(result).toEqual({
+      data: [
         {
           excludeFromReports: groceries.excludeFromReports,
           id: groceries.id,
@@ -98,8 +98,9 @@ describe("createGetCategoriesTool", () => {
           isArchived: true,
           keywords: [],
         },
-      ]),
-    );
+      ],
+      success: true,
+    });
   });
 
   it("returns empty array when user has no categories", async () => {
@@ -117,7 +118,7 @@ describe("createGetCategoriesTool", () => {
     const result = await categoriesTool.invoke({ scope: "ALL" }, { context });
 
     // Assert
-    expect(result).toEqual(Result.succeed([]));
+    expect(result).toEqual({ data: [], success: true });
   });
 
   // Validation failures
@@ -169,6 +170,6 @@ describe("createGetCategoriesTool", () => {
     const result = await categoriesTool.invoke({ scope: "ALL" }, { context });
 
     // Assert
-    expect(result).toEqual(Result.fail("Something went wrong"));
+    expect(result).toEqual({ error: "Something went wrong", success: false });
   });
 });

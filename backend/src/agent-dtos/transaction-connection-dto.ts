@@ -1,11 +1,19 @@
+import { z } from "zod";
 import { Transaction } from "../models/transaction";
 import { Connection } from "../types/pagination";
-import { TransactionDto, toTransactionDto } from "./transaction-dto";
+import { toTransactionDto, transactionDtoSchema } from "./transaction-dto";
 
-export interface TransactionConnectionDto {
-  transactions: TransactionDto[];
-  pageInfo: { hasNextPage: boolean; endCursor?: string };
-}
+export const transactionConnectionDtoSchema = z.object({
+  transactions: z.array(transactionDtoSchema),
+  pageInfo: z.object({
+    hasNextPage: z.boolean(),
+    endCursor: z.string().optional(),
+  }),
+});
+
+export type TransactionConnectionDto = z.infer<
+  typeof transactionConnectionDtoSchema
+>;
 
 export const toTransactionConnectionDto = ({
   edges,
