@@ -24,6 +24,10 @@ describe("createGetAccountsTool", () => {
 
   // Happy path
 
+  it("returns tool with correct name", () => {
+    expect(tool.id).toBe("get_accounts");
+  });
+
   it("passes user ID and scope to service", async () => {
     // Arrange
     // Returns no accounts
@@ -53,6 +57,58 @@ describe("createGetAccountsTool", () => {
       success: true,
       data: [toAccountDto(account)],
     });
+  });
+
+  it("returns active and archived accounts with required fields only", async () => {
+    // Arrange
+    const activeAccount = fakeAccount({
+      name: "Checking Account",
+      currency: "USD",
+      isArchived: false,
+    });
+    const archivedAccount = fakeAccount({
+      name: "Savings Account",
+      currency: "EUR",
+      isArchived: true,
+    });
+    // Returns active and archived accounts.
+    mockAccountService.findMany.mockResolvedValue(
+      Result.succeed([activeAccount, archivedAccount]),
+    );
+
+    // Act
+    const output = await tool.execute?.({ scope: "ALL" }, { requestContext });
+
+    // Assert
+    expect(output).toEqual({
+      success: true,
+      data: [
+        {
+          id: activeAccount.id,
+          name: "Checking Account",
+          currency: "USD",
+          isArchived: false,
+        },
+        {
+          id: archivedAccount.id,
+          name: "Savings Account",
+          currency: "EUR",
+          isArchived: true,
+        },
+      ],
+    });
+  });
+
+  it("returns empty array when user has no accounts", async () => {
+    // Arrange
+    // Returns no accounts.
+    mockAccountService.findMany.mockResolvedValue(Result.succeed([]));
+
+    // Act
+    const output = await tool.execute?.({ scope: "ALL" }, { requestContext });
+
+    // Assert
+    expect(output).toEqual({ success: true, data: [] });
   });
 
   // Validation failures
@@ -96,6 +152,31 @@ describe("createGetAccountsTool", () => {
       error: true,
       validationErrors: {
         fields: { userId: { errors: ["Invalid UUID"] } },
+      },
+    });
+
+    expect(mockAccountService.findMany).not.toHaveBeenCalled();
+  });
+
+  it("fails when scope is invalid", async () => {
+    // Act
+    const output = await tool.execute?.(
+      // @ts-expect-error Scope is not one of allowed values.
+      { scope: "INVALID" },
+      { requestContext },
+    );
+
+    // Assert
+    expect(output).toMatchObject({
+      error: true,
+      validationErrors: {
+        fields: {
+          scope: {
+            errors: [
+              'Invalid option: expected one of "ACTIVE"|"ALL"|"ARCHIVED"',
+            ],
+          },
+        },
       },
     });
 
