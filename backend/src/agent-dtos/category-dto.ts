@@ -1,12 +1,15 @@
-import { Category, CategoryType } from "../models/category";
+import { z } from "zod";
+import { CATEGORY_TYPES, Category } from "../models/category";
 
-export interface CategoryDto {
-  excludeFromReports: boolean;
-  id: string;
-  isArchived: boolean;
-  name: string;
-  type: CategoryType;
-}
+export const categoryDtoSchema = z.object({
+  excludeFromReports: z.boolean(),
+  id: z.string(),
+  isArchived: z.boolean(),
+  name: z.string(),
+  type: z.enum(CATEGORY_TYPES),
+});
+
+export type CategoryDto = z.infer<typeof categoryDtoSchema>;
 
 export const toCategoryDto = (category: Category): CategoryDto => ({
   excludeFromReports: category.excludeFromReports,
