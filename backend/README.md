@@ -97,7 +97,7 @@ In the Inspector UI, set Transport Type to `Streamable HTTP`, paste the copied U
 To run a tool for a user:
 
 1. Copy the user `id` from the `Users` table in the [Admin UI](http://localhost:4103)
-2. On the `Playground` tab of the tool, click the key icon (`Request context`) and save `{ "userId": "<id>" }`
+2. On the `Playground` tab of the tool, click the key icon (`Request context`) and save `{ "userId": "<id>", "today": "YYYY-MM-DD" }`
 
 ## Quality Checks
 

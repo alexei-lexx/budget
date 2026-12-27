@@ -153,7 +153,7 @@ describe("createAggregateTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toEqual(Result.succeed(items));
+    expect(result).toEqual({ data: items, success: true });
   });
 
   // Validation failures
@@ -203,6 +203,6 @@ describe("createAggregateTransactionsTool", () => {
     );
 
     // Assert
-    expect(result).toEqual(Result.fail("Something went wrong"));
+    expect(result).toEqual({ error: "Something went wrong", success: false });
   });
 });

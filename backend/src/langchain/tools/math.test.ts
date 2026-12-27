@@ -15,7 +15,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [1, 2, 3, 4, 5] });
 
     // Assert
-    expect(result).toEqual(Result.succeed(15));
+    expect(result).toEqual({ data: 15, success: true });
   });
 
   it("returns 0 for empty array", async () => {
@@ -23,7 +23,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [] });
 
     // Assert
-    expect(result).toEqual(Result.succeed(0));
+    expect(result).toEqual({ data: 0, success: true });
   });
 
   it("handles decimal numbers", async () => {
@@ -31,7 +31,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [10.5, 20.3, 15.0] });
 
     // Assert
-    expect(result).toEqual(Result.succeed(45.8));
+    expect(result).toEqual({ data: 45.8, success: true });
   });
 
   it("sums decimal numbers without floating-point error", async () => {
@@ -39,7 +39,7 @@ describe("sumTool", () => {
     const result = await sumTool.invoke({ numbers: [0.1, 0.2] });
 
     // Assert
-    expect(result).toEqual(Result.succeed(0.3));
+    expect(result).toEqual({ data: 0.3, success: true });
   });
 });
 
