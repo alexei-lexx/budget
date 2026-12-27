@@ -5,7 +5,7 @@ import { accountDtoSchema, toAccountDto } from "../../agent-dtos/account-dto";
 import { toToolOutput, toolOutputSchema } from "../../agent-dtos/tool-output";
 import { AccountService } from "../../ports/services/account-service";
 import { ENTITY_SCOPES } from "../../types/entity-scope";
-import { toId } from "../../types/id";
+import { requestContextSchema } from "./request-context";
 
 const inputSchema = z.object({
   scope: z
@@ -16,12 +16,6 @@ const inputSchema = z.object({
 });
 
 const outputSchema = toolOutputSchema(z.array(accountDtoSchema));
-
-// The user ID is not in the input schema,
-// so the model cannot see or set it.
-const requestContextSchema = z.object({
-  userId: z.uuid().transform(toId),
-});
 
 export const createGetAccountsTool = (accountService: AccountService) =>
   createTool({

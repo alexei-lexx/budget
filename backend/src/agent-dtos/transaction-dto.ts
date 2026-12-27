@@ -1,17 +1,22 @@
+import { z } from "zod";
 import { Transaction, TransactionType } from "../models/transaction";
 
-export interface TransactionDto {
-  id: string;
-  accountId: string;
-  categoryId?: string;
-  type: TransactionType;
-  amount: number;
-  currency: string;
-  date: string;
-  description?: string;
-  transferId?: string;
-  compoundTransaction?: { id: string; totalAmount: number };
-}
+export const transactionDtoSchema = z.object({
+  id: z.string(),
+  accountId: z.string(),
+  categoryId: z.string().optional(),
+  type: z.enum(TransactionType),
+  amount: z.number(),
+  currency: z.string(),
+  date: z.string(),
+  description: z.string().optional(),
+  transferId: z.string().optional(),
+  compoundTransaction: z
+    .object({ id: z.string(), totalAmount: z.number() })
+    .optional(),
+});
+
+export type TransactionDto = z.infer<typeof transactionDtoSchema>;
 
 export const toTransactionDto = (transaction: Transaction): TransactionDto => ({
   id: transaction.id,
