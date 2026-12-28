@@ -21,6 +21,7 @@ export const config: SheriffConfig = {
       webhooks: "type:inbound-adapter:web",
 
       "langchain/agents": "type:outbound-adapter:agent",
+      "mastra/agents": "type:outbound-adapter:agent",
       providers: "type:outbound-adapter:provider",
       repositories: "type:outbound-adapter:repository",
 
