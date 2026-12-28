@@ -1,12 +1,12 @@
 import { faker } from "@faker-js/faker";
 import { AIMessage, HumanMessage, fakeModel } from "langchain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { VOICE_INPUT_SUBPROMPT } from "../../mastra/agents/create-transaction-prompt";
 import { createMockLogger } from "../../test-utils/providers/logger-mocks";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
-import { VOICE_INPUT_SUBPROMPT } from "./create-transaction-agent";
 import { createCreateTransactionSubagentTool } from "./create-transaction-subagent";
 
 describe("createCreateTransactionSubagentTool", () => {

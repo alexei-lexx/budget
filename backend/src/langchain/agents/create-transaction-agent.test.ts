@@ -4,6 +4,7 @@ import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
+import { VOICE_INPUT_SUBPROMPT } from "../../mastra/agents/create-transaction-prompt";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { TransactionService } from "../../ports/services/transaction-service";
@@ -13,10 +14,7 @@ import { createMockAccountService } from "../../test-utils/services/account-serv
 import { createMockAggregateTransactionsService } from "../../test-utils/services/aggregate-transactions-service-mocks";
 import { createMockCategoryService } from "../../test-utils/services/category-service-mocks";
 import { createMockTransactionService } from "../../test-utils/services/transaction-service-mocks";
-import {
-  VOICE_INPUT_SUBPROMPT,
-  createCreateTransactionAgent,
-} from "./create-transaction-agent";
+import { createCreateTransactionAgent } from "./create-transaction-agent";
 
 describe("createCreateTransactionAgent", () => {
   let deps: Parameters<typeof createCreateTransactionAgent>[0];

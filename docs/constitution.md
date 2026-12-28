@@ -226,6 +226,8 @@ graph TD
   - Implement the ports for external services
 - **LangChain Agents** (`src/langchain/agents`)
   - Implement the agent port with AI models
+- **Mastra Agents** (`src/mastra/agents`)
+  - Run AI models with agent tools
 
 **Adapter Support**:
 
