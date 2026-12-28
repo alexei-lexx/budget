@@ -14,6 +14,12 @@ import {
   requireFloatEnv,
   requireIntEnv,
 } from "../utils/require-env";
+import {
+  DEFAULT_LANGCHAIN_MAX_TOKENS,
+  DEFAULT_LANGCHAIN_MODEL_ID,
+  DEFAULT_LANGCHAIN_TEMPERATURE,
+  DEFAULT_LANGCHAIN_TIMEOUT,
+} from "./ai-defaults";
 import { resolveLogger } from "./logger";
 import { resolveChatMessageRepository } from "./repositories";
 import {
@@ -25,11 +31,6 @@ import {
 
 const DEFAULT_CHAT_HISTORY_MAX_MESSAGES = 20;
 const DEFAULT_CHAT_MESSAGE_TTL_SECONDS = 86400; // 24 hours in seconds
-
-const DEFAULT_LANGCHAIN_MAX_TOKENS = 2000;
-const DEFAULT_LANGCHAIN_TEMPERATURE = 0.2;
-const DEFAULT_LANGCHAIN_TIMEOUT = 30;
-export const DEFAULT_LANGCHAIN_MODEL_ID = "bedrock:openai.gpt-oss-120b-1:0";
 
 registerProviderForBundling("bedrock", aws);
 registerProviderForBundling("openai", openai);
