@@ -12,7 +12,7 @@ import { AIMessage, BaseMessage, HumanMessage } from "langchain";
 import { v5 as uuidv5 } from "uuid";
 import { expect } from "vitest";
 import { z } from "zod";
-import { DEFAULT_LANGCHAIN_MODEL_ID } from "../dependencies/ai";
+import { DEFAULT_LANGCHAIN_MODEL_ID } from "../dependencies/ai-defaults";
 import {
   resolveAccountRepository,
   resolveCategoryRepository,
