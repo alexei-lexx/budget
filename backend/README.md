@@ -94,10 +94,17 @@ In the Inspector UI, set Transport Type to `Streamable HTTP`, paste the copied U
 
 `npm run mastra:dev` starts [Mastra Studio](https://mastra.ai/docs/studio/overview), a local UI for Mastra agents, workflows, and tools, on http://localhost:4105.
 
-To run a tool for a user:
+To run an agent for a user:
 
 1. Copy the user `id` from the `Users` table in the [Admin UI](http://localhost:4103)
-2. On the `Playground` tab of the tool, click the key icon (`Request context`) and save `{ "userId": "<id>", "today": "YYYY-MM-DD" }`
+2. On the `Chat` tab of the agent, click `Request context` below the message field and save `{ "userId": "<id>", "today": "YYYY-MM-DD", "isVoiceInput": false }`
+3. Send a message
+
+The agent calls a real model and writes to the local database.
+To try an OpenAI model, open the model picker and change the provider from `Mastra Gateway` to `OpenAI` first.
+
+The `Traces` tab shows each model call, tool call, and error.
+The traces stay in `.mastra-db/libsql.db`. Delete the `.mastra-db` folder to remove them.
 
 ## Quality Checks
 
