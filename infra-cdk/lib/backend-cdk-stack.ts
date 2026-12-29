@@ -137,6 +137,27 @@ export class BackendCdkStack extends cdk.Stack {
       ...commonTableOptions,
     });
 
+    // The Mastra DynamoDB adapter defines the names of the keys and the index.
+    const mastraMemoryTable = new dynamodb.Table(this, "MastraMemoryTable", {
+      partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
+      sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
+      timeToLiveAttribute: "ttl",
+      ...commonTableOptions,
+    });
+
+    mastraMemoryTable.addGlobalSecondaryIndex({
+      indexName: "gsi1",
+      partitionKey: {
+        name: "gsi1pk",
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: "gsi1sk",
+        type: dynamodb.AttributeType.STRING,
+      },
+      projectionType: dynamodb.ProjectionType.ALL,
+    });
+
     const telegramBotsTable = new dynamodb.Table(this, "TelegramBotsTable", {
       partitionKey: { name: "userId", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "id", type: dynamodb.AttributeType.STRING },
@@ -201,6 +222,7 @@ export class BackendCdkStack extends cdk.Stack {
         CATEGORIES_TABLE_NAME: categoriesTable.tableName,
         CHAT_MESSAGES_TABLE_NAME: chatMessagesTable.tableName,
         LANGCHAIN_CALLBACKS_BACKGROUND: "false", // See https://docs.langchain.com/langsmith/trace-with-langchain#ensure-all-traces-are-submitted-before-exiting
+        MASTRA_MEMORY_TABLE_NAME: mastraMemoryTable.tableName,
         MIGRATIONS_TABLE_NAME: migrationsTable.tableName,
         TELEGRAM_BOTS_TABLE_NAME: telegramBotsTable.tableName,
         TRANSACTIONS_TABLE_NAME: transactionsTable.tableName,
@@ -242,6 +264,7 @@ export class BackendCdkStack extends cdk.Stack {
     accountsTable.grantReadWriteData(backgroundJobFunction);
     categoriesTable.grantReadWriteData(backgroundJobFunction);
     chatMessagesTable.grantReadWriteData(backgroundJobFunction);
+    mastraMemoryTable.grantReadWriteData(backgroundJobFunction);
     telegramBotsTable.grantReadWriteData(backgroundJobFunction);
     transactionsTable.grantReadWriteData(backgroundJobFunction);
     usersTable.grantReadWriteData(backgroundJobFunction);
@@ -282,6 +305,7 @@ export class BackendCdkStack extends cdk.Stack {
     accountsTable.grantReadWriteData(webFunction);
     categoriesTable.grantReadWriteData(webFunction);
     chatMessagesTable.grantReadWriteData(webFunction);
+    mastraMemoryTable.grantReadWriteData(webFunction);
     telegramBotsTable.grantReadWriteData(webFunction);
     transactionsTable.grantReadWriteData(webFunction);
     trendPresetsTable.grantReadWriteData(webFunction);
