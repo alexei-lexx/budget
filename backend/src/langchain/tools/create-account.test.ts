@@ -1,11 +1,12 @@
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toAccountDto } from "../../agent-dtos/account-dto";
+import { CreateAccountInput } from "../../mastra/tools/create-account";
 import { AccountService } from "../../ports/services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { generateId } from "../../types/id";
-import { CreateAccountInput, createCreateAccountTool } from "./create-account";
+import { createCreateAccountTool } from "./create-account";
 
 describe("createCreateAccountTool", () => {
   let mockAccountService: Mocked<AccountService>;
@@ -51,12 +52,13 @@ describe("createCreateAccountTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(
-      Result.succeed({
+    expect(result).toEqual({
+      data: {
         ...toAccountDto(created),
         initialBalance: 0,
-      }),
-    );
+      },
+      success: true,
+    });
 
     expect(mockAccountService.create).toHaveBeenCalledWith({
       userId,
@@ -137,6 +139,9 @@ describe("createCreateAccountTool", () => {
     const result = await createTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.fail('Account "Savings" already exists'));
+    expect(result).toEqual({
+      error: 'Account "Savings" already exists',
+      success: false,
+    });
   });
 });
