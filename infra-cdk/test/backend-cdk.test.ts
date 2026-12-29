@@ -95,7 +95,7 @@ describe("BackendCdkStack", () => {
 
     it("tags DynamoDB tables with backup key set to stack name", () => {
       // Assert
-      template.resourceCountIs("AWS::DynamoDB::Table", 8);
+      template.resourceCountIs("AWS::DynamoDB::Table", 9);
       template.allResourcesProperties("AWS::DynamoDB::Table", {
         Tags: Match.arrayWith([{ Key: "backup", Value: stack.stackName }]),
       });
