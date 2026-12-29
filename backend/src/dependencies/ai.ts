@@ -15,6 +15,8 @@ import {
   requireIntEnv,
 } from "../utils/require-env";
 import {
+  DEFAULT_CHAT_HISTORY_MAX_MESSAGES,
+  DEFAULT_CHAT_MESSAGE_TTL_SECONDS,
   DEFAULT_LANGCHAIN_MAX_TOKENS,
   DEFAULT_LANGCHAIN_MODEL_ID,
   DEFAULT_LANGCHAIN_TEMPERATURE,
@@ -28,9 +30,6 @@ import {
   resolveCategoryService,
   resolveTransactionService,
 } from "./services";
-
-const DEFAULT_CHAT_HISTORY_MAX_MESSAGES = 20;
-const DEFAULT_CHAT_MESSAGE_TTL_SECONDS = 86400; // 24 hours in seconds
 
 registerProviderForBundling("bedrock", aws);
 registerProviderForBundling("openai", openai);

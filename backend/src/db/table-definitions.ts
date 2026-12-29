@@ -109,6 +109,32 @@ export const tableDefinitions: TableDefinition[] = [
     ttlAttribute: "expiresAt",
   },
   {
+    // The Mastra DynamoDB adapter defines the names of the keys and the index.
+    TableName: requireEnv("MASTRA_MEMORY_TABLE_NAME"),
+    AttributeDefinitions: [
+      { AttributeName: "pk", AttributeType: "S" },
+      { AttributeName: "sk", AttributeType: "S" },
+      { AttributeName: "gsi1pk", AttributeType: "S" },
+      { AttributeName: "gsi1sk", AttributeType: "S" },
+    ],
+    KeySchema: [
+      { AttributeName: "pk", KeyType: "HASH" },
+      { AttributeName: "sk", KeyType: "RANGE" },
+    ],
+    BillingMode: "PAY_PER_REQUEST",
+    GlobalSecondaryIndexes: [
+      {
+        IndexName: "gsi1",
+        KeySchema: [
+          { AttributeName: "gsi1pk", KeyType: "HASH" },
+          { AttributeName: "gsi1sk", KeyType: "RANGE" },
+        ],
+        Projection: { ProjectionType: "ALL" },
+      },
+    ],
+    ttlAttribute: "ttl",
+  },
+  {
     TableName: requireEnv("TREND_PRESETS_TABLE_NAME"),
     AttributeDefinitions: [
       { AttributeName: "userId", AttributeType: "S" },

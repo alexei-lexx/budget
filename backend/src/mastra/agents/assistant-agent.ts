@@ -1,0 +1,72 @@
+import { Agent, type AgentExecutionOptions } from "@mastra/core/agent";
+import type { MastraModelConfig } from "@mastra/core/llm";
+import type { MastraMemory } from "@mastra/core/memory";
+import { Logger } from "../../ports/crosscut/logger";
+import { AccountService } from "../../ports/services/account-service";
+import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
+import { CategoryService } from "../../ports/services/category-service";
+import { TransactionService } from "../../ports/services/transaction-service";
+import { createAggregateTransactionsTool } from "../tools/aggregate-transactions";
+import { createCreateAccountTool } from "../tools/create-account";
+import { createCreateCategoryTool } from "../tools/create-category";
+import { createGetAccountsTool } from "../tools/get-accounts";
+import { createGetCategoriesTool } from "../tools/get-categories";
+import { createGetTransactionsTool } from "../tools/get-transactions";
+import { avgTool, calculateTool, sumTool } from "../tools/math";
+import { createUpdateAccountTool } from "../tools/update-account";
+import { createUpdateCategoryTool } from "../tools/update-category";
+import { createAgentDefaultOptions } from "./agent-default-options";
+import { agentRequestContextSchema } from "./agent-request-context";
+import { createSystemPrompt } from "./assistant-prompt";
+import { createToolErrorHook } from "./tool-error-hook";
+
+export function createAssistantAgent({
+  model,
+  modelSettings,
+  memory,
+  deps: {
+    accountService,
+    aggregateTransactionsService,
+    categoryService,
+    logger,
+    transactionService,
+  },
+}: {
+  model: MastraModelConfig;
+  modelSettings: AgentExecutionOptions["modelSettings"];
+  memory: MastraMemory;
+  deps: {
+    accountService: AccountService;
+    aggregateTransactionsService: AggregateTransactionsService;
+    categoryService: CategoryService;
+    logger: Logger;
+    transactionService: TransactionService;
+  };
+}) {
+  return new Agent({
+    id: "assistant-agent",
+    name: "Assistant Agent",
+    model,
+    memory,
+    requestContextSchema: agentRequestContextSchema,
+    instructions: ({ requestContext }) =>
+      createSystemPrompt({ today: requestContext.get("today") }),
+    tools: {
+      aggregate_transactions: createAggregateTransactionsTool({
+        aggregateTransactionsService,
+      }),
+      avg: avgTool,
+      calculate: calculateTool,
+      create_account: createCreateAccountTool({ accountService }),
+      create_category: createCreateCategoryTool({ categoryService }),
+      get_accounts: createGetAccountsTool(accountService),
+      get_categories: createGetCategoriesTool({ categoryService }),
+      get_transactions: createGetTransactionsTool({ transactionService }),
+      sum: sumTool,
+      update_account: createUpdateAccountTool({ accountService }),
+      update_category: createUpdateCategoryTool({ categoryService }),
+    },
+    hooks: { afterToolCall: createToolErrorHook(logger) },
+    defaultOptions: createAgentDefaultOptions(modelSettings),
+  });
+}

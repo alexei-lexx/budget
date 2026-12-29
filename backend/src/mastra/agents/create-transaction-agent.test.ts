@@ -1,13 +1,10 @@
-import { RequestContext } from "@mastra/core/request-context";
 import { MockLanguageModelV4 } from "ai/test";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
-import {
-  AgentContext,
-  CREATE_TRANSACTION_TOOL_NAME,
-} from "../../ports/agents/agent";
+import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { Logger } from "../../ports/crosscut/logger";
 import { TransactionService } from "../../ports/services/transaction-service";
+import { fakeAgentRequestContext } from "../../test-utils/agent-request-context-fakes";
 import {
   fakeTextResponse,
   fakeToolCallsResponse,
@@ -61,7 +58,7 @@ describe("createCreateTransactionAgent", () => {
   ) {
     return createCreateTransactionAgent({
       model,
-      modelSettings: { maxOutputTokens: 100, timeoutMs: 1000 },
+      modelSettings: { maxOutputTokens: 100, timeout: { stepMs: 1000 } },
       deps: {
         accountService: createMockAccountService(),
         aggregateTransactionsService: createMockAggregateTransactionsService(),
@@ -71,14 +68,6 @@ describe("createCreateTransactionAgent", () => {
       },
       testOnlyPromptCacheIsolationPrefix,
     });
-  }
-
-  function createRequestContext({ isVoiceInput = false } = {}) {
-    return new RequestContext<AgentContext>([
-      ["isVoiceInput", isVoiceInput],
-      ["today", today],
-      ["userId", userId],
-    ]);
   }
 
   beforeEach(() => {
@@ -101,7 +90,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext({ userId }),
     });
 
     // Assert
@@ -118,7 +107,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext({ isVoiceInput: true }),
+      requestContext: fakeAgentRequestContext({ isVoiceInput: true, today }),
     });
 
     // Assert
@@ -134,7 +123,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext({ isVoiceInput: false }),
+      requestContext: fakeAgentRequestContext({ isVoiceInput: false, today }),
     });
 
     // Assert
@@ -150,7 +139,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model, "Prefix").generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext({ isVoiceInput: false, today }),
     });
 
     // Assert
@@ -177,8 +166,12 @@ describe("createCreateTransactionAgent", () => {
     );
 
     // Act
-    await agent.generate(message, { requestContext: createRequestContext() });
-    await agent.generate(message, { requestContext: createRequestContext() });
+    await agent.generate(message, {
+      requestContext: fakeAgentRequestContext({ userId }),
+    });
+    await agent.generate(message, {
+      requestContext: fakeAgentRequestContext({ userId }),
+    });
 
     // Assert
     expect(mockTransactionService.create).toHaveBeenCalledTimes(2);
@@ -203,7 +196,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext(),
     });
 
     // Assert
@@ -235,7 +228,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext(),
     });
 
     // Assert
@@ -259,7 +252,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext(),
     });
 
     // Assert
@@ -282,7 +275,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext(),
     });
 
     // Assert
@@ -306,7 +299,7 @@ describe("createCreateTransactionAgent", () => {
 
     // Act
     await createAgent(model).generate(message, {
-      requestContext: createRequestContext(),
+      requestContext: fakeAgentRequestContext(),
     });
 
     // Assert

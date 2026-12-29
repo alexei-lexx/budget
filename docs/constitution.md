@@ -374,6 +374,7 @@ graph LR
 - Make one repository for each entity
 - Implement the database ports
 - Accept and return domain entities, not database records
+- Exception: Mastra memory uses its own storage adapter, without record hydration, soft-deletion, or a user ID filter in each query
 
 ### Backend Domain Entities
 
