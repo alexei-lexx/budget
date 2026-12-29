@@ -11,12 +11,7 @@ export default tseslint.config(
   tseslint.configs.strict,
   tseslint.configs.stylistic,
   {
-    ignores: [
-      "**/cdk.out/**",
-      "**/bin/*.js",
-      "**/lib/**/*.js",
-      "**/test/**/*.js",
-    ],
+    ignores: ["**/cdk.out/**", "**/dist/**"],
   },
   {
     files: ["**/*.{ts,tsx}"],
