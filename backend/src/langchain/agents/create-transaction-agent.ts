@@ -20,7 +20,6 @@ import { createGetAccountsTool } from "../tools/get-accounts";
 import { createGetCategoriesTool } from "../tools/get-categories";
 import { createGetTransactionsTool } from "../tools/get-transactions";
 import { sumTool } from "../tools/math";
-import { withModelOutput } from "../tools/with-model-output";
 import { agentContextSchema } from "./agent-context";
 import { createToolUserFacingErrorMiddleware } from "./tool-error-middleware";
 
@@ -59,7 +58,7 @@ export function createCreateTransactionAgent({
   return createAgent({
     name: "create-transaction-agent",
     model,
-    tools: tools.map(withModelOutput),
+    tools,
     contextSchema: agentContextSchema,
     middleware: [
       dynamicSystemPromptMiddleware<AgentContext>((_state, runtime) => {
