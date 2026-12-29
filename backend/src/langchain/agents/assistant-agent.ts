@@ -15,7 +15,6 @@ import { createGetTransactionsTool } from "../tools/get-transactions";
 import { avgTool, calculateTool, sumTool } from "../tools/math";
 import { createUpdateAccountTool } from "../tools/update-account";
 import { createUpdateCategoryTool } from "../tools/update-category";
-import { withModelOutput } from "../tools/with-model-output";
 import { agentContextSchema } from "./agent-context";
 import { createCreateTransactionSubagentTool } from "./create-transaction-subagent";
 import { createToolUserFacingErrorMiddleware } from "./tool-error-middleware";
@@ -146,7 +145,7 @@ export function createAssistantAgent({
   return createAgent({
     name: "assistant-agent",
     model,
-    tools: tools.map(withModelOutput),
+    tools,
     contextSchema: agentContextSchema,
     middleware: [
       dynamicSystemPromptMiddleware<AgentContext>((_state, runtime) => {

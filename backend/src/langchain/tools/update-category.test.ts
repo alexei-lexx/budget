@@ -49,7 +49,7 @@ describe("createUpdateCategoryTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
+    expect(result).toEqual({ data: toCategoryDto(updated), success: true });
 
     expect(mockCategoryService.update).toHaveBeenCalledWith({
       id: categoryId,
@@ -79,7 +79,7 @@ describe("createUpdateCategoryTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
+    expect(result).toEqual({ data: toCategoryDto(updated), success: true });
 
     expect(mockCategoryService.update).toHaveBeenCalledWith({
       id: categoryId,
@@ -109,7 +109,7 @@ describe("createUpdateCategoryTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
+    expect(result).toEqual({ data: toCategoryDto(updated), success: true });
 
     expect(mockCategoryService.update).toHaveBeenCalledWith({
       id: categoryId,
@@ -141,7 +141,7 @@ describe("createUpdateCategoryTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.succeed(toCategoryDto(updated)));
+    expect(result).toEqual({ data: toCategoryDto(updated), success: true });
 
     expect(mockCategoryService.update).toHaveBeenCalledWith({
       id: categoryId,
@@ -197,6 +197,9 @@ describe("createUpdateCategoryTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.fail('Category "Groceries" already exists'));
+    expect(result).toEqual({
+      error: 'Category "Groceries" already exists',
+      success: false,
+    });
   });
 });
