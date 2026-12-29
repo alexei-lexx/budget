@@ -1,4 +1,3 @@
-import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { avgTool, calculateTool, sumTool } from "./math";
 
@@ -56,7 +55,15 @@ describe("avgTool", () => {
     const result = await avgTool.invoke({ numbers: [10, 20, 30] });
 
     // Assert
-    expect(result).toEqual(Result.succeed(20));
+    expect(result).toEqual({ data: 20, success: true });
+  });
+
+  it("averages decimal numbers without floating-point error", async () => {
+    // Act
+    const result = await avgTool.invoke({ numbers: [0.1, 0.2] });
+
+    // Assert
+    expect(result).toEqual({ data: 0.15, success: true });
   });
 
   // Validation failures
@@ -66,9 +73,10 @@ describe("avgTool", () => {
     const result = await avgTool.invoke({ numbers: [] });
 
     // Assert
-    expect(result).toEqual(
-      Result.fail("Cannot calculate average of an empty array"),
-    );
+    expect(result).toEqual({
+      error: "Cannot calculate average of an empty array",
+      success: false,
+    });
   });
 });
 
@@ -87,7 +95,7 @@ describe("calculateTool", () => {
     });
 
     // Assert
-    expect(result).toEqual(Result.succeed(22.9));
+    expect(result).toEqual({ data: 22.9, success: true });
   });
 
   // Validation failures
@@ -97,7 +105,32 @@ describe("calculateTool", () => {
     const result = await calculateTool.invoke({ expression: "sqrt(-1)" });
 
     // Assert
-    expect(Result.isSuccess(result)).toBe(false);
+    expect(result).toEqual({
+      error: "Invalid calculation result: i",
+      success: false,
+    });
+  });
+
+  it("fails when result is infinite", async () => {
+    // Act
+    const result = await calculateTool.invoke({ expression: "1/0" });
+
+    // Assert
+    expect(result).toEqual({
+      error: "Invalid calculation result: Infinity",
+      success: false,
+    });
+  });
+
+  it("fails when result is NaN", async () => {
+    // Act
+    const result = await calculateTool.invoke({ expression: "0/0" });
+
+    // Assert
+    expect(result).toEqual({
+      error: "Invalid calculation result: NaN",
+      success: false,
+    });
   });
 
   it("fails for invalid expression", async () => {
@@ -105,6 +138,6 @@ describe("calculateTool", () => {
     const result = await calculateTool.invoke({ expression: "x + 1" });
 
     // Assert
-    expect(result).toEqual(Result.fail("Undefined symbol x"));
+    expect(result).toEqual({ error: "Undefined symbol x", success: false });
   });
 });

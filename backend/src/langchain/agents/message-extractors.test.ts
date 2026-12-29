@@ -1,8 +1,6 @@
-import { Result } from "effect";
 import { AIMessage, BaseMessage, ToolMessage, tool } from "langchain";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { withModelOutput } from "../tools/with-model-output";
 import {
   extractAgentTraceToolResult,
   extractLastMessageText,
@@ -65,15 +63,13 @@ describe("extractLastMessageText", () => {
 });
 
 describe("extractAgentTraceToolResult", () => {
-  // Runs tool output through withModelOutput,
-  // so tests get same ToolMessage as agent trace
-  const invokeModelOutputTool = async (output: unknown) => {
+  const invokeTool = async (output: unknown) => {
     const sumTool = tool(() => output, {
       name: "sum",
       description: "Sum numbers",
       schema: z.object({}),
     });
-    const message = await withModelOutput(sumTool).invoke({
+    const message = await sumTool.invoke({
       id: "call-1",
       name: "sum",
       args: {},
@@ -86,7 +82,7 @@ describe("extractAgentTraceToolResult", () => {
 
   it("returns TOOL_RESULT message with pretty-printed JSON for success result", async () => {
     // Arrange
-    const message = await invokeModelOutputTool(Result.succeed({ total: 42 }));
+    const message = await invokeTool({ data: { total: 42 }, success: true });
 
     // Act
     const result = extractAgentTraceToolResult(message);
@@ -120,9 +116,10 @@ describe("extractAgentTraceToolResult", () => {
 
   it("returns TOOL_ERROR message with reason for failure result", async () => {
     // Arrange
-    const message = await invokeModelOutputTool(
-      Result.fail("Something went wrong"),
-    );
+    const message = await invokeTool({
+      error: "Something went wrong",
+      success: false,
+    });
 
     // Act
     const result = extractAgentTraceToolResult(message);

@@ -2,11 +2,12 @@ import { faker } from "@faker-js/faker";
 import { Result } from "effect";
 import { type Mocked, beforeEach, describe, expect, it } from "vitest";
 import { toAccountDto } from "../../agent-dtos/account-dto";
+import { UpdateAccountInput } from "../../mastra/tools/update-account";
 import { AccountService } from "../../ports/services/account-service";
 import { fakeAccount } from "../../test-utils/models/account-fakes";
 import { createMockAccountService } from "../../test-utils/services/account-service-mocks";
 import { generateId } from "../../types/id";
-import { UpdateAccountInput, createUpdateAccountTool } from "./update-account";
+import { createUpdateAccountTool } from "./update-account";
 
 describe("createUpdateAccountTool", () => {
   let mockAccountService: Mocked<AccountService>;
@@ -49,7 +50,7 @@ describe("createUpdateAccountTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(Result.succeed(toAccountDto(updated)));
+    expect(result).toEqual({ data: toAccountDto(updated), success: true });
 
     expect(mockAccountService.update).toHaveBeenCalledWith({
       id: accountId,
@@ -190,10 +191,10 @@ describe("createUpdateAccountTool", () => {
     const result = await updateTool.invoke(input, { context: { userId } });
 
     // Assert
-    expect(result).toEqual(
-      Result.fail(
+    expect(result).toEqual({
+      error:
         "Cannot change currency for account that has existing transactions. Please create a new account with the desired currency instead.",
-      ),
-    );
+      success: false,
+    });
   });
 });
