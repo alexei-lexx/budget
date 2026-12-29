@@ -28,6 +28,10 @@ describe("truncateApplicationTables", () => {
         userId,
         sessionSortKey: generateId(),
       },
+      [requireEnv("MASTRA_MEMORY_TABLE_NAME")]: {
+        pk: generateId(),
+        sk: generateId(),
+      },
       [requireEnv("TELEGRAM_BOTS_TABLE_NAME")]: { userId, id: generateId() },
       [requireEnv("TRANSACTIONS_TABLE_NAME")]: { userId, id: generateId() },
       [requireEnv("TREND_PRESETS_TABLE_NAME")]: { userId, id: generateId() },
