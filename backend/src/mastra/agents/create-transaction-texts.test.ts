@@ -3,7 +3,7 @@ import { toDateString } from "../../types/date-string";
 import {
   VOICE_INPUT_SUBPROMPT,
   createSystemPrompt,
-} from "./create-transaction-prompt";
+} from "./create-transaction-texts";
 
 describe("createSystemPrompt", () => {
   const today = toDateString("2000-01-02");

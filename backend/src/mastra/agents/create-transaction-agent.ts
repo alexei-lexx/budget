@@ -14,7 +14,10 @@ import { createGetTransactionsTool } from "../tools/get-transactions";
 import { sumTool } from "../tools/math";
 import { createAgentDefaultOptions } from "./agent-default-options";
 import { agentRequestContextSchema } from "./agent-request-context";
-import { createSystemPrompt } from "./create-transaction-prompt";
+import {
+  CREATE_TRANSACTION_AGENT_DESCRIPTION,
+  createSystemPrompt,
+} from "./create-transaction-texts";
 import { limitToolCalls } from "./limit-tool-calls";
 import { createToolErrorHook } from "./tool-error-hook";
 
@@ -61,6 +64,7 @@ export function createCreateTransactionAgent({
   return new Agent({
     id: "create-transaction-agent",
     name: "Create Transaction Agent",
+    description: CREATE_TRANSACTION_AGENT_DESCRIPTION,
     model,
     requestContextSchema: agentRequestContextSchema,
     instructions: ({ requestContext }) => {
