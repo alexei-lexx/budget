@@ -4,7 +4,7 @@ import {
   dynamicSystemPromptMiddleware,
   toolCallLimitMiddleware,
 } from "langchain";
-import { createSystemPrompt } from "../../mastra/agents/create-transaction-prompt";
+import { createSystemPrompt } from "../../mastra/agents/create-transaction-texts";
 import {
   AgentContext,
   CREATE_TRANSACTION_TOOL_NAME,

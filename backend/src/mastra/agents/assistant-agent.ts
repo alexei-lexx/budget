@@ -28,6 +28,7 @@ export function createAssistantAgent({
     accountService,
     aggregateTransactionsService,
     categoryService,
+    createTransactionAgent,
     logger,
     transactionService,
   },
@@ -39,6 +40,7 @@ export function createAssistantAgent({
     accountService: AccountService;
     aggregateTransactionsService: AggregateTransactionsService;
     categoryService: CategoryService;
+    createTransactionAgent: Agent;
     logger: Logger;
     transactionService: TransactionService;
   };
@@ -66,7 +68,22 @@ export function createAssistantAgent({
       update_account: createUpdateAccountTool({ accountService }),
       update_category: createUpdateCategoryTool({ categoryService }),
     },
+    agents: { create_transaction: createTransactionAgent },
     hooks: { afterToolCall: createToolErrorHook(logger) },
-    defaultOptions: createAgentDefaultOptions(modelSettings),
+    defaultOptions: {
+      ...createAgentDefaultOptions(modelSettings),
+      delegation: {
+        // By default, Mastra also sends the chat to the subagent.
+        // Here, the subagent gets only the prompt from the model.
+        messageFilter: () => [],
+        // Replaces the step limit from the model.
+        // A low limit stops the subagent before it creates the transaction.
+        onDelegationStart: async () => {
+          const { maxSteps } = await createTransactionAgent.getDefaultOptions();
+
+          return { modifiedMaxSteps: maxSteps };
+        },
+      },
+    },
   });
 }
