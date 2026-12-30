@@ -18,7 +18,7 @@ import { createMockTransactionService } from "../../test-utils/services/transact
 import { toDateString } from "../../types/date-string";
 import { InvalidIdError, generateId } from "../../types/id";
 import { createCreateTransactionAgent } from "./create-transaction-agent";
-import { createSystemPrompt } from "./create-transaction-prompt";
+import { createSystemPrompt } from "./create-transaction-texts";
 
 function getSystemPrompt(model: MockLanguageModelV4) {
   return model.doGenerateCalls[0]?.prompt[0]?.content;
