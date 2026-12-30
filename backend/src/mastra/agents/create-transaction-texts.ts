@@ -4,6 +4,16 @@ import { AgentContext } from "../../ports/agents/agent";
 // An import from the Mastra agent file adds Mastra agent code
 // to the Lambda bundles.
 
+export const CREATE_TRANSACTION_AGENT_DESCRIPTION = `
+Create a transaction from a natural-language description of a financial event
+(e.g. 'bought coffee 5 EUR', 'paid rent 800', 'received salary', '10 USD on meat and milk').
+Every transaction field (type, amount, account, currency, category, date, and description)
+is resolved internally from the user's text, history, and sensible defaults.
+Do NOT ask the user to supply these fields.
+Forward the user's request in its original language.
+Do NOT translate, transliterate, romanize, or rephrase it.
+`.trim();
+
 export const VOICE_INPUT_SUBPROMPT = `
 The user's input was captured via voice recognition. Follow these additional rules.
 

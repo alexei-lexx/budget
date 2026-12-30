@@ -4,7 +4,7 @@ import { Result } from "effect";
 import { AIMessage, ToolMessage, fakeModel } from "langchain";
 import { type Mocked, beforeEach, describe, expect, it, vi } from "vitest";
 import { toTransactionDto } from "../../agent-dtos/transaction-dto";
-import { VOICE_INPUT_SUBPROMPT } from "../../mastra/agents/create-transaction-prompt";
+import { VOICE_INPUT_SUBPROMPT } from "../../mastra/agents/create-transaction-texts";
 import { TransactionType } from "../../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { TransactionService } from "../../ports/services/transaction-service";

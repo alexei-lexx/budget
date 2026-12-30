@@ -99,6 +99,7 @@ const resolveAssistantMastraAgent = createSingleton(() =>
       accountService: resolveAccountService(),
       aggregateTransactionsService: resolveAggregateTransactionsService(),
       categoryService: resolveCategoryService(),
+      createTransactionAgent: resolveCreateTransactionMastraAgent(),
       logger: resolveLogger(),
       transactionService: resolveTransactionService(),
     },
