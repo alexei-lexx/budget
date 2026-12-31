@@ -25,8 +25,9 @@ This includes generated code and code written manually.
 - Avoid abbreviations that hide meaning (for example, use `user`, not `usr`, and `transaction`, not `tx`)
 - Keep names short, but put clarity first
 
-## Function and Method Arguments
+## Functions and Methods
 
+- Prefer function declarations over function expressions assigned to variables
 - For functions and methods with 1–2 arguments, use positional or keyword arguments
   - Prefer keyword arguments when arguments have the same type
 - For functions and methods with 3 or more arguments, use keyword arguments (object destructuring)
