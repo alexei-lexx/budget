@@ -8,10 +8,10 @@ const config: IConfiguration = {
       name: "not-to-test-utils",
       comment:
         "This module depends on a test util. Production code must not use test utils. " +
-        "Only test files and other test utils can import from src/test-utils.",
+        "Only test files, evals and other test utils can import from src/test-utils.",
       severity: "error",
       from: {
-        pathNot: ["[.]test[.]ts$", "^src/test-utils/"],
+        pathNot: ["[.]test[.]ts$", "^src/mastra/evals/", "^src/test-utils/"],
       },
       to: {
         path: "^src/test-utils/",
