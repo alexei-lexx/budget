@@ -1,5 +1,10 @@
-import { Agent, type AgentExecutionOptions } from "@mastra/core/agent";
+import {
+  Agent,
+  type AgentExecutionOptions,
+  type ToolsInput,
+} from "@mastra/core/agent";
 import type { MastraModelConfig } from "@mastra/core/llm";
+import type { z } from "zod";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../../ports/agents/agent";
 import { Logger } from "../../ports/crosscut/logger";
 import { AccountService } from "../../ports/services/account-service";
@@ -20,6 +25,8 @@ import {
 } from "./create-transaction-texts";
 import { limitToolCalls } from "./limit-tool-calls";
 import { createToolErrorHook } from "./tool-error-hook";
+
+export const CREATE_TRANSACTION_AGENT_ID = "create-transaction-agent";
 
 export function createCreateTransactionAgent({
   model,
@@ -61,8 +68,14 @@ export function createCreateTransactionAgent({
     sum: sumTool,
   };
 
-  return new Agent({
-    id: "create-transaction-agent",
+  // Without explicit types, the type check of this call takes over 10 seconds.
+  return new Agent<
+    string,
+    ToolsInput,
+    undefined,
+    z.input<typeof agentRequestContextSchema>
+  >({
+    id: CREATE_TRANSACTION_AGENT_ID,
     name: "Create Transaction Agent",
     description: CREATE_TRANSACTION_AGENT_DESCRIPTION,
     model,

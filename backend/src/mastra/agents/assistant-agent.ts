@@ -1,6 +1,11 @@
-import { Agent, type AgentExecutionOptions } from "@mastra/core/agent";
+import {
+  Agent,
+  type AgentExecutionOptions,
+  type ToolsInput,
+} from "@mastra/core/agent";
 import type { MastraModelConfig } from "@mastra/core/llm";
 import type { MastraMemory } from "@mastra/core/memory";
+import type { z } from "zod";
 import { Logger } from "../../ports/crosscut/logger";
 import { AccountService } from "../../ports/services/account-service";
 import { AggregateTransactionsService } from "../../ports/services/aggregate-transactions-service";
@@ -45,7 +50,13 @@ export function createAssistantAgent({
     transactionService: TransactionService;
   };
 }) {
-  return new Agent({
+  // Without explicit types, the type check of this call takes over 10 seconds.
+  return new Agent<
+    string,
+    ToolsInput,
+    undefined,
+    z.input<typeof agentRequestContextSchema>
+  >({
     id: "assistant-agent",
     name: "Assistant Agent",
     model,

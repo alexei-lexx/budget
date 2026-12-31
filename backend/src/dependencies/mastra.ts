@@ -120,7 +120,7 @@ const resolveCreateTransactionMastraAgent = createSingleton(() =>
   }),
 );
 
-// For Mastra Studio only: the trace storage is a local file.
+// For Mastra Studio and its evals only.
 export const resolveMastra = createSingleton(() => {
   const assistantAgent = resolveAssistantMastraAgent();
   const createTransactionAgent = resolveCreateTransactionMastraAgent();
@@ -130,7 +130,8 @@ export const resolveMastra = createSingleton(() => {
       [assistantAgent.id]: assistantAgent,
       [createTransactionAgent.id]: createTransactionAgent,
     },
-    // Only traces use this storage, because the agent memory has its own.
+    // Contains traces, datasets, and experiments.
+    // The agent memory has its own storage.
     // Traces contain financial data,
     // so no exporter sends them to another service.
     storage: new LibSQLStore({
