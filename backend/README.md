@@ -103,8 +103,22 @@ To run an agent for a user:
 The agent calls a real model and writes to the local database.
 To try an OpenAI model, open the model picker and change the provider from `Mastra Gateway` to `OpenAI` first.
 
-The `Traces` tab shows each model call, tool call, and error.
-The traces stay in `.mastra-db/libsql.db`. Delete the `.mastra-db` folder to remove them.
+Mastra Studio keeps traces, the eval dataset, and all experiments in the `.mastra-db` folder.
+Delete the folder to remove all of them.
+
+### Evals
+
+Evals measure how well an agent does its task.
+
+1. Run `npm run mastra:evals:dataset` the first time and after each change to the cases in `src/mastra/evals/`
+2. In Mastra Studio, open a dataset and click `New experiment`
+3. Select the eval workflow as the target, keep `Scorers` empty, and run the experiment
+
+To start an experiment from the terminal while Mastra Studio runs:
+
+```bash
+npx mastra api --url http://localhost:4105 experiment run create-transaction '{"targetType":"workflow","targetId":"create-transaction-eval"}'
+```
 
 ## Quality Checks
 
