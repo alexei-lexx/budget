@@ -1,4 +1,3 @@
-import { bedrock } from "@ai-sdk/amazon-bedrock";
 import * as px from "@arizeai/phoenix-client/vitest";
 import {
   createClassificationEvaluator,
@@ -7,40 +6,31 @@ import {
 import { faker } from "@faker-js/faker";
 import { getBufferString } from "@langchain/core/messages";
 import { createTrajectoryMatchEvaluator } from "agentevals";
-import { createProviderRegistry } from "ai";
 import { AIMessage, BaseMessage, HumanMessage } from "langchain";
-import { v5 as uuidv5 } from "uuid";
 import { expect } from "vitest";
 import { z } from "zod";
 import { DEFAULT_LANGCHAIN_MODEL_ID } from "../dependencies/ai-defaults";
-import {
-  resolveAccountRepository,
-  resolveCategoryRepository,
-  resolveTransactionRepository,
-} from "../dependencies/repositories";
 import { agentContextSchema } from "../langchain/agents/agent-context";
+import {
+  JUDGE_PROMPT_TEMPLATE,
+  JUDGE_RATING_SCORES,
+  judgeModel,
+  judgeModelId,
+} from "../mastra/evals/judge";
+import { seedDatabase, testId } from "../mastra/evals/seed-database";
 import { AccountData } from "../models/account";
 import { CategoryData } from "../models/category";
 import { TransactionData } from "../models/transaction";
 import { CREATE_TRANSACTION_TOOL_NAME } from "../ports/agents/agent";
-import { Id, toId } from "../types/id";
+import { Id } from "../types/id";
 import { requireEnv } from "../utils/require-env";
-import { fakeAccount } from "./models/account-fakes";
-import { fakeCategory } from "./models/category-fakes";
-import { fakeTransaction } from "./models/transaction-fakes";
+
+export { judgeModelId, testId };
 
 export const agentModelId = requireEnv(
   "LANGCHAIN_MODEL_ID",
   DEFAULT_LANGCHAIN_MODEL_ID,
 );
-
-// Separate judge keeps scores comparable when LANGCHAIN_MODEL_ID changes
-// Judge supports only Bedrock models
-export const judgeModelId = z
-  .templateLiteral(["bedrock:", z.string()], {
-    error: `EVAL_JUDGE_MODEL_ID must start with "bedrock:"`,
-  })
-  .parse(requireEnv("EVAL_JUDGE_MODEL_ID", DEFAULT_LANGCHAIN_MODEL_ID));
 
 // Optional, random name when not set, e.g. "dolores-illo-est".
 // The name must be unique for each run.
@@ -122,13 +112,7 @@ const noTransactionEvaluator = createEvaluator<{ output: BaseMessage[] }>(
   { name: "no_transaction_created", kind: "CODE" },
 );
 
-// Registry splits model ID at first ":" into provider and model.
-const judgeModel = createProviderRegistry({ bedrock }).languageModel(
-  judgeModelId,
-);
-
 // Judge rates trajectory against criteria on 1 to 5 scale.
-// Scores are 0 to 1, like scores of other evaluators.
 const judgeEvaluator = createClassificationEvaluator<{
   criteria: string;
   trajectory: string;
@@ -140,25 +124,8 @@ const judgeEvaluator = createClassificationEvaluator<{
   model: judgeModel as unknown as Parameters<
     typeof createClassificationEvaluator
   >[0]["model"],
-  choices: { "1": 0, "2": 0.25, "3": 0.5, "4": 0.75, "5": 1 },
-  promptTemplate: `
-Rate how well the agent trajectory meets the criteria.
-
-Use one of these labels:
-- 5: fully meets the criteria
-- 4: meets the criteria with a minor issue
-- 3: partly meets the criteria
-- 2: mostly fails the criteria
-- 1: fails the criteria
-
-<criteria>
-{{criteria}}
-</criteria>
-
-<trajectory>
-{{trajectory}}
-</trajectory>
-`.trim(),
+  choices: JUDGE_RATING_SCORES,
+  promptTemplate: JUDGE_PROMPT_TEMPLATE,
 });
 
 // Agent and state of eval suite
@@ -253,36 +220,4 @@ export async function testAgentNoTransactionCreated(
   });
 
   expect(score).toBe(1);
-}
-
-// Generates stable UUID from readable name, e.g. testId("groceries").
-// Schemas require UUID, and stable IDs keep Phoenix dataset examples stable.
-// UUID v5 hashes name + fixed UUID below, so same name always gives same UUID.
-// Do not change fixed UUID: all IDs and dataset examples will change.
-export function testId(name: string): Id {
-  return toId(uuidv5(name, "fc0c6d23-9478-4607-a85c-2b32b5b6d8c8"));
-}
-
-// Creates accounts, categories and transactions for given user.
-async function seedDatabase(
-  { accounts, categories = [], transactions = [] }: TestInput,
-  userId: Id,
-) {
-  const accountRepository = resolveAccountRepository();
-  const categoryRepository = resolveCategoryRepository();
-  const transactionRepository = resolveTransactionRepository();
-
-  for (const accountData of accounts) {
-    await accountRepository.create(fakeAccount({ ...accountData, userId }));
-  }
-
-  for (const categoryData of categories) {
-    await categoryRepository.create(fakeCategory({ ...categoryData, userId }));
-  }
-
-  for (const transactionData of transactions) {
-    await transactionRepository.create(
-      fakeTransaction({ ...transactionData, userId }),
-    );
-  }
 }

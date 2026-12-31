@@ -25,6 +25,7 @@ export default defineConfig(
       // Keeps Sheriff's default ignore for "sheriff.config.ts".
       ...(sheriff.configs.all.ignores ?? []),
       "**/*.test.ts",
+      "src/mastra/evals/**",
       "src/test-utils/**",
     ],
   },
