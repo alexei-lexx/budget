@@ -60,6 +60,9 @@ export function createAssistantAgent({
     id: "assistant-agent",
     name: "Assistant Agent",
     model,
+    // Mastra 1.91 makes optional tool fields required for OpenAI models.
+    // TODO: Remove this option after the update to Mastra 1.92.
+    toolSchemaCompat: false,
     memory,
     requestContextSchema: agentRequestContextSchema,
     instructions: ({ requestContext }) =>

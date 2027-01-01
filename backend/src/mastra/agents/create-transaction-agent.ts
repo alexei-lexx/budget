@@ -79,6 +79,9 @@ export function createCreateTransactionAgent({
     name: "Create Transaction Agent",
     description: CREATE_TRANSACTION_AGENT_DESCRIPTION,
     model,
+    // Mastra 1.91 makes optional tool fields required for OpenAI models.
+    // TODO: Remove this option after the update to Mastra 1.92.
+    toolSchemaCompat: false,
     requestContextSchema: agentRequestContextSchema,
     instructions: ({ requestContext }) => {
       const prompt = createSystemPrompt({
