@@ -235,7 +235,7 @@ The system SHALL provide a mic button inside the natural language text input are
 
 ### Requirement: Transaction Creation from Natural Language
 
-The system SHALL let the user log a transaction by describing it in natural language through the Assistant, in addition to answering finance questions. When the user describes a specific transaction they performed (for example, "bought coffee 5€" or "paid 50 for rent yesterday"), the Assistant SHALL record the transaction and confirm it in the answer. When the user's intent is genuinely ambiguous between logging a transaction and asking a question, the Assistant SHALL ask a clarifying question instead of guessing. When the user describes multiple transactions in a single message, the Assistant SHALL record each of them.
+The system SHALL let the user log a transaction by describing it in natural language through the Assistant, in addition to answering finance questions. When the user describes a specific transaction they performed (for example, "bought coffee 5€" or "paid 50 for rent yesterday"), the Assistant SHALL record the transaction and confirm it in the answer. When the user's intent is genuinely ambiguous between logging a transaction and asking a question, the Assistant SHALL ask a clarifying question instead of guessing. When the user describes multiple transactions in a single message, the Assistant SHALL record each of them. The Assistant SHALL record each described transaction by the rules in the Transaction from Text domain.
 
 #### Scenario: User describes a single transaction
 
@@ -262,7 +262,7 @@ The system SHALL let the user log a transaction by describing it in natural lang
 
 #### Scenario: Missing required details are surfaced to the user
 
-- **GIVEN** the user describes a transaction without enough detail to identify an account, category, or amount
+- **GIVEN** the user describes a transaction and a required detail, such as the amount, cannot be resolved
 - **WHEN** the user submits the description
 - **THEN** no transaction is recorded and the Assistant's answer explains what is missing
 
@@ -272,72 +272,23 @@ The system SHALL let the user log a transaction by describing it in natural lang
 - **WHEN** the user submits "log coffee 5€ and show this week's total"
 - **THEN** the transaction is recorded and the Assistant's answer also reports the requested total
 
-### Requirement: Recurring Transaction Inference from History
+#### Scenario: Short text that matches a recurring transaction is logged
 
-The system SHALL resolve a missing amount by searching the user's transaction history, up to the last twelve months, for transactions matching the description, before asking the user for it. When at least two matching transactions agree on the exact same amount, the Assistant SHALL treat it as a recurring transaction and record the new transaction, dated today, using the type, account, category, amount, and description of the most recent match, with any detail stated explicitly in the new message overriding the matched value, and confirm it in the answer. When fewer than two transactions match, the matches disagree on the amount, or no transaction matches within the last twelve months, the Assistant SHALL treat the amount as unresolved.
-
-#### Scenario: Recurring transaction match is used when history agrees on amount
-
-- **GIVEN** the user has a monthly transaction described "gym abo" for 50 EUR, recorded consistently over recent months
+- **GIVEN** the user has a recurring transaction that matches "gym"
 - **WHEN** the user submits "gym" with no amount
-- **THEN** a transaction is recorded today for 50 EUR, with the same account, category, and description as the matched transactions, and the Assistant's answer confirms it
+- **THEN** the transaction is recorded and the Assistant's answer confirms it
 
-#### Scenario: A single matching transaction is not treated as a recurring pattern
+#### Scenario: Voice origin applies to the recorded transaction
 
-- **GIVEN** the user has exactly one transaction matching the described subject
-- **WHEN** the user submits the same subject with no amount
-- **THEN** no transaction is recorded and the Assistant's answer explains that the amount is missing
+- **GIVEN** the user describes a transaction via voice input on the Assistant page
+- **WHEN** the Assistant records the transaction
+- **THEN** the amount is inferred by the rules for voice input
 
-#### Scenario: Varying history is not treated as a recurring pattern
+#### Scenario: Keyboard origin applies to the recorded transaction
 
-- **GIVEN** the user has several transactions described "groceries", each for a different amount
-- **WHEN** the user submits "groceries" with no amount
-- **THEN** no transaction is recorded and the Assistant's answer explains that the amount is missing
-
-#### Scenario: No match within the last twelve months leaves the amount unresolved
-
-- **GIVEN** the user has no transaction matching the described subject within the last twelve months
-- **WHEN** the user submits text with no amount
-- **THEN** no transaction is recorded and the Assistant's answer explains that the amount is missing
-
-### Requirement: Voice-Originated Transaction Disambiguation
-
-The system SHALL disambiguate voice-originated amounts when the user logs a transaction through the Assistant. When a transaction description originates from voice input, the Assistant SHALL consider that the transcript may have lost decimal separators during speech recognition and SHALL use the user's past transactions in the same category or account as a reference to choose the most plausible amount. When the same description is submitted by typing, the amount SHALL be interpreted literally.
-
-#### Scenario: Voice input amount is reconciled against past transactions
-
-- **GIVEN** the user submits a transaction description via voice input on the Assistant page
-- **AND** the user has past transactions in the same category or account
-- **WHEN** the transcript contains an amount that may have lost its decimal separator during speech recognition
-- **THEN** the Assistant records the transaction with an amount chosen in light of the user's past transactions rather than blindly using the literal transcript value
-
-#### Scenario: Keyboard input is interpreted literally
-
-- **GIVEN** the user submits a transaction description by typing
-- **WHEN** the amount is parsed
-- **THEN** the amount is interpreted literally and voice-input disambiguation is not applied
-
-### Requirement: Voice Space-Separated Amount Recognition
-
-The system SHALL interpret two adjacent integers separated by a space in voice-originated input as a single decimal amount when the user logs a transaction through the Assistant, where the second integer is the fractional part, padded with a leading zero only when it is a single digit (e.g. "12 54" → 12.54, "12 5" → 12.05). When the two integers are the only numbers in the input, the system SHALL treat them as a decimal price and look up similar past transactions to confirm the amount is realistic before creating the transaction. This rule applies only to voice-originated input; keyboard-typed input is unaffected.
-
-#### Scenario: Two-digit fractional part in voice input is treated as decimal amount
-
-- **GIVEN** the user says "apples, bananas twelve fifty-four" and speech-to-text transcribes it as "apples, bananas 12 54"
-- **WHEN** the agent processes the input knowing it came from voice on the Assistant page
-- **THEN** the transaction is created with amount 12.54
-
-#### Scenario: Single-digit fractional part in voice input is padded and treated as decimal amount
-
-- **GIVEN** the user says "coffee twelve five" and speech-to-text transcribes it as "coffee 12 5"
-- **WHEN** the agent processes the input knowing it came from voice on the Assistant page
-- **THEN** the transaction is created with amount 12.05
-
-#### Scenario: Keyboard input with two adjacent integers is rejected as multiple amounts
-
-- **GIVEN** the user types "apples, bananas 12 54" using the keyboard on the Assistant page
-- **WHEN** the agent processes the input knowing it came from keyboard
-- **THEN** the transaction is NOT created and an error is returned indicating multiple amounts were found
+- **GIVEN** the user describes a transaction by typing on the Assistant page
+- **WHEN** the Assistant records the transaction
+- **THEN** the amount is inferred by the rules for keyboard input
 
 ### Requirement: Account Creation from Natural Language
 

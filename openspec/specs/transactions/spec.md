@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This domain covers financial transaction management: recording, editing, and deleting income, expense, and refund transactions; browsing the transaction list with pagination, expandable cards, and description previews; filtering by account, category, date range, and type; quick entry via natural language input, transaction duplication, and quick action buttons; description autocomplete; AI-assisted category inference; and visual indicators distinguishing transaction types and deleted references. Transfer operations are covered in the Transfers domain.
+This domain covers financial transaction management: recording, editing, and deleting income, expense, and refund transactions; browsing the transaction list with pagination, expandable cards, and description previews; filtering by account, category, date range, and type; quick entry via natural language input, transaction duplication, and quick action buttons; description autocomplete; and visual indicators distinguishing transaction types and deleted references. The rules that turn text into a transaction are covered in the Transaction from Text domain. Transfer operations are covered in the Transfers domain.
 
 ## Requirements
 
@@ -514,57 +514,21 @@ The system SHALL allow users to copy a transaction from the expanded card, openi
 - **THEN** a new unique transaction is created
 - AND the original transaction remains unchanged
 
-### Requirement: Natural Language Transaction Creation
+### Requirement: Transaction Creation from Text Input
 
-The system SHALL provide a text input field on the Transactions page that accepts free-text descriptions and uses AI inference to create transactions, showing a loading state during inference and displaying errors when required fields cannot be resolved.
+The system SHALL provide a text input field on the Transactions page that accepts free-text descriptions and uses AI inference to create transactions, showing a loading state during inference and displaying errors when required fields cannot be resolved. The system SHALL create the transaction by the rules in the Transaction from Text domain.
 
 #### Scenario: User creates a transaction from natural language
 
 - **GIVEN** the user types "spent 45 euro at rewe yesterday" into the input and submits
 - **WHEN** the system processes the input
-- **THEN** a transaction is created with type expense, amount 45, description "rewe", and date set to yesterday
-- AND the transaction appears at the top of the list and the input field is cleared
+- **THEN** a transaction is created
+- **AND** the transaction appears at the top of the list and the input field is cleared
 
-#### Scenario: Transaction type defaults to expense when no indicator is present
+#### Scenario: Failed creation results in an error with preserved input
 
-- **GIVEN** the user types "20" and submits
-- **WHEN** the system infers the transaction type
-- **THEN** the transaction type defaults to expense
-
-#### Scenario: Income keywords set the type to income
-
-- **GIVEN** the user types "received salary 4500 PLN" and submits
-- **WHEN** the system infers the transaction type
-- **THEN** the transaction type is set to income
-
-#### Scenario: Refund keyword sets the type to refund
-
-- **GIVEN** the user types "got a refund from zalando 29.99" and submits
-- **WHEN** the system infers the transaction type
-- **THEN** the transaction type is set to refund
-
-#### Scenario: Account is inferred by currency when input mentions a currency
-
-- **GIVEN** the user has one account in EUR
-- **WHEN** they type "spent 45 euro at rewe" and submit
-- **THEN** the EUR account is automatically selected without the user specifying it
-
-#### Scenario: AI declines when no accounts exist
-
-- **GIVEN** the user has no accounts
-- **WHEN** they submit any text
-- **THEN** an error is shown indicating the transaction could not be created
-
-#### Scenario: Missing amount results in an error with preserved input
-
-- **GIVEN** the user submits text with no numeric or written amount value
-- **WHEN** the system cannot resolve the required amount
-- **THEN** an error message is displayed and the input text is preserved unchanged
-
-#### Scenario: Alternative amounts result in an error
-
-- **GIVEN** the user submits text containing two or more alternative amount values (e.g. "paid 10 or 20 euros")
-- **WHEN** the system cannot determine which amount to use
+- **GIVEN** the user submits text
+- **WHEN** the system cannot create a transaction from the text, for example because the amount is missing
 - **THEN** an error message is displayed and the input text is preserved unchanged
 
 #### Scenario: Loading state is shown during inference
@@ -578,99 +542,6 @@ The system SHALL provide a text input field on the Transactions page that accept
 - **GIVEN** the input field is empty or contains only whitespace
 - **WHEN** the user attempts to submit
 - **THEN** submission is prevented client-side without invoking the AI service
-
-#### Scenario: Only one transaction is persisted per submission
-
-- **GIVEN** the user submits a natural language description
-- **WHEN** the AI processes the request
-- **THEN** exactly one transaction is persisted regardless of how many creation attempts the agent makes
-
-#### Scenario: Agent retry after failure still creates the transaction
-
-- **GIVEN** the agent's first creation attempt fails
-- AND the agent retries
-- **THEN** the retry succeeds and exactly one transaction is persisted
-
-### Requirement: Amount Breakdown in Natural Language Input
-
-When the natural language text gives an amount breakdown and no total, the system SHALL create one transaction with the sum of the breakdown as its amount. The system SHALL infer the other fields with the same rules as for text with one amount. Multiple amounts that are not an amount breakdown (for example, "paid 10 or 20 euros") SHALL continue to result in an error.
-
-#### Scenario: Amount breakdown is summed into one transaction
-
-- **GIVEN** the user submits "meat 2 and milk 3 euro"
-- **WHEN** the system processes the input
-- **THEN** one transaction is created with amount 5
-- AND the description lists the purchased items
-
-#### Scenario: Amount breakdown across categories gives one transaction
-
-- **GIVEN** the user submits "meat 2 and shampoo 3 euro"
-- **WHEN** the system processes the input
-- **THEN** one transaction is created with amount 5
-- AND the category is inferred with the same rules as for text with one amount
-
-#### Scenario: Alternative amounts still result in an error
-
-- **GIVEN** the user submits "paid 10 or 20 euros"
-- **WHEN** the system processes the input
-- **THEN** no transaction is created
-- AND an error message is displayed and the input text is preserved unchanged
-
-### Requirement: Category Inference from Transaction History
-
-The system SHALL use the user's recent transaction history to improve category assignment for ambiguous inputs, while preserving semantic inference for clear matches and gracefully handling absent history.
-
-#### Scenario: Repeated correction pattern is applied to ambiguous input
-
-- **GIVEN** the user has 3 or more transactions with similar descriptions all assigned to the same category
-- **WHEN** the user enters a new ambiguous description closely matching that pattern
-- **THEN** the system assigns the historically-preferred category
-
-#### Scenario: Strong semantic match takes precedence over history
-
-- **GIVEN** historical transactions point toward one category
-- **WHEN** the user enters a description with a clear semantic match to a different category
-- **THEN** the semantically correct category is assigned
-
-#### Scenario: New users receive category inference without transaction history
-
-- **GIVEN** a user with no prior transactions
-- **WHEN** they enter a transaction description
-- **THEN** the system infers a category using semantic understanding without errors
-
-#### Scenario: Conflicting history falls back to semantic inference
-
-- **GIVEN** historical transactions for similar descriptions are split across multiple categories
-- **WHEN** the user enters a new similar description
-- **THEN** the system treats the conflict as ambiguous and falls back to semantic-only inference
-
-### Requirement: Recurring Transaction Inference from History
-
-The system SHALL resolve a missing amount by searching the user's transaction history, up to the last twelve months, for transactions matching the description, before treating the amount as unresolved. When at least two matching transactions agree on the exact same amount, the system SHALL treat it as a recurring transaction and create the new transaction, dated today, using the type, account, category, amount, and description of the most recent match, with any detail stated explicitly in the new submission overriding the matched value. When fewer than two transactions match, the matches disagree on the amount, or no transaction matches within the last twelve months, the system SHALL treat the amount as unresolved.
-
-#### Scenario: Recurring transaction match is used when history agrees on amount
-
-- **GIVEN** the user has a monthly transaction described "gym abo" for 50 EUR, recorded consistently over recent months
-- **WHEN** the user types "gym" with no amount and submits
-- **THEN** a transaction is created today for 50 EUR, with the same account, category, and description as the matched transactions
-
-#### Scenario: A single matching transaction is not treated as a recurring pattern
-
-- **GIVEN** the user has exactly one transaction matching the described subject
-- **WHEN** the user types the same subject with no amount and submits
-- **THEN** no transaction is created and an error message is displayed
-
-#### Scenario: Varying history is not treated as a recurring pattern
-
-- **GIVEN** the user has several transactions described "groceries", each for a different amount
-- **WHEN** the user types "groceries" with no amount and submits
-- **THEN** no transaction is created and an error message is displayed, the same as when no amount can be resolved
-
-#### Scenario: No match within the last twelve months leaves the amount unresolved
-
-- **GIVEN** the user has no transaction matching the described subject within the last twelve months
-- **WHEN** the user types text with no amount and submits
-- **THEN** no transaction is created and an error message is displayed
 
 ### Requirement: Dialog Escape Key Dismissal
 
@@ -774,9 +645,9 @@ The system SHALL refresh account balances immediately after a transaction is suc
 - **WHEN** they create a transaction via the natural language text input and navigate to the Accounts page
 - **THEN** the account balance reflects the newly created transaction without requiring a manual page refresh
 
-### Requirement: Voice Input for Natural Language Transaction Creation
+### Requirement: Voice Input on the Transactions Page
 
-The system SHALL provide a mic button inside the natural language text input area that captures speech via the browser's Web Speech API and auto-submits the transcript to the transaction creation pipeline, passing a voice origin flag so the AI agent can validate the inferred amount. The mic button SHALL only appear on devices where the Web Speech API is supported. Speech recognition SHALL use the user's saved voice input language when set, falling back to the browser's default language when not set.
+The system SHALL provide a mic button inside the natural language text input area that captures speech via the browser's Web Speech API and auto-submits the transcript with a voice origin flag. The mic button SHALL only appear on devices where the Web Speech API is supported. Speech recognition SHALL use the user's saved voice input language when set, falling back to the browser's default language when not set.
 
 #### Scenario: Mic button is visible when Web Speech API is supported
 
@@ -843,86 +714,6 @@ The system SHALL provide a mic button inside the natural language text input are
 - **GIVEN** the user has not saved a voice input language
 - **WHEN** they tap the mic button on the Transactions page
 - **THEN** speech recognition uses the browser's default language
-
-#### Scenario: Agent uses history to pick the most realistic amount interpretation
-
-- **GIVEN** the user says "two thirty four bananas" and speech-to-text transcribes it as "234 bananas"
-- **WHEN** the agent processes the input knowing it came from voice and finds similar past transactions around 2–3 EUR
-- **THEN** the agent creates the transaction with amount 2.34
-
-#### Scenario: Agent saves the amount as-is when no history is available
-
-- **GIVEN** the user says something that produces an integer amount and there are no similar past transactions to validate against
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with the amount as transcribed
-
-#### Scenario: Keyboard submission does not trigger voice amount validation
-
-- **GIVEN** the user types "234 bananas" directly via keyboard and submits
-- **WHEN** the system processes the input
-- **THEN** the agent creates the transaction with amount 234 without applying voice amount validation
-
-### Requirement: Voice Space-Separated Amount Recognition
-
-The system SHALL interpret two adjacent integers separated by a space in voice-originated input as a single decimal amount, where the second integer is the fractional part, padded with a leading zero only when it is a single digit (e.g. "12 54" → 12.54, "12 5" → 12.05). This handles speech-to-text outputs where a spoken price like "twelve fifty-four" becomes "12 54". When the two integers are the only numbers in the input, the system SHALL treat them as a decimal price and look up similar past transactions to confirm the amount is realistic before creating the transaction. This rule applies only to voice-originated input; keyboard-typed input is unaffected.
-
-#### Scenario: Two-digit fractional part in voice input is treated as decimal amount
-
-- **GIVEN** the user says "apples, bananas twelve fifty-four" and speech-to-text transcribes it as "apples, bananas 12 54"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 12.54
-
-#### Scenario: Single-digit fractional part in voice input is padded and treated as decimal amount
-
-- **GIVEN** the user says "coffee twelve five" and speech-to-text transcribes it as "coffee 12 5"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 12.05
-
-#### Scenario: Keyboard input with two adjacent integers is rejected as multiple amounts
-
-- **GIVEN** the user types "apples, bananas 12 54" using the keyboard
-- **WHEN** the agent processes the input knowing it came from keyboard
-- **THEN** the transaction is NOT created and an error is returned indicating multiple amounts were found
-
-### Requirement: Voice Colon-Amount Recognition
-
-The system SHALL interpret colon-separated digit strings (one or two digits, a colon, one or two digits) in voice-originated input as decimal amounts, where the digits before the colon are the whole part and the digits after are the fractional part. This handles speech-to-text outputs such as "11:23" produced when the user dictates a decimal amount like "eleven twenty three". When the surrounding wording explicitly frames the colon string as a clock time (e.g., "at 12:34", "around 7:30", "by 18:00"), the system SHALL treat it as a time and not as an amount. This rule applies only to voice-originated input; keyboard-typed input is unaffected.
-
-#### Scenario: Bare colon string is recorded as a decimal amount
-
-- **GIVEN** the user says "eleven twenty three" and speech-to-text transcribes it as "11:23"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 11.23
-
-#### Scenario: Colon amount in mixed text is recorded as a decimal
-
-- **GIVEN** the user says something that speech-to-text transcribes as "groceries 7:50"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 7.50 and a description derived from the remaining wording
-
-#### Scenario: Locative "at" near a colon string is recognised as a place reference
-
-- **GIVEN** the user says something that speech-to-text transcribes as "lunch 11:23 at cafe"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 11.23 because "at cafe" identifies a place, not a time
-
-#### Scenario: Time-context wording prevents amount inference from a colon string
-
-- **GIVEN** the user says something that speech-to-text transcribes as "I brought coffee at 12:34"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the colon string is treated as a time, no amount can be inferred, and no transaction is created
-
-#### Scenario: Amount alongside an explicit time reference
-
-- **GIVEN** the user says something that speech-to-text transcribes as "transferred 100 at 15:30"
-- **WHEN** the agent processes the input knowing it came from voice
-- **THEN** the transaction is created with amount 100 and the colon string is ignored as a time reference
-
-#### Scenario: Keyboard submission does not trigger colon-amount disambiguation
-
-- **GIVEN** the user types "11:23" directly via keyboard and submits
-- **WHEN** the system processes the input
-- **THEN** the colon-amount rule is not applied and the agent does not coerce the colon string into 11.23
 
 ### Requirement: Voice Origin Preserved on Re-submission
 
