@@ -114,5 +114,10 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@apollo/server": {
+      "@graphql-tools/utils": "^12.0.2"
+    }
   }
 }
