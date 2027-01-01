@@ -16,6 +16,12 @@ rules:
   proposal:
     - If applicable, include an issue number, title, and description at the beginning
     - Include a "## Constitution Compliance" section that lists the principles that apply and any violations
+    - |
+      If the change is one step of a bigger initiative, include a "## Roadmap" section.
+      The roadmap lists all steps of the initiative in three groups: "Done", "This change", and "Future".
+      For the first change of the initiative, write the roadmap from the steps that the user agreed to.
+      For each later change, copy the roadmap from the newest proposal of the same initiative, active or archived.
+      Then update the copy: move the steps, and clarify or change the roadmap if necessary.
   design:
     - Include a "## Constitution Compliance" section that lists the principles that apply and any violations
   specs:
