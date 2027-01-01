@@ -16,6 +16,12 @@ const bikeCase: EvalCase = {
   groundTruth: { amount: 200 },
   scorerIds: ["judge-rating"],
 };
+const undefinedCase: EvalCase = {
+  name: "undefined case",
+  input: { description: undefined },
+  groundTruth: { categoryId: undefined },
+  scorerIds: ["tool-calls-match"],
+};
 
 describe("syncDataset", () => {
   const datasetId = "test-dataset";
@@ -93,6 +99,48 @@ describe("syncDataset", () => {
 
     const datasetItems = await listDatasetItems();
     expect(datasetItems).toEqual(datasetItemsBefore);
+  });
+
+  it("saves marker for undefined", async () => {
+    // Act
+    await syncDataset({
+      datasetId,
+      evalCases: [undefinedCase],
+      mastra,
+    });
+
+    // Assert
+    const datasetItems = await listDatasetItems();
+    expect(datasetItems).toEqual([
+      expect.objectContaining({
+        input: { description: { $undefined: true } },
+        groundTruth: { categoryId: { $undefined: true } },
+      }),
+    ]);
+  });
+
+  it("changes nothing in second run when case contains undefined", async () => {
+    // Arrange
+    // Dataset already contains case.
+    await syncDataset({
+      datasetId,
+      evalCases: [undefinedCase],
+      mastra,
+    });
+
+    // Act
+    const changes = await syncDataset({
+      datasetId,
+      evalCases: [undefinedCase],
+      mastra,
+    });
+
+    // Assert
+    expect(changes).toEqual({
+      added: [],
+      updated: [],
+      deleted: [],
+    });
   });
 
   it("updates changed case and keeps its ID", async () => {

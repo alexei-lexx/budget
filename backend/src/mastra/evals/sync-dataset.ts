@@ -3,6 +3,7 @@ import type { Mastra } from "@mastra/core";
 import { resolveMastra } from "../../dependencies/mastra";
 import { createTransactionCases } from "./create-transaction-cases";
 import type { EvalCase } from "./eval-case";
+import { replaceUndefined } from "./undefined-marker";
 
 // Copies the eval cases to a Mastra dataset.
 // Deletes cases from the dataset that are no longer in the code.
@@ -28,8 +29,8 @@ export async function syncDataset({
   const currentItems = Array.isArray(result) ? result : result.items;
 
   const payloads = evalCases.map(({ name, input, groundTruth, scorerIds }) => ({
-    input,
-    groundTruth,
+    input: replaceUndefined(input),
+    groundTruth: replaceUndefined(groundTruth),
     scorerIds,
     metadata: { name },
   }));
