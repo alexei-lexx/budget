@@ -40,6 +40,47 @@ describe("toolCallsMatchScorer", () => {
     expect(score).toBe(1);
   });
 
+  it("returns 1 when argument expected as undefined is not sent", async () => {
+    // Act
+    const { score } = await toolCallsMatchScorer.run({
+      output: { agentReply: "OK", toolCalls: [sendEmailCall] },
+      groundTruth: {
+        toolCalls: [
+          {
+            ...sendEmailCall,
+            args: { ...sendEmailCall.args, body: { $undefined: true } },
+          },
+        ],
+      },
+    });
+
+    // Assert
+    expect(score).toBe(1);
+  });
+
+  it("returns 0 when argument expected as undefined is null", async () => {
+    // Act
+    const { score } = await toolCallsMatchScorer.run({
+      output: {
+        agentReply: "OK",
+        toolCalls: [
+          { ...sendEmailCall, args: { ...sendEmailCall.args, body: null } },
+        ],
+      },
+      groundTruth: {
+        toolCalls: [
+          {
+            ...sendEmailCall,
+            args: { ...sendEmailCall.args, body: { $undefined: true } },
+          },
+        ],
+      },
+    });
+
+    // Assert
+    expect(score).toBe(0);
+  });
+
   it("returns 0 when expected call is missing", async () => {
     // Act
     const { score } = await toolCallsMatchScorer.run({
