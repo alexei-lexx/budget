@@ -2,15 +2,19 @@ import { isDeepStrictEqual } from "node:util";
 import { createScorer } from "@mastra/core/evals";
 import { z } from "zod";
 import type { EvalOutput } from "../eval-output";
+import { restoreUndefined } from "../undefined-marker";
 
-const groundTruthSchema = z.object({
-  toolCalls: z.array(
-    z.object({
-      name: z.string(),
-      args: z.record(z.string(), z.unknown()),
-    }),
-  ),
-});
+const groundTruthSchema = z.preprocess(
+  restoreUndefined,
+  z.object({
+    toolCalls: z.array(
+      z.object({
+        name: z.string(),
+        args: z.record(z.string(), z.unknown()),
+      }),
+    ),
+  }),
+);
 
 export const toolCallsMatchScorer = createScorer<unknown, EvalOutput>({
   id: "tool-calls-match",
